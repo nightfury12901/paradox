@@ -1,4 +1,4 @@
-"""Draws the PARADOX lettering: scratched pen capitals, made here so there is no licence to clear."""
+"""Draws the PARADOX lettering: engraver's capitals, thick down-strokes, thin cross-strokes and small serifs, made here so there is no licence to clear."""
 import random, math
 from fontTools.fontBuilder import FontBuilder
 from fontTools.pens.ttGlyphPen import TTGlyphPen
@@ -22,15 +22,20 @@ def glyph(strokes):
     pen = TTGlyphPen(None)
     for s in strokes:
         pts = [tuple(float(v) for v in q.split(',')) for q in s.split()]
-        pts = [(x + rng.uniform(-.13, .13), y + rng.uniform(-.13, .13)) for x, y in pts]
+        pts = [(x + rng.uniform(-.04, .04), y + rng.uniform(-.04, .04)) for x, y in pts]
         for k, (a, b) in enumerate(zip(pts, pts[1:])):
             L = math.hypot(b[0] - a[0], b[1] - a[1]) or 1
             dx, dy = (b[0] - a[0]) / L, (b[1] - a[1]) / L
-            w0, w1 = rng.uniform(.38, .52), rng.uniform(.30, .46)
-            a2, b2 = (a[0] - dx * .28, a[1] - dy * .28), (b[0] + dx * .28, b[1] + dy * .28)
+            w0 = w1 = .20 + .36 * abs(dy) ** 1.5 * (1 if dx * dy <= 0.02 else .55)
+            a2, b2 = (a[0] - dx * .14, a[1] - dy * .14), (b[0] + dx * .14, b[1] + dy * .14)
             q = [(a2[0] - dy * w0, a2[1] + dx * w0), (b2[0] - dy * w1, b2[1] + dx * w1), (b2[0] + dy * w1, b2[1] - dx * w1), (a2[0] + dy * w0, a2[1] - dx * w0)]
             q = [(round((x + 1.1) * U), round(y * U)) for x, y in q]
             pen.moveTo(q[0]); [pen.lineTo(t) for t in q[1:]]; pen.closePath()
+        for (x, y), (x2, y2) in ((pts[0], pts[1]), (pts[-1], pts[-2])):     # serifs on upright ends
+            if min(abs(y), abs(y - 10)) < .3 and abs(y2 - y) > 2.5 * abs(x2 - x):
+                q = [(x - .95, y - .16), (x + .95, y - .16), (x + .95, y + .16), (x - .95, y + .16)]
+                q = [(round((a + 1.1) * U), round(b * U)) for a, b in q]
+                pen.moveTo(q[0]); [pen.lineTo(t) for t in q[1:]]; pen.closePath()
     return pen.glyph()
 names, cmap, glyphs, adv = ['.notdef', 'space'], {32: 'space'}, {'.notdef': glyph([]), 'space': glyph([])}, {'.notdef': (350, 0), 'space': (300, 0)}
 for ch, (w, st) in G.items():
