@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"watchman_stair"
+title = "THE STAIR"
+after_fact = &""
+steps = Array[StringName]([&"escapement_taken", &"watchman_1_fallen"])
+hints = PackedStringArray("SOMETHING IS STANDING IN THE FLOOR", "THERE WAS A STAIR HERE ONCE")
+completion_fact = &"stair_solved"
+done_hint = ""

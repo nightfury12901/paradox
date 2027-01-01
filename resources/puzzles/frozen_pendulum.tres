@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"frozen_pendulum"
+title = "THE FROZEN PENDULUM"
+after_fact = &"stair_solved"
+steps = Array[StringName]([&"pendulum_started", &"pendulum_crossed"])
+hints = PackedStringArray("GO UP. FIND WHAT HOLDS THE PENDULUM", "HOLD THE PENDULUM STILL, AND CROSS")
+completion_fact = &"pendulum_solved"
+done_hint = ""

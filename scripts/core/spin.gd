@@ -4,6 +4,8 @@ extends Node3D
 @export var axis := Vector3.BACK
 @export var degrees_per_second := 12.0
 @export var stall := false
+## Stands still until this has happened.
+@export var needs_fact: StringName
 
 var _t := randf() * 9.0
 var _rest: Basis
@@ -14,6 +16,8 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not needs_fact.is_empty() and not TimelineManager.has_fact(needs_fact):
+		return
 	_t += delta
 	var angle := deg_to_rad(degrees_per_second) * _t
 	if stall:

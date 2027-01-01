@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"suspended_lift"
+title = "THE SUSPENDED LIFT"
+after_fact = &"pendulum_solved"
+steps = Array[StringName]([&"lift_solved"])
+hints = PackedStringArray("THE LIFT HANGS WHERE IT WAS LEFT")
+completion_fact = &"lift_done"
+done_hint = ""

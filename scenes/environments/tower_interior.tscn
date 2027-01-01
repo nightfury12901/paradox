@@ -1,0 +1,720 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/tower.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/timeline/temporal_object.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/core/spin.gd" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environments/tower_in_past.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/environments/tower_in_present.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/props/tower_door_past.glb" id="6"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="7"]
+[ext_resource type="PackedScene" path="res://assets/props/corona.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_large.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_medium.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/weapons/escapement.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/props/wound.glb" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/watchman.tscn" id="13"]
+[ext_resource type="Script" path="res://scripts/core/riser.gd" id="14"]
+[ext_resource type="PackedScene" path="res://assets/props/grille.glb" id="15"]
+[ext_resource type="PackedScene" path="res://scenes/objects/pendulum.tscn" id="16"]
+[ext_resource type="PackedScene" path="res://assets/props/console_past.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/props/lever.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/props/console_present.glb" id="19"]
+[ext_resource type="Script" path="res://scripts/puzzles/lift.gd" id="20"]
+[ext_resource type="PackedScene" path="res://assets/props/lift.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/props/cable.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/props/lift_wreck.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/props/drive.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/props/winding_wheel.glb" id="25"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="26"]
+[ext_resource type="Resource" path="res://resources/puzzles/watchman_stair.tres" id="27"]
+[ext_resource type="Resource" path="res://resources/puzzles/frozen_pendulum.tres" id="28"]
+[ext_resource type="Resource" path="res://resources/puzzles/suspended_lift.tres" id="29"]
+[ext_resource type="Resource" path="res://resources/puzzles/wind_clock.tres" id="30"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(4, 4, 0.4)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(3.8, 3.4, 1.0)
+
+[node name="TowerInterior" type="Node3D" node_paths=PackedStringArray("exit", "pendulum", "wheel", "dial_light")]
+script = ExtResource("1")
+id = &"tower"
+title = "THE CLOCK TOWER"
+fall_limit = -9.0
+ambient = 2.2
+exit = NodePath("Exit")
+pendulum = NodePath("Pendulum")
+wheel = NodePath("Drive/Wheel")
+dial_light = NodePath("DialLight")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 9.3)
+
+[node name="floor1" type="Marker3D" parent="Spawns"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 6.8, 4.55, -3)
+
+[node name="floor2" type="Marker3D" parent="Spawns"]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, -7, 9.05, -5.2)
+
+[node name="floor3" type="Marker3D" parent="Spawns"]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 4, 13.55, -5)
+
+[node name="floor4" type="Marker3D" parent="Spawns"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 18.05, 2)
+
+[node name="WallsPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="WallsPast" instance=ExtResource("4")]
+
+[node name="WallsPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="WallsPresent" instance=ExtResource("5")]
+
+[node name="DoorPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Model" parent="DoorPast" instance=ExtResource("6")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 11.35)
+
+[node name="Stop" type="StaticBody3D" parent="DoorPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, 11.4)
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPast/Stop"]
+shape = SubResource("s2")
+
+[node name="TryDoor" type="Area3D" parent="DoorPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, 10.6)
+script = ExtResource("7")
+prompt = "TRY THE DOOR"
+says = "BARRED. I REMEMBER THE OTHER SIDE OF THIS."
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPast/TryDoor"]
+shape = SubResource("s1")
+
+[node name="Exit" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.8, 11.5)
+collision_layer = 0
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Exit"]
+shape = SubResource("s3")
+
+[node name="Lamp0Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 3.1, 6.6)
+
+[node name="Model" parent="Lamp0Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp0Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp0Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 3.1, 6.6)
+
+[node name="Model" parent="Lamp0Present" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp0Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp1Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 3.1, 6.6)
+
+[node name="Model" parent="Lamp1Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp1Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp1Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 3.1, 6.6)
+
+[node name="Model" parent="Lamp1Present" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp1Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp2Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 7.3, -2.5)
+
+[node name="Model" parent="Lamp2Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp2Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp2Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.9, 7.3, -2.5)
+
+[node name="Model" parent="Lamp2Present" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp2Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp3Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 7.3, 4.6)
+
+[node name="Model" parent="Lamp3Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp3Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp3Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 7.3, 4.6)
+
+[node name="Model" parent="Lamp3Present" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp3Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp4Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 11.8, 3.6)
+
+[node name="Model" parent="Lamp4Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp4Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp5Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.6, 11.8, 3.2)
+
+[node name="Model" parent="Lamp5Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp5Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp6Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 16.3, -3.4)
+
+[node name="Model" parent="Lamp6Past" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp6Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp6Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 16.3, -3.4)
+
+[node name="Model" parent="Lamp6Present" instance=ExtResource("8")]
+transform = Transform3D(0.55, 0, 0, 0, 0.55, 0, 0, 0, 0.55, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Lamp6Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.8
+omni_range = 10.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="SkyIn" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="SkyLight" type="OmniLight3D" parent="SkyIn"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.5, 14, -6)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 2.4
+omni_range = 11
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="SkyIn3" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="SkyLight3" type="OmniLight3D" parent="SkyIn3"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 16.2, -3.6)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 2.6
+omni_range = 12
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="DialLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 21, 7.6)
+light_color = Color(1, 0.72, 0.34, 1)
+light_energy = 2.5
+omni_range = 12.0
+omni_attenuation = 1.2
+
+[node name="Gear0Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -7.3, 2.6, -7.3)
+
+[node name="Turning" type="Node3D" parent="Gear0Past"]
+script = ExtResource("3")
+degrees_per_second = 14
+stall = false
+
+[node name="Model" parent="Gear0Past/Turning" instance=ExtResource("9")]
+
+[node name="Gear0Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(0.70711, 0, 0.70711, 0, 1, 0, -0.70711, 0, 0.70711, -7.3, 2.6, -7.3)
+
+[node name="Turning" type="Node3D" parent="Gear0Present"]
+script = ExtResource("3")
+degrees_per_second = 14
+stall = true
+
+[node name="Model" parent="Gear0Present/Turning" instance=ExtResource("9")]
+
+[node name="Gear1Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 7.5, 7.3, -7.5)
+
+[node name="Turning" type="Node3D" parent="Gear1Past"]
+script = ExtResource("3")
+degrees_per_second = -24
+stall = false
+
+[node name="Model" parent="Gear1Past/Turning" instance=ExtResource("10")]
+
+[node name="Gear1Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 7.5, 7.3, -7.5)
+
+[node name="Turning" type="Node3D" parent="Gear1Present"]
+script = ExtResource("3")
+degrees_per_second = -24
+stall = true
+
+[node name="Model" parent="Gear1Present/Turning" instance=ExtResource("10")]
+
+[node name="Gear2Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 7.3, 11.4, -7.3)
+
+[node name="Turning" type="Node3D" parent="Gear2Past"]
+script = ExtResource("3")
+degrees_per_second = 12
+stall = false
+
+[node name="Model" parent="Gear2Past/Turning" instance=ExtResource("9")]
+
+[node name="Gear2Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, 0.70711, 7.3, 11.4, -7.3)
+
+[node name="Turning" type="Node3D" parent="Gear2Present"]
+script = ExtResource("3")
+degrees_per_second = 12
+stall = true
+
+[node name="Model" parent="Gear2Present/Turning" instance=ExtResource("9")]
+
+[node name="Gear3Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 7.3, 16, 7.3)
+
+[node name="Turning" type="Node3D" parent="Gear3Past"]
+script = ExtResource("3")
+degrees_per_second = 12
+stall = false
+
+[node name="Model" parent="Gear3Past/Turning" instance=ExtResource("9")]
+
+[node name="Gear3Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(-0.70711, 0, -0.70711, 0, 1, 0, 0.70711, 0, -0.70711, 7.3, 16, 7.3)
+
+[node name="Turning" type="Node3D" parent="Gear3Present"]
+script = ExtResource("3")
+degrees_per_second = 12
+stall = true
+
+[node name="Model" parent="Gear3Present/Turning" instance=ExtResource("9")]
+
+[node name="Fallen" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
+unless_fact = &"escapement_taken"
+
+[node name="Hand" parent="Fallen" instance=ExtResource("11")]
+transform = Transform3D(-1.1477, -0.25528, 0.42434, 0.21544, -1.2218, -0.15234, 0.44589, -0.066736, 1.1659, 0, 0.62, 0)
+
+[node name="Glow" type="OmniLight3D" parent="Fallen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 0.5)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 1.5
+omni_range = 3.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Take" type="Area3D" parent="Fallen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+script = ExtResource("7")
+prompt = "TAKE HOLD OF IT"
+says = "A CLOCK'S HAND, FROM SOMEWHERE ABOVE. IT DOES NOT WANT HOLDING. IT FOLLOWS."
+sets_fact = &"escapement_taken"
+unless_fact = &"escapement_taken"
+
+[node name="Shape" type="CollisionShape3D" parent="Fallen/Take"]
+shape = SubResource("s1")
+
+[node name="WoundPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 5.6)
+
+[node name="Wound" parent="WoundPresent" instance=ExtResource("12")]
+
+[node name="Watch" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="OnTheStair" parent="Watch" instance=ExtResource("13")]
+transform = Transform3D(-0.34202, 0, 0.93969, 0, 1, 0, -0.93969, 0, -0.34202, 6.9, 0.05, 4.6)
+fact = &"watchman_1_fallen"
+greets = true
+
+[node name="OnHisRound" parent="Watch" instance=ExtResource("13")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.6, 9.05, 4.4)
+fact = &"watchman_2_fallen"
+beat_points = PackedVector3Array(0, 0, 0, 0, 0, -8.4, -1.4, 0, -9.6, -1.4, 0, 0)
+
+[node name="StairGate" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.73, 0, 3.78)
+
+[node name="Lift" type="Node3D" parent="StairGate"]
+script = ExtResource("14")
+fact = &"watchman_1_fallen"
+
+[node name="Model" parent="StairGate/Lift" instance=ExtResource("15")]
+
+[node name="Pendulum" parent="." instance=ExtResource("16")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 17, 0)
+needs_fact = &"pendulum_started"
+
+[node name="BrakePast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 6.4, 4.5, -4.4)
+
+[node name="Model" parent="BrakePast" instance=ExtResource("17")]
+
+[node name="Lever" parent="BrakePast" instance=ExtResource("18")]
+transform = Transform3D(0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0, 0, 1, 0, 0.84, 0)
+
+[node name="BrakePresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, 6.4, 4.5, -4.4)
+
+[node name="Model" parent="BrakePresent" instance=ExtResource("19")]
+
+[node name="Lever" parent="BrakePresent" instance=ExtResource("18")]
+transform = Transform3D(0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0, 0, 1, 0, 0.84, 0)
+
+[node name="Release" type="Area3D" parent="BrakePast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("7")
+prompt = "RELEASE THE BRAKE"
+says = "IT HAS A RHYTHM. SO HAS THIS THING ON MY CHEST."
+sets_fact = &"pendulum_started"
+unless_fact = &"pendulum_started"
+animation = &"pull"
+acts_at = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="BrakePast/Release"]
+shape = SubResource("s1")
+
+[node name="Stuck" type="Area3D" parent="BrakePresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("7")
+prompt = "RELEASE THE BRAKE"
+says = "ONE LUMP OF RUST. IT LAST MOVED WHEN SOMEBODY CARED."
+unless_fact = &"pendulum_started"
+
+[node name="Shape" type="CollisionShape3D" parent="BrakePresent/Stuck"]
+shape = SubResource("s1")
+
+[node name="LiftWorks" type="Node3D" parent="." node_paths=PackedStringArray("cage", "wreck", "lever")]
+script = ExtResource("20")
+cage = NodePath("Past/Cage")
+wreck = NodePath("Present/Wreck")
+lever = NodePath("../WinchPast/Pull")
+
+[node name="Past" type="Node3D" parent="LiftWorks"]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Cage" type="AnimatableBody3D" parent="LiftWorks/Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="LiftWorks/Past/Cage" instance=ExtResource("21")]
+
+[node name="Cable" parent="LiftWorks/Past/Cage" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.9, 0)
+
+[node name="LandingGate" parent="LiftWorks/Past" instance=ExtResource("15")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 13.5, -6.35)
+
+[node name="Present" type="Node3D" parent="LiftWorks"]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Wreck" type="Node3D" parent="LiftWorks/Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 9, -8)
+
+[node name="Model" parent="LiftWorks/Present/Wreck" instance=ExtResource("23")]
+
+[node name="Cable" parent="LiftWorks/Present/Wreck" instance=ExtResource("22")]
+transform = Transform3D(0.99939, -0.034899, 0, 0.034899, 0.99939, 0, 0, 0, 1, 0.2, 0.1, 0.1)
+
+[node name="WinchPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 3, 9, -4.6)
+
+[node name="Model" parent="WinchPast" instance=ExtResource("17")]
+
+[node name="Lever" parent="WinchPast" instance=ExtResource("18")]
+transform = Transform3D(0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0, 0, 1, 0, 0.84, 0)
+
+[node name="WinchPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 3, 9, -4.6)
+
+[node name="Model" parent="WinchPresent" instance=ExtResource("19")]
+
+[node name="Lever" parent="WinchPresent" instance=ExtResource("18")]
+transform = Transform3D(0.91355, 0.40674, 0, -0.40674, 0.91355, 0, 0, 0, 1, 0, 0.84, 0)
+
+[node name="Pull" type="Area3D" parent="WinchPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("7")
+prompt = "PULL THE LIFT LEVER"
+animation = &"pull"
+acts_at = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="WinchPast/Pull"]
+shape = SubResource("s1")
+
+[node name="Stuck" type="Area3D" parent="WinchPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("7")
+prompt = "PULL THE LIFT LEVER"
+says = "RUSTED WHERE IT STOOD. SO IS THE LIFT."
+
+[node name="Shape" type="CollisionShape3D" parent="WinchPresent/Stuck"]
+shape = SubResource("s1")
+
+[node name="Drive" type="Node3D" parent="."]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 18, 6.6)
+
+[node name="Model" parent="Drive" instance=ExtResource("24")]
+
+[node name="Wheel" type="Node3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.35, 1)
+
+[node name="Model" parent="Drive/Wheel" instance=ExtResource("25")]
+
+[node name="Wind" type="Area3D" parent="Drive"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.2, 1.3)
+script = ExtResource("7")
+prompt = "WIND THE CLOCK"
+sets_fact = &"clock_restored"
+unless_fact = &"clock_restored"
+animation = &"pull"
+acts_at = 1.0
+
+[node name="Shape" type="CollisionShape3D" parent="Drive/Wind"]
+shape = SubResource("s1")
+
+[node name="Movement0Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -4.6, 20.6, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement0Past"]
+script = ExtResource("3")
+degrees_per_second = 14
+
+[node name="Model" parent="Movement0Past/Turning" instance=ExtResource("9")]
+
+[node name="Movement0Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -4.6, 20.6, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement0Present"]
+script = ExtResource("3")
+degrees_per_second = 14
+needs_fact = &"clock_restored"
+
+[node name="Model" parent="Movement0Present/Turning" instance=ExtResource("9")]
+
+[node name="Movement1Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -2, 19.3, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement1Past"]
+script = ExtResource("3")
+degrees_per_second = -24
+
+[node name="Model" parent="Movement1Past/Turning" instance=ExtResource("10")]
+
+[node name="Movement1Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -2, 19.3, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement1Present"]
+script = ExtResource("3")
+degrees_per_second = -24
+needs_fact = &"clock_restored"
+
+[node name="Model" parent="Movement1Present/Turning" instance=ExtResource("10")]
+
+[node name="Movement2Past" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 4.9, 20.2, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement2Past"]
+script = ExtResource("3")
+degrees_per_second = -14
+
+[node name="Model" parent="Movement2Past/Turning" instance=ExtResource("9")]
+
+[node name="Movement2Present" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 4.9, 20.2, 8.9)
+
+[node name="Turning" type="Node3D" parent="Movement2Present"]
+script = ExtResource("3")
+degrees_per_second = -14
+needs_fact = &"clock_restored"
+
+[node name="Model" parent="Movement2Present/Turning" instance=ExtResource("9")]
+
+[node name="Puzzle_watchman_stair" type="Node" parent="."]
+script = ExtResource("26")
+definition = ExtResource("27")
+
+[node name="Puzzle_frozen_pendulum" type="Node" parent="."]
+script = ExtResource("26")
+definition = ExtResource("28")
+
+[node name="Puzzle_suspended_lift" type="Node" parent="."]
+script = ExtResource("26")
+definition = ExtResource("29")
+
+[node name="Puzzle_wind_clock" type="Node" parent="."]
+script = ExtResource("26")
+definition = ExtResource("30")

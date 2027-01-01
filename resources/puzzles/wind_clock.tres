@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"wind_clock"
+title = "THE GREAT CLOCK"
+after_fact = &"lift_done"
+steps = Array[StringName]([&"clock_restored"])
+hints = PackedStringArray("WIND THE CLOCK")
+completion_fact = &"clock_done"
+done_hint = ""
