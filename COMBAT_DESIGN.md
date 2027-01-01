@@ -24,7 +24,8 @@ to almost three times its length to strike. Until he has it (`escapement_taken`)
 | Skipped second (blink) | Space in a fight, Ctrl always | LT, or A in a fight | Dodge |
 | Jump | Space out of a fight | A | Dodge |
 | Counter | LMB during a glint | RT during a glint | Strike during a glint |
-| Lock on | MMB or Tab, automatic by default | right stick click | automatic |
+| Lock on, let go | MMB or T, automatic by default | right stick click | automatic |
+| Mark the next enemy round | Tab or wheel | D-pad right | to come |
 | Ability | R, F, Q, C (freeze), V (accelerate, to come) | X, B, Y, LB | one button, hold to choose |
 | Finisher | E when Open | A when Open | the interact button |
 
@@ -48,6 +49,11 @@ Numbers live in `resources/moves/*.tres`, written by `tools/build_scenes.py`.
 
 Input is buffered for 180 ms. Response is under 50 ms from press to first changed pose. Defaults are **Balanced**;
 Story widens windows by 60 %, Hard narrows them by 25 %.
+
+## A crowd
+Each kind takes turns among its own: one Watchman at a time, two Mites. Those waiting stand off and come round from other sides.
+Nobody begins a blow from outside the picture until he has been outside it for 1.5 s, and a glint outside the picture shows at its edge.
+Something within 2.8 m takes the mark from someone farther than 4.5 m.
 
 ## Tension
 One resource, shown as the arc round the Core dial, 0–100. Filled by hits (+4), counters and timed evades. Spent on
@@ -79,7 +85,7 @@ knock an enemy across an era where there is no floor.
 | # | Encounter | Where | Purpose | Beats |
 |---|---|---|---|---|
 | 1 | **The Watchman on the Stair** | Ch1 tower interior | first duel; counter | He salutes, and the salute turns into a windup. One enemy, no tricks. Slow-motion prompt once |
-| 2 | **Ambush at the Lamps** | Ch1 plaza | crowd control, dodge | Lamps go out one by one; three Watchmen, then Mites from the drains. Lamps can be dropped |
+| 2 | **Ambush at the Lamps** *(built)* | Ch1 plaza | crowd control, dodge | Lamps go out one by one; three Watchmen (85 % of their health). When the first falls five Mites come out of the drains, when the second falls four more. A lamp can be let fall, by hand at its post or by the hour stroke: 55 damage within 2 m, once each |
 | 3 | **The Running Bridge** | Ch1 approach to the engine | moving ground | A chain bridge winds itself in, 60 s. Two Sentinels; freeze the drum to stop losing ground |
 | 4 | **Engine Floor** | Ch1 underground engine | environment | Four pistons, three waves, no wave bigger than five. Accelerate a piston to clear a lane |
 | 5 | **The Cathedral Guardian** | Ch2 cathedral | rewind in combat | One Broken Knight whole in the past. Ring the bell to stagger it; it kneels when the bell is complete |

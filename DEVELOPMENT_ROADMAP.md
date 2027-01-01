@@ -28,9 +28,9 @@ sessions. If something must give, this is the order in which it is cut, and each
 *variants* of behaviour → never: the four endings, the Hollow Man's rules, the story order.
 
 ## Next
-Done 1 January 2027: casting motion and the Escapement, the Watchman, jump, ledge, freeze, saving, the chamber and the tower.
-1. Set-piece 2, Ambush at the Lamps, in the square, with the Mites.
-2. The Clockmaker's Workshop, Quill, and talking to people.
+Done 1 January 2027: casting motion and the Escapement, the Watchman, jump, ledge, freeze, saving, the chamber, the tower, the Ambush at the Lamps with the Mites.
+1. The Clockmaker's Workshop, with The Cupboard: a thing moved in the past and used in the present (`PUZZLE_DESIGN.md`, "The heart of it").
+2. Quill, and talking to people.
 3. Replace the half-timbered houses.
 
 ## Commits

@@ -19,9 +19,9 @@ Legend: ⌚ restored clock (checkpoint) · ◆ hidden memory · ✎ research pag
 | Place | Size | Era difference | Main beats | Secrets |
 |---|---|---|---|---|
 | **A Awakening Chamber** *(built)* | 9 × 7 | past: tidy, a cot in the corner | broken clock, desk, overturned chair, cradle with the Core, locked door, message in green: *NOT THE CENTRE* | forty marks; chalk sun at knee height ◆ |
-| **E Broken Bridge, C Central Clock Plaza** ⌚ *(square built)* | 60 × 70 | bridge, houses, sky | The Lost Gear, Broken Bridge, Two of You, Missing Clock Hand; ☠ 2 Ambush; ◐1 | lamplighter Tam; roof route ✎ |
+| **E Broken Bridge, C Central Clock Plaza** ⌚ *(square built)* | 60 × 70 | bridge, houses, sky | The Lost Gear, Broken Bridge, Two of You, Missing Clock Hand; ☠ 2 Ambush *(built)*; ◐1 | lamplighter Tam; roof route ✎ |
 | **B Clock Tower Interior** ⌚ *(built; octagon, floors at 0, 4.5, 9, 13.5, 18 m)* | 5 floors, 22 across | present: floors missing; past: watched by Watchmen | ☠ 1 Watchman; Escapement; freeze learned; Frozen Pendulum; Suspended Elevator; hub for all later returns | behind the second dial ◆ *(not built)* |
-| **D Clockmaker's Workshop** ⌚ | 12 × 9 + cellar | past: full of pupils | Quill; compass; Clockmaker's Door; ◐3 | hidden workshop under the floor; artefact shelf |
+| **D Clockmaker's Workshop** ⌚ | 12 × 9 + cellar | past: full of pupils | Quill; compass; The Cupboard, Clockmaker's Door; ◐3 | hidden workshop under the floor; artefact shelf |
 | **F Observatory** | dome 18 | past sky whole | Alignment; history of the research; Architect on the balcony | star table drawer ✎ |
 | **G Underground Engine** ⌚ | 40 × 30, 3 levels | past: running, deafening | ☠ 3 Running Bridge, ☠ 4 Engine Floor; Three Gears; ◐2 | drain route ◆ |
 | **H Tower Heart** | round 24 | | Tower Heart puzzle; **Clockwork Sentinel**; her warning | |

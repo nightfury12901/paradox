@@ -45,7 +45,7 @@ If two bibles disagree, fix the one that is wrong in the same commit.
 | All of the playthrough | `tests/run_playthrough.sh` |
 | Ability rules | `tools/godot.sh 75 --headless res://tests/abilities_test.tscn` |
 | Era shift | `tools/godot.sh 55 --headless res://tests/timeline_test.tscn` |
-| Fights | `tests/run_combat.sh` |
+| Fights | `tests/run_combat.sh`, `tests/run_ambush.sh` |
 | Jumping, freeze · saves · title page | `tools/godot.sh 100 --headless res://tests/movement_test.tscn` · `save_test` · `menu_test` |
 | Speed (run alone) | `tools/godot.sh 50 --resolution 1920x1080 res://tests/perf.tscn` |
 

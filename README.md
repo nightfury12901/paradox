@@ -12,7 +12,8 @@ Narrative time-manipulation puzzle adventure. Godot 4.8, GDScript, Blender 5.3.
 | Left mouse | RT | cast; as an enemy's blow glints, send it back |
 | Right mouse | RB | the hour stroke |
 | Ctrl | LT | dodge at any time |
-| Tab or middle mouse | right stick click | lock on |
+| Tab or wheel | D-pad right | mark the next enemy |
+| T or middle mouse | right stick click | lock on, or let go |
 | C | LB | Freeze: hold one moving thing still (learned in play) |
 | E | A | use; finish an enemy who has lost his balance |
 | Q | Y | Chronos Core: shift between present and past |

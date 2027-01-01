@@ -8,9 +8,21 @@ others known · answers each action within a second · cannot be broken or made 
 *part*; on request (hold H) he says the next step. Off, gentle, or always, in Settings.
 **Reset:** lever by the exit, or leave the room. Facts that are history stay; loose parts go home.
 
+## The heart of it: change the past, use it in the present
+The owner's rule (1 January 2027): the puzzles are solved *with* the time powers, and above all like this: **go to the past, move
+something, come back, and what was moved then is what helps now.**
+- Every new place has at least one puzzle of this kind, and it is on the main way, not in a corner.
+- The present shows the lack first: a ledge too high, a gap, a plate with nothing on it. The past shows the thing that could mend it.
+- What he moves is a real object he pushes, carries, turns or hangs up, and he chooses where it goes. Not only a lever that sets a fact.
+- In the present it stands where he left it, with the years on it: a cupboard has lost its doors but bears his weight, a sapling is a tree.
+- Put in the wrong place it is simply of no use; he can go back and move it again. Nothing can be lost for good.
+- No other power may get round it. A puzzle that can be solved without touching time is not finished.
+
+Built so far of this kind: The Same Room, The Broken Bridge, The Suspended Elevator. All three set a fact; none yet lets him choose the place.
+
 ## Framework
 Built: `TimelineManager` facts, `TemporalObject`, `Interactable`, `PuzzleDefinition`, `TemporalRecorder`, `EchoRecorder`,
-`PressurePlate`. To build: `GearSocket`, `Pendulum`, `Valve/WaterLevel`, `LightBeam`, `Dial` (symbols), `MovingPlatform`, `LoopRoom`.
+`PressurePlate`. To build: `MovedThing` (pushed or carried in the past; its place is kept in the history and the save, and its aged twin stands there in the present), `GearSocket`, `Pendulum`, `Valve/WaterLevel`, `LightBeam`, `Dial` (symbols), `MovingPlatform`, `LoopRoom`.
 A puzzle is a scene plus a definition resource. It knows facts, never other puzzles.
 
 ## When each ability arrives
@@ -37,6 +49,7 @@ No puzzle may need something from a later row.
 | **2 The Missing Clock Hand** *(put aside: the Escapement is found in the tower floor for now)* | The plaza dial has no minute hand, so its door cannot open at 11:52 | The hand's *shadow* still falls in the past: follow it to where it was buried. It becomes the Escapement | shift, looking |
 | **3 The Frozen Pendulum** *(built)* | A pendulum is stopped across a gap; running, it is too quick to ride | Start it, freeze it at the top of its swing, ride it across | freeze, jump |
 | **4 The Clockmaker's Door** | Three dials: bread, lamp, bell. No numbers | Each hour is found in the workshop's past: when the bread was stamped, the lamp lit, the bell rung | observation |
+| **The Cupboard** *(next, in the workshop)* | The stair to the loft has rotted away, and the loft is too high to reach | In the past, push the tall cupboard under the loft's edge. In the present it still stands there, without its doors: climb it | shift, moving things |
 | **5 The Three Gear Sequence** | Three shafts must turn together; each gear falls out after 7 s | Rewind the slowest first, echo the second, hold the third by hand | rewind + echo |
 | **6 The Observatory Alignment** | Star rings, whole in the past sky and broken in the present | Turn the rings in the present to match the sky seen in the past | shift, memory |
 | **7 The Tower Heart** | Four drive trains, one power | Route the shafts; freeze the brake while an echo holds the clutch | all |

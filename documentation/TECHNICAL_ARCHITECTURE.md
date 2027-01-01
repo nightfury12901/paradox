@@ -55,6 +55,8 @@ to `user://saves/slot_N.json` through a second file, keeping the last good copy;
 ## Fights
 `CombatManager` (autoload) keeps turns, tension, numerals, lock-on and the enemies' clock. `Fighter` runs a `MoveDefinition`; `Spellcasting` is Elias's side,
 `Enemy` and its `EnemyDefinition` the other. Things the Core can hold join the group `freezable`. Details in `COMBAT_DESIGN.md`.
+`Ambush` stages a set-piece under one `TemporalObject`, puts it all back when Elias is undone, and sets one fact when won. Anything added to a `TemporalObject`
+while the game runs needs `collect_again()`. The Mite has no skeleton: its script moves its body, key and six legs.
 
 ## Systems still to be written
 BossManager, QuestManager, DialogueManager, JournalManager, GadgetManager, InventoryManager, ProgressionManager,

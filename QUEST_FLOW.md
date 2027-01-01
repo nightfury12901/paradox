@@ -11,6 +11,7 @@ Objective text is what Elias would say, one line.
 | | 3 | Escape the chamber | `chamber_left` *(built)* | plaza |
 | | 4 | Cross the broken bridge | `bridge_solved` *(built)* | tower door |
 | | 5 | Restore the tower mechanism | `gate_raised`, `watchman_1_fallen`, `pendulum_crossed`, `lift_solved`, `clock_restored` *(built)* | Escapement; freeze; upper floors |
+| | 5b | Cross the square: the ambush at the lamps | `ambush_won` *(built)* | – |
 | | 6 | Find the Clockmaker | spoken to | compass |
 | | 7 | Investigate the observatory | rings aligned | engine key |
 | | 8 | Enter the underground engine | three gears | |

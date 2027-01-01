@@ -3,7 +3,7 @@
 Last updated 1 January 2027. **Complete** here means: works in the game *and* a test has shown it.
 
 ## In one line
-Three places of thirty-nine are playable in one line: the Awakening Chamber, the square and the clock tower, with four of the five time abilities, six puzzles, one enemy and saving. There is no sound, nobody to talk to and no phone build.
+Three places of thirty-nine are playable in one line: the Awakening Chamber, the square and the clock tower, with four of the five time abilities, six puzzles, two enemies, one set-piece fight and saving. There is no sound, nobody to talk to and no phone build.
 
 ## Complete and tested
 | Feature | Proof |
@@ -13,10 +13,11 @@ Three places of thirty-nine are playable in one line: the Awakening Chamber, the
 | Shift, past and present, facts that change the present | timeline test, 11 checks |
 | Rewind of objects | abilities test |
 | Echo: repeats, presses plates, pulls levers, rules | abilities test, 25 checks in all |
-| Puzzles: The Same Room, The Lost Gear, The Broken Bridge, Two of You, The Frozen Pendulum, The Suspended Elevator | playthrough, six parts, 70 checks |
+| Puzzles: The Same Room, The Lost Gear, The Broken Bridge, Two of You, The Frozen Pendulum, The Suspended Elevator | playthrough, six parts, 73 checks |
 | Jump, ledges, hanging, climbing; freeze | movement test, 21 checks |
 | Combat: darts, hour stroke, returned blow, blink, timed evade, midnight, numerals, tension | combat test, 42 rule checks and three duels |
 | Enemy: the Broken Watchman. Two stand in the tower's past | the same, and playthrough part 5 |
+| Enemy: the Clockwork Mite. Set-piece: the Ambush at the Lamps, lamps that can be let fall, all put back when Elias is undone | ambush test, 37 checks, three whole fights among them |
 | Places, doors, three save slots, damaged files, title page, continue | save test 17 checks, menu test 9 |
 | Title, pause, objective, captions, dial | seen in films of the playthrough |
 | New look; Elias hooded and masked | photographed in both eras; suites rerun afterwards |
@@ -24,6 +25,7 @@ Three places of thirty-nine are playable in one line: the Awakening Chamber, the
 
 ## Written but not played by a person
 Everything since the change of look: only bots have played. Least certain: how hard the Watchman is (bots with a 220 ms reaction beat him in 4 to 18 s without losing a numeral; standing still loses four in ten seconds), the pendulum's timing, and the camera in small rooms.
+The ambush: the 220 ms bot wins in 20 to 23 s and loses one numeral; answering only a third to a half of the glints it still won, losing two, with two or three grabs; standing still is undone in 12 s. The test starts the fight in the square; the playthrough test walks up to it but does not fight it.
 The second Watchman, on the tower's second floor, has not been fought by a test.
 
 ## Not started
@@ -31,13 +33,13 @@ The second Watchman, on the tower's second floor, has not been fought by a test.
 |---|---|
 | Accelerate, future era | – |
 | Ladder, crouch | – |
-| Enemies 24 of 25, bosses (0 of 6) | designed only |
+| Enemies 23 of 25, bosses (0 of 6) | designed only |
 | Gadgets other than the Core | designed only |
 | Regions: 1 partly (three places of eight); 2–5 | designed only |
 | People other than Elias | designed only |
 | Quests, journal, collectables, progression | designed only |
 | Settings page (only difficulty exists), remapping | – |
-| Scenes (0 of 18), endings (0 of 4) | written only. Winding the clock leads to an "as far as the page is drawn" card that is a placeholder |
+| Scenes (0 of 18), endings (0 of 4) | written only. Winning the ambush leads to an "as far as the page is drawn" card that is a placeholder |
 | Sound and music | none |
 | Touch, Android build, Windows export | none |
 
