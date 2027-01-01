@@ -12,7 +12,6 @@ Renderer: Compatibility. Everything in the look works there, including the shift
 | Interactable | `scripts/interaction/interactable.gd` | needs, gives, sets a fact; all set in the inspector |
 | Puzzle, PuzzleDefinition | `scripts/puzzles/` | ordered facts and a hint for each |
 | Player, CameraRig | `scripts/player/`, `scripts/camera/` | movement, use, shift, fall and rewind |
-
 | TemporalRecorder | `scripts/temporal/temporal_recorder.gd` | add under any Node3D to make it rewindable |
 | EchoRecorder, EchoTake, TemporalEcho | `scripts/temporal/` | recording Elias, and the echo that repeats him |
 | PressurePlate, twin_gate | `scripts/puzzles/` | plates for Elias or an echo; a gate needing several at once |
