@@ -108,6 +108,18 @@ def movement(rig):
     c('cast', .95, k([(0, 'Spell_Simple_Enter', 2), (.22, 'Spell_Simple_Enter', 16), (.32, 'Spell_Simple_Shoot', 4), (.55, 'Spell_Simple_Shoot', 14), (.95, 'Spell_Simple_Exit', 13)], 0), False, 1, flat)
     c('wake', 4.2, k([(0, 'LayToIdle', 0), (1.0, 'LayToIdle', 2), (2.6, 'LayToIdle', 20), (4.2, 'LayToIdle', 46)]), False, 2, flat)
 
+    def lean(t, way):
+        # Both hands on something heavy: +1 pushes, -1 walks back with it.
+        b = S(2 * TAU * t)
+        d, off = gait(t if way > 0 else 1 - t, 17, 36, 8, 0, 0, 0, .012, 0, .03)
+        d['spine'] = (15 * way + 4, 0, 0); d['chest'] = (9 * way + b, 0, 0); d['head'] = (-12 * way, 0, 0)
+        for n, s in (('L', 1), ('R', -1)):
+            d['arm' + n] = (-84 - 10 * way, -s * 2, 0); d['fore' + n] = (-20 + 8 * way, 0, 0); d['hand' + n] = (-30, 0, 0)
+        return bare(rig.angles(d, (off[0], off[1], off[2] - .05)))
+    c('push', 1.15, lambda t: lean(t / 1.15, 1), True, 3, flat)
+    c('drag', 1.25, lambda t: lean(t / 1.25, -1), True, 3, flat)
+    c('brace', .5, lambda t: lean(0, .4), True, 6, flat)
+
     def hang(t, pull=0.0):
         b = S(TAU * t / 1.6) * 2.5 * (1 - pull)
         d = {'hips': (4 + b, 0, 0), 'spine': (-4, 0, 0), 'chest': (-5, 0, 0), 'head': (-22, 0, 0)}

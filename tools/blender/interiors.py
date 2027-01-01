@@ -523,6 +523,239 @@ def things():
     export('props/corona')
 
 
-for name, fn in dict(chamber=chamber, tower=tower_in, pendulum=pendulum, things=things).items():
+# ------------------------------------------------------------ the workshop
+def dial(p, x, y, z, turn, r, hour=-10, minute=-48, face=(.84, .78, .64), rim=BRASS):
+    """A clock on a wall. turn 0 looks south, 90 east, -90 west."""
+    with p.push(at(*g(x, y, z)) @ rot(turn)):
+        p.disc(r, -.07, 20, face, 'Cloth'); p.ring(r * .95, r * 1.2, -.10, 0, 20, rim, mat='Cloth')
+        for i in range(12):
+            with p.push(rot(30 * i, 'Y')):
+                p.box((0, -.078, r * .74), (r * .05, .006, r * .15), IRON, mat='Cloth')
+        for a, L, w in ((minute, .80, .05), (hour, .52, .08)):
+            with p.push(rot(a, 'Y')):
+                p.box((0, -.086, -r * .12), (r * w, .006, r * L), IRON, mat='Cloth')
+
+
+LOFT, LX = 4.1, -2.6
+
+
+def workshop():
+    W, D, Ht = 6.0, 4.5, 6.4
+    for era in ('past', 'present'):
+        ruin = era == 'present'
+        reset()
+        rng = random.Random(21)
+        p = Part('Workshop', .012, 31)
+        floor(p, [(-W, W, -D, D)], 0, .32 if not ruin else .24, .0, True)
+        wall = (.42, .46, .44) if not ruin else (.29, .31, .35)
+        for a in ((-W - .5, W + .5, -D - .5, -D), (-W - .5, -W, -D, D), (W, W + .5, -D, D), (-W - .5, -1.35, D, D + .5), (-.05, W + .5, D, D + .5)):
+            gb(p, a[0], a[1], 0, Ht, a[2], a[3], wall); solid(a[0], a[1], 0, Ht, a[2], a[3])
+        gb(p, -1.35, -.05, 2.4, Ht, D, D + .5, wall); solid(-1.35, -.05, 0, Ht, D + .1, D + .5)
+        gb(p, -1.35, -.05, 0, 2.4, D + .06, D + .2, OAK, PLANK)                 # the door he came in by
+        for x in (-1.43, .03):
+            gb(p, x - .09, x + .09, 0, 2.5, D - .1, D + .1, WOOD, PLANK)
+        gb(p, -1.52, .12, 2.4, 2.58, D - .12, D + .1, WOOD, PLANK)
+        p.cyl(.01, .01, .01, 5, IRON)
+        for z, x0, x1 in ((-D + .03, LX, W), (D - .03, LX, -1.5), (D - .03, .1, W)):
+            gb(p, x0, x1, 0, .9, z - .04, z + .04, OAK, PLANK); gb(p, x0, x1, .9, 1.0, z - .07, z + .07, WOOD, PLANK)
+        gb(p, W - .07, W + .01, 0, .9, -D, D, OAK, PLANK); gb(p, W - .1, W + .01, .9, 1.0, -D, D, WOOD, PLANK)
+        for x in (LX + .15, .3, 3.1, W - .14):                                  # posts and trusses
+            for z in (-D + .12, D - .12):
+                gb(p, x - .12, x + .12, 0, Ht, z - .12, z + .12, WOOD, PLANK)
+            gb(p, x - .12, x + .12, Ht - .34, Ht, -D, D, WOOD, PLANK)
+            p.beam(g(x, Ht - 1.3, -D + .1), g(x, Ht - .2, -D + 1.4), .14, .14, WOOD, PLANK); p.beam(g(x, Ht - 1.3, D - .1), g(x, Ht - .2, D - 1.4), .14, .14, WOOD, PLANK)
+        gb(p, -W, W, Ht, Ht + .2, -D, D, .13, PLANK)
+        # ---- the loft, over a boarded store
+        gb(p, LX - .12, LX, 0, LOFT - .32, -D, D, (.50, .35, .20) if not ruin else (.40, .31, .23), PLANK)
+        gb(p, -W, LX, LOFT - .1, LOFT, -D, D, WOOD, PLANK)
+        gb(p, LX - .2, LX, LOFT - .32, LOFT, -D, D, WOOD, PLANK)
+        for z in (-D + .2, -1.5, 1.5, D - .2):
+            gb(p, LX - .06, LX + .01, 0, LOFT - .32, z - .09, z + .09, WOOD, PLANK)
+        solid(-W, LX, 0, LOFT, -D, D)
+        for i, (z, y, r) in enumerate([(-2.9, 2.5, .30), (-2.2, 1.6, .2), (-2.15, 3.05, .17), (2.2, 2.7, .34), (3.1, 1.75, .22), (3.35, 3.1, .18), (2.3, 1.45, .15)]):
+            if not ruin or i not in (1, 4):
+                dial(p, LX + .01, y, z, 90, r, *((-62, 48) if ruin else (-10 - 3 * i, 48 - 11 * i)))
+        # drawings on the loft's back wall
+        for i in range(7):
+            z, y = -2.8 + .95 * i + rng.uniform(-.1, .1), LOFT + 1.35 + rng.uniform(-.25, .3)
+            if ruin and i in (1, 5):
+                continue
+            with p.push(at(*g(-W + .02, y, z)) @ rot(90) @ rot(rng.uniform(-3, 3) if not ruin else rng.uniform(-14, 14), 'Y')):
+                p.box((0, -.01, -.32), (.66, .01, .62), (.80, .74, .58) if not ruin else (.60, .55, .44), mat='Cloth')
+                p.ring(.13, .15, -.022, -.016, 16, IRON, mat='Cloth')
+                for k in range(8):
+                    with p.push(rot(45 * k + 10, 'Y')):
+                        if k != 2:
+                            p.box((0, -.02, .14), (.04, .004, .045), IRON, mat='Cloth')
+        gb(p, -5.1, -3.9, LOFT + .72, LOFT + .80, -.9, .9, OAK, PLANK)          # his table
+        for x in (-5.0, -4.0):
+            for z in (-.8, .8):
+                gb(p, x - .05, x + .05, LOFT, LOFT + .72, z - .05, z + .05, WOOD)
+        solid(-5.1, -3.9, LOFT, LOFT + .8, -.9, .9)
+        with p.push(at(*g(-4.45, LOFT + .805, 0)) @ rot(8)):
+            p.poly([(-.38, -.62, 0), (.38, -.62, 0), (.38, .62, 0), (-.38, .62, 0)], (.84, .78, .62), mat='Cloth')
+            p.poly([(-.26, -.2, .004), (.1, -.3, .004), (.2, .1, .004), (-.1, .3, .004)], (.62, .58, .47), mat='Cloth')
+        # ---- the stair to it: whole and locked in the past, a few stubs now
+        n = 20
+        for i in range(n):
+            x1 = 1.7 - 4.3 * i / n
+            y = LOFT * (i + 1) / n
+            if not ruin or i in (16, 17, 19):
+                gb(p, x1 - .24, x1 + .02, y - .07, y, -D, -3.45 if not ruin else -3.9 - .1 * (i % 3), WOOD, PLANK)
+        if not ruin:
+            p.beam(g(1.75, -.1, -3.45), g(LX, LOFT - .12, -3.45), .08, .30, OAK, PLANK)
+            for i in range(15):
+                x = 1.6 - .29 * i
+                y = (1.7 - x) / 4.3 * LOFT
+                p.beam(g(x, y, -3.45), g(x, y + 1.0, -3.45), .035, .035, IRON)
+            p.beam(g(1.7, 1.0, -3.45), g(LX, LOFT + 1.0, -3.45), .07, .07, BRASS)
+            gb(p, 1.70, 1.78, 0, 2.3, -4.4, -3.40, IRON)                        # its gate
+            dial(p, 1.79, 1.35, -3.9, 90, .10)
+            solid(LX, 1.8, 0, Ht, -D, -3.38)
+            gb(p, LX - .12, LX, LOFT, Ht, -D, D, (.33, .22, .12), PLANK)        # shutters: the loft is his own room
+            for i in range(9):
+                z = -4.05 + i * 1.0
+                gb(p, LX - .01, LX + .04, LOFT + .05, Ht - .1, z - .05, z + .05, WOOD)
+                for k in range(8):
+                    gb(p, LX - .005, LX + .02, LOFT + .28 + k * .24, LOFT + .33 + k * .24, z + .1, z + .9, (.9, .62, .3) if k % 2 == 0 else WOOD, mat='Glow' if k % 2 == 0 else 'Ink')
+            solid(LX - .16, LX, LOFT, Ht, -D, D)
+        else:
+            for i in range(9):                                                 # what is left of it on the floor
+                with p.push(at(*g(1.4 - .35 * i + rng.uniform(-.2, .2), .01 + .03 * (i % 3), -3.9 + rng.uniform(-.3, .3))) @ rot(rng.uniform(0, 180))):
+                    p.box((0, 0, 0), (.95, .22, .06), WOOD, PLANK)
+            for z in (-3.7, 1.9):                                              # two shutters left hanging
+                with p.push(at(*g(LX - .06, LOFT + 1.6, z)) @ rot(9, 'X')):
+                    p.box((0, 0, 0), (.06, .8, .62), (.22, .16, .11), PLANK)
+        # ---- the long bench
+        gb(p, 1.0, 2.8, .76, .86, 1.0, 3.6, OAK, PLANK)
+        for x in (1.12, 2.68):
+            for z in (1.15, 3.45):
+                gb(p, x - .07, x + .07, 0, .76, z - .07, z + .07, WOOD)
+        gb(p, 1.1, 2.7, .2, .26, 1.1, 3.5, WOOD, PLANK)
+        solid(1.0, 2.8, 0, .86, 1.0, 3.6)
+        for i, (x, z, r, t) in enumerate([(1.5, 1.5, .24, 10), (2.25, 1.9, .16, 8), (1.9, 2.7, .30, 14), (1.35, 3.2, .13, 8), (2.5, 3.2, .2, 11)]):
+            if ruin and i in (1, 3):
+                continue
+            with p.push(at(*g(x, .90, z)) @ rot(90, 'X')):
+                p.gear(r, t, .05, BRASS if i % 2 else STEEL)
+        with p.push(at(*g(1.05, .86, 2.2))):
+            p.box((-.05, 0, -.1), (.16, .14, .22), IRON)
+        for i, (x, z) in enumerate([(.55, 1.5), (.55, 2.6), (3.25, 3.1)]):      # stools
+            with p.push(at(*g(x, 0 if not (ruin and i == 1) else .18, z)) @ (rot(95, 'X') if ruin and i == 1 else Matrix())):
+                p.cyl(.17, .17, .05, 10, OAK); p.box((0, 0, 0), (.06, .06, .44), WOOD)
+                with p.push(at(0, 0, .42)):
+                    p.cyl(.19, .19, .05, 10, OAK)
+        # ---- north and east walls: clocks, tools, windows
+        for i, (x, y, r) in enumerate([(2.5, 2.3, .42), (3.55, 3.3, .24), (3.6, 1.75, .2), (4.5, 2.5, .33), (5.3, 3.35, .2), (5.3, 1.7, .24), (2.3, 3.7, .2), (4.2, 4.3, .5)]):
+            if not ruin or i not in (1, 5):
+                dial(p, x, y, -D + .01, 0, r, *((-62, 48) if ruin else (-10, 48 - 9 * i)))
+        for z in (-2.6, .2, 3.4):
+            with p.push(at(*g(W - .01, 3.5, z)) @ rot(-90)):
+                p.extrude([(-.5, -1.0), (.5, -1.0), (.5, .8), (.28, 1.15), (-.28, 1.15), (-.5, .8)], -.03, 0, .42 if ruin else .62, mat='Glow')
+                for x in (-.5, 0, .5):
+                    p.box((x, -.05, -1.0), (.07, .08, 1.9), WOOD)
+                for y in (-1.0, -.3, .4):
+                    p.box((0, -.05, y), (1.05, .07, .06), WOOD)
+        for i in range(9):                                                     # tools on the south wall
+            x = 1.2 + i * .42
+            with p.push(at(*g(x, 1.55, D - .05)) @ rot(180) @ rot((0 if not ruin else rng.uniform(-20, 20)), 'Y')):
+                if ruin and i % 3 == 1:
+                    continue
+                p.box((0, -.02, 0), (.035, .03, .34 + .05 * (i % 3)), OAK); p.box((0, -.02, .32), (.06 + .05 * (i % 2), .04, .09), STEEL)
+        with p.push(at(*g(4.7, 1.02, -3.75)) @ rot(-9, 'X')):                  # a great gear against the wall
+            p.gear(1.0, 18, .16, BRASS if not ruin else (.34, .27, .2))
+        solid(3.7, 5.7, 0, 1.9, -D, -3.45)
+        if ruin:
+            for i in range(16):
+                with p.push(at(*g(rng.uniform(-2.2, 5.5), .012 + i * .001, rng.uniform(-3, 4))) @ rot(rng.uniform(0, 180))):
+                    p.poly([(-.11, -.15, 0), (.11, -.15, 0), (.11, .15, 0), (-.11, .15, 0)], (.58, .53, .43), mat='Cloth')
+        p.build()
+        export('environments/workshop_' + era)
+
+        # ---- the cupboard: origin in the middle of its foot, doors to the south
+        reset()
+        p = Part('Cupboard', .008, 33)
+        w = (.62, .36, .16) if not ruin else (.50, .44, .36)
+        for x in (-.66, .66):
+            gb(p, x - .04, x + .04, .08, 1.95, -.42, .40, w, PLANK)
+        gb(p, -.66, .66, .08, 1.95, -.42, -.36, w, PLANK)
+        gb(p, -.70, .70, 1.95, 2.05, -.45, .45, w, PLANK)
+        gb(p, -.70, .70, 0, .12, -.45, .45, WOOD, PLANK)
+        for y in (.55, 1.0, 1.45):
+            if not (ruin and y == 1.0):
+                gb(p, -.62, .62, y, y + .035, -.36, .34, w, PLANK)
+        if ruin:
+            with p.push(at(*g(.1, .14, .1)) @ rot(24) @ rot(14, 'Y')):
+                p.box((0, 0, 0), (1.1, .5, .035), w, PLANK)
+            p.beam(g(-.62, 1.4, .41), g(-.40, .55, .43), .05, .03, BRASS)
+        else:
+            for s in (-1, 1):
+                gb(p, min(s * .01, s * .62), max(s * .01, s * .62), .14, 1.93, .36, .41, w, PLANK)
+                for y0, y1 in ((.26, .95), (1.08, 1.80)):
+                    gb(p, min(s * .10, s * .53), max(s * .10, s * .53), y0, y1, .41, .43, tuple(c * .78 for c in w))
+                gb(p, s * .06 - .02, s * .06 + .02, .96, 1.08, .41, .46, BRASS)
+        for s in (-1, 1):                                                      # bars to take hold of
+            for y in (1.0,):
+                p.beam(g(s * .73, y, -.22), g(s * .73, y, .22), .035, .035, BRASS if not ruin else IRON)
+                for z in (-.2, .2):
+                    p.beam(g(s * .69, y, z), g(s * .74, y, z), .03, .03, IRON)
+        p.build()
+        if ruin:
+            solid(-.70, .70, 0, 2.05, -.45, .45)
+        export('props/cupboard_' + era)
+
+
+def front():
+    """The shop's face in the square: dressed stone under a copper hood, and a dial for a sign. Looks south."""
+    for era in ('past', 'present'):
+        ruin = era == 'present'
+        reset()
+        p = Part('Front', .02, 35)
+        stone, copper = (.44, .42, .44) if not ruin else (.33, .33, .37), (.22, .40, .36) if not ruin else (.20, .30, .29)
+        gb(p, -2.6, 2.6, 0, .7, -3, .06, tuple(c * .8 for c in stone), STONE)
+        for a in ((-2.5, -1.75, .7, 4.6), (-.55, .25, .7, 4.6), (2.2, 2.5, .7, 4.6), (-1.75, -.55, 2.6, 4.6), (.25, 2.2, 2.75, 4.6)):
+            gb(p, a[0], a[1], a[2], a[3], -3, 0, stone, STONE)
+        gb(p, .25, 2.2, .7, .95, -3, 0, stone, STONE)
+        gb(p, -1.75, -.55, 0, 2.6, -.5, -.22, (.16, .24, .30) if not ruin else (.15, .18, .21), PLANK)     # door
+        gb(p, -1.60, -1.20, 1.45, 2.35, -.23, -.20, .8 if not ruin else .35, mat='Glow'); gb(p, -1.10, -.70, 1.45, 2.35, -.23, -.20, .8 if not ruin else .35, mat='Glow')
+        gb(p, -.72, -.66, 1.05, 1.25, -.22, -.14, BRASS)
+        for x in (-1.82, -.48):
+            gb(p, x - .1, x + .1, 0, 2.7, -.3, .12, tuple(c * 1.15 for c in stone))
+        gb(p, -1.95, -.35, 2.6, 2.82, -.3, .16, tuple(c * 1.15 for c in stone))
+        gb(p, -1.9, -.4, 0, .12, 0, .5, stone)
+        pts = [(.25, 0), (.6, .42), (1.85, .42), (2.2, 0)]                     # bow window: bars only, the pane is its own model
+        for y in (.95, 1.55, 2.15, 2.70):
+            for a, b in zip(pts, pts[1:]):
+                p.beam(g(a[0], y, a[1]), g(b[0], y, b[1]), .07, .08, WOOD)
+        for a, b in zip(pts, pts[1:]):
+            for k in range(3):
+                x, z = a[0] + (b[0] - a[0]) * k / 2, a[1] + (b[1] - a[1]) * k / 2
+                p.beam(g(x, .95, z), g(x, 2.72, z), .05, .05, WOOD)
+        o = [(.2, .05), (.58, -.48), (1.87, -.48), (2.25, .05)]
+        p.hexa([(a, b, .70) for a, b in o], [(a, b, .95) for a, b in o], stone); p.hexa([(a, b, 2.72) for a, b in o], [(a * .92 + .1, b * .5, 3.05) for a, b in o], copper)
+        # copper hood, rounded like a clock case
+        arch = [(math.cos(math.pi * i / 10) * 2.75, 4.6 + math.sin(math.pi * i / 10) * 1.9) for i in range(11)]
+        p.extrude(arch, -.18, 3.0, stone, STONE, side_tone=copper)
+        for a, b in zip(arch, arch[1:]):
+            p.beam((a[0], -.22, a[1]), (b[0], -.22, b[1]), .16, .22, copper)
+        gb(p, -2.75, 2.75, 4.5, 4.72, -3, .24, tuple(c * 1.1 for c in stone))
+        dial(p, 0, 5.45, .2, 0, .62, *((-62, 48) if ruin else (-10, 48)))
+        p.beam(g(0, 3.55, .05), g(0, 3.55, 1.15), .07, .07, IRON)              # hanging sign: a winding key
+        with p.push(at(*g(0, 3.05, .8)) @ rot(90)):
+            p.ring(.10, .20, -.04, .04, 14, BRASS)
+            p.box((0, 0, .17), (.07, .06, .34), BRASS); p.box((.09, 0, -.42), (.16, .05, .1), BRASS); p.box((0, 0, -.45), (.07, .06, .3), BRASS)
+        p.build()
+        solid(-2.6, 2.6, 0, 6.4, -3, .05); solid(.2, 2.25, 0, 3.0, 0, .48)
+        export('props/shop_' + era)
+    reset()
+    p = Part('Pane', 0, 36)
+    pts = [(.25, 0), (.6, .38), (1.85, .38), (2.2, 0)]
+    for a, b in zip(pts, pts[1:]):
+        p.poly([g(a[0], .95, a[1]), g(b[0], .95, b[1]), g(b[0], 2.72, b[1]), g(a[0], 2.72, a[1])], .9, mat='Glow')
+    p.build()
+    export('props/shop_pane')
+
+
+for name, fn in dict(workshop=workshop, front=front, chamber=chamber, tower=tower_in, pendulum=pendulum, things=things).items():
     if not MINE or name in MINE:
         fn()
