@@ -1,7 +1,8 @@
 extends Node
 ## Plays the slice start to finish through the real controls, checking each step.
 ## -- --part=1 (gear and winch), 2 (crossing the bridge), 3 (the gate),
-## 4 (the chamber), 5 (the stair and the pendulum) or 6 (the lift and the clock); run them all at once.
+## 4 (the chamber), 5 (the stair and the pendulum), 6 (the lift and the clock)
+## or 7 (the workshop); run them all at once.
 ## -- --film=folder also saves pictures at the important moments.
 
 var main: World
@@ -21,7 +22,9 @@ func _ready() -> void:
 	if film: DirAccess.make_dir_recursive_absolute("res://" + film)
 	GameManager.message.connect(func(t: String, _s: float) -> void: said = t)
 	GameManager.start_place = {4: &"chamber", 5: &"tower", 6: &"tower"}.get(part, &"square")
-	GameManager.start_spawn = {5: &"door", 6: &"floor2"}.get(part, &"start")
+	GameManager.start_spawn = {5: &"door", 6: &"floor2", 7: &"shop"}.get(part, &"start")
+	if part == 7:
+		for fact: StringName in [&"gear_taken", &"bridge_lowered", &"gate_raised", &"escapement_taken", &"clock_restored", &"clock_done", &"ambush_won", &"ambush_done"]: TimelineManager.set_fact(fact)
 	if part == 6:
 		for fact: StringName in [&"escapement_taken", &"watchman_1_fallen", &"watchman_2_fallen", &"stair_solved", &"pendulum_started", &"pendulum_crossed", &"pendulum_solved"]: TimelineManager.set_fact(fact)
 	main = load("res://scenes/main/main.tscn").instantiate()
@@ -36,6 +39,7 @@ func _ready() -> void:
 		4: await chamber()
 		5: await stair_and_pendulum()
 		6: await lift_and_clock()
+		7: await workshop()
 	if part < 2: await gear_and_winch()
 	if part == 0 or part == 2: await crossing()
 	if part == 0 or part == 3: await two_of_you()
@@ -400,6 +404,85 @@ func lift_and_clock() -> void:
 	cam.yaw = PI
 	await wait(0.5)
 	await shot("46_square_again")
+
+
+func workshop() -> void:
+	await walk(Vector3(19.0, 0, 20.05))
+	cam.yaw = -PI / 2
+	await wait(0.3)
+	check("the shop is lit and lets him in", player.focus != null and player.focus.prompt == "GO IN")
+	await shot("50_shop")
+	await press("interact", 3.5)
+	check("he stands in the workshop", main.place.id == &"workshop")
+	await shot("51_workshop")
+	while cam.held: await get_tree().process_frame
+	await walk(Vector3(-1.9, 0, 1.0))
+	cam.yaw = PI / 2
+	await climb(Vector3(-5, 0, 1.0), 3.9)
+	check("the loft is out of reach", player.global_position.y < 0.2)
+	await walk(Vector3(-1.5, 0, 0.3))
+	await walk(Vector3(4.2, 0, 0.3))
+	await walk(Vector3(4.1, 0, 2.3))
+	check("now, the cupboard will not move", player.focus != null and player.focus.prompt == "MOVE THE CUPBOARD")
+	await shot("52_cupboard_now")
+	await press("chronos", 0.9)
+	await settle()
+	check("then, it can be taken hold of", player.focus != null and player.focus.prompt == "TAKE HOLD")
+	var thing: MovedThing = main.place.get_node("Cupboard")
+	await press("interact", 0.6)
+	cam.yaw = PI / 2
+	await lean_on(Vector3(-9, 0, 2.3), func() -> bool: return thing.spot().x < 4.45)
+	check("he draws it out from the wall", thing.spot().x < 4.5)
+	await shot("53_pull")
+	await press("interact", 0.4)
+	# Round to its south side, and push it north past the bench.
+	await walk(Vector3(3.35, 0, 3.55))
+	await walk(Vector3(4.45, 0, 3.55))
+	await press("interact", 0.6)
+	cam.yaw = 0.0
+	await lean_on(Vector3(4.45, 0, -9), func() -> bool: return thing.spot().z < -0.2)
+	check("north, past the bench", thing.spot().z < -0.1)
+	await press("interact", 0.4)
+	await walk(Vector3(5.55, 0, 1.1))
+	await walk(Vector3(5.6, 0, -0.2))
+	await press("interact", 0.6)
+	cam.yaw = PI / 2
+	await lean_on(Vector3(-9, 0, -0.2), func() -> bool: return thing.spot().x < 1.5)
+	await shot("54_push")
+	await lean_on(Vector3(-9, 0, -0.2), func() -> bool: return thing.spot().x < -1.80)
+	await press("interact", 0.5)
+	check("and up against the loft", TimelineManager.has_fact(&"cupboard_moved"))
+	await shot("55_placed")
+	await press("chronos", 0.9)
+	await settle()
+	while cam.held: await get_tree().process_frame
+	check("it still stands there now", thing.now.global_position.distance_to(thing.then.global_position) < 0.01 and (thing.now.get_parent() as TemporalObject).active)
+	await shot("56_still_there")
+	cam.yaw = PI / 2
+	await walk(Vector3(-0.3, 0, -0.2))
+	await climb(Vector3(-5, 0, -0.2), 1.9)
+	check("he climbs on to it", player.global_position.y > 1.9 and player.global_position.y < 2.3)
+	await climb(Vector3(-5, 0, -0.2), 4.0)
+	check("and from it to the loft", player.global_position.y > 4.0)
+	await shot("57_loft")
+	await walk(Vector3(-3.45, 0, 0.0))
+	check("the drawing is offered", player.focus != null and player.focus.prompt == "READ THE DRAWING")
+	await press("interact", 2.0)
+	check("it says who took the gear", said.contains("SHORT THE SAME GEAR"))
+	await shot("58_drawing")
+	await wait(8.5)
+	check("end page appears", main.get_node("HUD/End").visible)
+	await shot("59_end")
+
+
+func lean_on(towards: Vector3, until: Callable, limit := 14.0) -> void:
+	var t := 0.0
+	while not until.call() and t < limit:
+		steer(towards)
+		t += 1.0 / 60.0
+		await get_tree().physics_frame
+	release()
+	await wait(0.4)
 
 
 func climb(towards: Vector3, height: float) -> void:

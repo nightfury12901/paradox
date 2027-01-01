@@ -604,7 +604,7 @@ func ambush() -> void:
 	await wait(4.5)
 	check("the lamps come on again", a.lamps.all(func(l: HangingLamp) -> bool: return l.state == HangingLamp.State.LIT) and TimelineManager.has_fact(&"ambush_won"))
 	await wait(4.5)
-	check("and the end page comes", main.get_node("HUD/End").visible)
+	check("and a window lights up across the square", (main.place.get_node("ShopLit") as TemporalObject).active)
 	if film: get_viewport().get_texture().get_image().save_jpg("res://%s/9999.jpg" % film, 0.85)
 
 
