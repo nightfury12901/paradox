@@ -1,0 +1,270 @@
+[gd_scene format=3]
+
+[ext_resource type="FontFile" path="res://assets/fonts/paradox_scratch.ttf" id="1"]
+[ext_resource type="Script" path="res://scripts/ui/hud.gd" id="2"]
+[ext_resource type="Script" path="res://scripts/ui/core_dial.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/prompt.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/word_strip.gd" id="5"]
+
+[sub_resource type="StyleBoxFlat" id="s1"]
+bg_color = Color(0.05, 0.045, 0.05, 0.9)
+border_width_left = 2
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 2
+border_color = Color(0.93, 0.9, 0.84, 0.5)
+content_margin_left = 34.0
+content_margin_right = 34.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxFlat" id="s2"]
+bg_color = Color(0.93, 0.9, 0.84, 1)
+content_margin_left = 34.0
+content_margin_right = 34.0
+content_margin_top = 12.0
+content_margin_bottom = 12.0
+
+[sub_resource type="StyleBoxEmpty" id="s3"]
+
+[sub_resource type="Theme" id="s4"]
+default_font = ExtResource("1")
+default_font_size = 26
+Button__colors__font_color = Color(0.93, 0.9, 0.84, 1)
+Button__colors__font_hover_color = Color(0.05, 0.04, 0.05, 1)
+Button__colors__font_focus_color = Color(0.05, 0.04, 0.05, 1)
+Button__colors__font_pressed_color = Color(0.05, 0.04, 0.05, 1)
+Button__colors__font_hover_pressed_color = Color(0.05, 0.04, 0.05, 1)
+Button__font_sizes__font_size = 26
+Button__styles__normal = SubResource("s1")
+Button__styles__hover = SubResource("s2")
+Button__styles__pressed = SubResource("s2")
+Button__styles__focus = SubResource("s2")
+Label__colors__font_color = Color(0.93, 0.9, 0.84, 1)
+Label__colors__font_outline_color = Color(0.03, 0.025, 0.03, 0.9)
+Label__constants__outline_size = 7
+
+[node name="HUD" type="CanvasLayer"]
+layer = 5
+script = ExtResource("2")
+
+[node name="Dial" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("3")
+
+[node name="Hint" type="Label" parent="."]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -760.0
+offset_top = 34.0
+offset_right = -40.0
+offset_bottom = 64.0
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 24
+horizontal_alignment = 2
+
+[node name="Controls" type="Label" parent="."]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -600.0
+offset_top = -58.0
+offset_right = 600.0
+offset_bottom = -28.0
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 22
+text = "W A S D  WALK     SHIFT  RUN     E  USE     Q  CHRONOS CORE"
+horizontal_alignment = 1
+
+[node name="Prompt" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
+
+[node name="Words" type="Control" parent="."]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -215.0
+offset_bottom = -140.0
+mouse_filter = 2
+script = ExtResource("5")
+
+[node name="Veil" type="ColorRect" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.02, 1)
+
+[node name="Title" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+
+[node name="Name" type="Label" parent="Title"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -110.0
+offset_right = 800.0
+offset_bottom = 25.200000000000017
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 104
+text = "PARADOX"
+horizontal_alignment = 1
+
+[node name="Chapter" type="Label" parent="Title"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = 42.0
+offset_right = 800.0
+offset_bottom = 74.5
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 25
+text = "THE CLOCKWORK BEGINNING"
+horizontal_alignment = 1
+
+[node name="Pause" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="Pause"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.02, 0.72)
+
+[node name="Head" type="Label" parent="Pause"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -210.0
+offset_right = 800.0
+offset_bottom = -129.39999999999998
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 62
+text = "PAUSED"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Pause"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -112.0
+offset_right = 800.0
+offset_bottom = -84.7
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 21
+text = "TIME, FOR ONCE, IS WAITING"
+horizontal_alignment = 1
+
+[node name="Box" type="VBoxContainer" parent="Pause"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -40.0
+offset_right = 160.0
+offset_bottom = 200.0
+theme = SubResource("s4")
+theme_override_constants/separation = 14
+
+[node name="Resume" type="Button" parent="Pause/Box"]
+text = "RESUME"
+
+[node name="Restart" type="Button" parent="Pause/Box"]
+text = "START AGAIN"
+
+[node name="Quit" type="Button" parent="Pause/Box"]
+text = "QUIT"
+
+[node name="End" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="End"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.02, 0.72)
+
+[node name="Head" type="Label" parent="End"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -210.0
+offset_right = 800.0
+offset_bottom = -129.39999999999998
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 62
+text = "PARADOX"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="End"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -112.0
+offset_right = 800.0
+offset_bottom = -84.7
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 21
+text = "THE TOWER IS OPEN. THIS IS AS FAR AS THE PAGE IS DRAWN."
+horizontal_alignment = 1
+
+[node name="Box" type="VBoxContainer" parent="End"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -160.0
+offset_top = -40.0
+offset_right = 160.0
+offset_bottom = 200.0
+theme = SubResource("s4")
+theme_override_constants/separation = 14
+
+[node name="Again" type="Button" parent="End/Box"]
+text = "PLAY AGAIN"
+
+[node name="Quit" type="Button" parent="End/Box"]
+text = "QUIT"

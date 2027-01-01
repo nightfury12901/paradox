@@ -1,0 +1,11 @@
+[gd_resource type="QuadMesh" format=3]
+
+[ext_resource type="Shader" path="res://shaders/ember.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="m"]
+shader = ExtResource("1")
+shader_parameter/own_colour = Color(1, 0.62, 0.2, 1)
+
+[resource]
+material = SubResource("m")
+size = Vector2(0.13, 0.13)

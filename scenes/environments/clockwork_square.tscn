@@ -1,0 +1,1163 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/timeline/temporal_object.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environments/ground_past.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environments/ground_present.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environments/city_past.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/environments/city_present.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/environments/tower_past.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/environments/tower_present.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/props/tower_door_past.glb" id="8"]
+[ext_resource type="PackedScene" path="res://assets/props/tower_door_present.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/props/bridge_piers_past.glb" id="10"]
+[ext_resource type="PackedScene" path="res://assets/props/bridge_piers_present.glb" id="11"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_b_past.glb" id="12"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_b_present.glb" id="13"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_c_past.glb" id="14"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_c_present.glb" id="15"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_a_past.glb" id="16"]
+[ext_resource type="PackedScene" path="res://assets/environments/house_a_present.glb" id="17"]
+[ext_resource type="PackedScene" path="res://assets/props/lamp_past.glb" id="18"]
+[ext_resource type="PackedScene" path="res://assets/props/lamp_present.glb" id="19"]
+[ext_resource type="PackedScene" path="res://assets/props/tree_past.glb" id="20"]
+[ext_resource type="PackedScene" path="res://assets/props/tree_present.glb" id="21"]
+[ext_resource type="PackedScene" path="res://assets/props/bench_past.glb" id="22"]
+[ext_resource type="PackedScene" path="res://assets/props/bench_present.glb" id="23"]
+[ext_resource type="PackedScene" path="res://assets/props/wall.glb" id="24"]
+[ext_resource type="PackedScene" path="res://assets/props/crates.glb" id="25"]
+[ext_resource type="Script" path="res://scripts/core/spin.gd" id="26"]
+[ext_resource type="Script" path="res://scripts/core/adrift.gd" id="27"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_large.glb" id="28"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_medium.glb" id="29"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_giant.glb" id="30"]
+[ext_resource type="Script" path="res://scripts/core/clock_hands.gd" id="31"]
+[ext_resource type="PackedScene" path="res://assets/props/clock_hands.glb" id="32"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spirelow.tscn" id="33"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spiremid.tscn" id="34"]
+[ext_resource type="PackedScene" path="res://scenes/objects/spiretop.tscn" id="35"]
+[ext_resource type="PackedScene" path="res://scenes/objects/corner.tscn" id="36"]
+[ext_resource type="PackedScene" path="res://assets/props/chunk_0.glb" id="37"]
+[ext_resource type="PackedScene" path="res://assets/props/chunk_1.glb" id="38"]
+[ext_resource type="PackedScene" path="res://assets/props/chunk_2.glb" id="39"]
+[ext_resource type="PackedScene" path="res://assets/props/gear_fallen.glb" id="40"]
+[ext_resource type="PackedScene" path="res://assets/props/rubble.glb" id="41"]
+[ext_resource type="PackedScene" path="res://assets/props/bridge_leaf.glb" id="42"]
+[ext_resource type="PackedScene" path="res://assets/props/bridge_wreck.glb" id="43"]
+[ext_resource type="PackedScene" path="res://assets/props/bridge_leaf_aged.glb" id="44"]
+[ext_resource type="PackedScene" path="res://assets/props/winch_past.glb" id="45"]
+[ext_resource type="PackedScene" path="res://assets/props/carried_gear.glb" id="46"]
+[ext_resource type="PackedScene" path="res://assets/props/winch_present.glb" id="47"]
+[ext_resource type="Script" path="res://scripts/puzzles/loose_gear.gd" id="48"]
+[ext_resource type="Script" path="res://scripts/temporal/temporal_recorder.gd" id="49"]
+[ext_resource type="Script" path="res://scripts/puzzles/bridge_mechanism.gd" id="50"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="51"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="52"]
+[ext_resource type="Resource" path="res://resources/puzzles/lost_gear.tres" id="53"]
+[ext_resource type="Resource" path="res://resources/puzzles/broken_bridge.tres" id="54"]
+[ext_resource type="Resource" path="res://resources/puzzles/two_of_you.tres" id="55"]
+[ext_resource type="Script" path="res://scripts/puzzles/pressure_plate.gd" id="56"]
+[ext_resource type="PackedScene" path="res://assets/props/pressure_plate.glb" id="57"]
+[ext_resource type="PackedScene" path="res://assets/props/gate_lamp.glb" id="58"]
+[ext_resource type="PackedScene" path="res://assets/props/floor_channel.glb" id="59"]
+[ext_resource type="Script" path="res://scripts/puzzles/twin_gate.gd" id="60"]
+[ext_resource type="PackedScene" path="res://assets/props/tower_gate.glb" id="61"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(1.3, 1.2, 1.3)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(3.4, 3, 0.9)
+
+[node name="ClockworkSquare" type="Node3D"]
+
+[node name="GroundPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="GroundPast" instance=ExtResource("2")]
+
+[node name="GroundPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="GroundPresent" instance=ExtResource("3")]
+
+[node name="CityPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="CityPast" instance=ExtResource("4")]
+
+[node name="CityPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="CityPresent" instance=ExtResource("5")]
+
+[node name="TowerPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+
+[node name="Model" parent="TowerPast" instance=ExtResource("6")]
+
+[node name="TowerPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+
+[node name="Model" parent="TowerPresent" instance=ExtResource("7")]
+
+[node name="DoorPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -20.3)
+
+[node name="Model" parent="DoorPast" instance=ExtResource("8")]
+
+[node name="DoorPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -20.3)
+
+[node name="Model" parent="DoorPresent" instance=ExtResource("9")]
+
+[node name="PiersPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="PiersPast" instance=ExtResource("10")]
+
+[node name="PiersPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="PiersPresent" instance=ExtResource("11")]
+
+[node name="House1Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -27.5, 0, 5.5)
+
+[node name="Model" parent="House1Past" instance=ExtResource("12")]
+
+[node name="House1Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -27.5, 0, 5.5)
+
+[node name="Model" parent="House1Present" instance=ExtResource("13")]
+
+[node name="House2Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -28, 0, 17)
+
+[node name="Model" parent="House2Past" instance=ExtResource("14")]
+
+[node name="House2Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -28, 0, 17)
+
+[node name="Model" parent="House2Present" instance=ExtResource("15")]
+
+[node name="House3Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -27.5, 0, 28.5)
+
+[node name="Model" parent="House3Past" instance=ExtResource("16")]
+
+[node name="House3Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -27.5, 0, 28.5)
+
+[node name="Model" parent="House3Present" instance=ExtResource("17")]
+
+[node name="House4Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 28, 0, 4)
+
+[node name="Model" parent="House4Past" instance=ExtResource("14")]
+
+[node name="House4Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 28, 0, 4)
+
+[node name="Model" parent="House4Present" instance=ExtResource("15")]
+
+[node name="House5Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 27.5, 0, 15.5)
+
+[node name="Model" parent="House5Past" instance=ExtResource("12")]
+
+[node name="House5Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 27.5, 0, 15.5)
+
+[node name="Model" parent="House5Present" instance=ExtResource("13")]
+
+[node name="House6Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 27.5, 0, 27)
+
+[node name="Model" parent="House6Past" instance=ExtResource("16")]
+
+[node name="House6Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 27.5, 0, 27)
+
+[node name="Model" parent="House6Present" instance=ExtResource("17")]
+
+[node name="House7Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -15, 0, 40.5)
+
+[node name="Model" parent="House7Past" instance=ExtResource("12")]
+
+[node name="House7Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -15, 0, 40.5)
+
+[node name="Model" parent="House7Present" instance=ExtResource("13")]
+
+[node name="House8Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -3, 0, 41)
+
+[node name="Model" parent="House8Past" instance=ExtResource("14")]
+
+[node name="House8Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -3, 0, 41)
+
+[node name="Model" parent="House8Present" instance=ExtResource("15")]
+
+[node name="House9Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 9, 0, 40.5)
+
+[node name="Model" parent="House9Past" instance=ExtResource("16")]
+
+[node name="House9Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 9, 0, 40.5)
+
+[node name="Model" parent="House9Present" instance=ExtResource("17")]
+
+[node name="House10Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 20, 0, 41)
+
+[node name="Model" parent="House10Past" instance=ExtResource("12")]
+
+[node name="House10Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 20, 0, 41)
+
+[node name="Model" parent="House10Present" instance=ExtResource("13")]
+
+[node name="Lamp0Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 3.2)
+
+[node name="Model" parent="Lamp0Past" instance=ExtResource("18")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp0Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp0Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.5, 0, 3.2)
+
+[node name="Model" parent="Lamp0Present" instance=ExtResource("19")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp0Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.5600000000000005
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp1Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 11.4, 0, 2.6)
+
+[node name="Model" parent="Lamp1Past" instance=ExtResource("18")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp1Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp1Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 11.4, 0, 2.6)
+
+[node name="Model" parent="Lamp1Present" instance=ExtResource("19")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp1Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.5600000000000005
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp2Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -9, 0, 16.5)
+
+[node name="Model" parent="Lamp2Past" instance=ExtResource("18")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp2Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp2Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -9, 0, 16.5)
+
+[node name="Model" parent="Lamp2Present" instance=ExtResource("19")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp2Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.5600000000000005
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp3Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 11.5, 0, 18)
+
+[node name="Model" parent="Lamp3Past" instance=ExtResource("18")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp3Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 3.2
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp3Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, -0.93969, 11.5, 0, 18)
+
+[node name="Model" parent="Lamp3Present" instance=ExtResource("19")]
+
+[node name="Light" type="OmniLight3D" parent="Lamp3Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.15, 3.5, 0)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.5600000000000005
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Tree0Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -15.5, 0, 9.5)
+
+[node name="Model" parent="Tree0Past" instance=ExtResource("20")]
+
+[node name="Tree0Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.93969, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.93969, -15.5, 0, 9.5)
+
+[node name="Model" parent="Tree0Present" instance=ExtResource("21")]
+
+[node name="Tree1Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 16.5, 0, 11)
+
+[node name="Model" parent="Tree1Past" instance=ExtResource("20")]
+
+[node name="Tree1Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(-0.64279, 0, 0.76604, 0, 1, 0, -0.76604, 0, -0.64279, 16.5, 0, 11)
+
+[node name="Model" parent="Tree1Present" instance=ExtResource("21")]
+
+[node name="Tree2Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 15, 0, 29)
+
+[node name="Model" parent="Tree2Past" instance=ExtResource("20")]
+
+[node name="Tree2Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, 15, 0, 29)
+
+[node name="Model" parent="Tree2Present" instance=ExtResource("21")]
+
+[node name="BenchPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -10.5, 0, 6.2)
+
+[node name="Model" parent="BenchPast" instance=ExtResource("22")]
+
+[node name="BenchPresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -10.5, 0, 6.2)
+
+[node name="Model" parent="BenchPresent" instance=ExtResource("23")]
+
+[node name="Wall0" parent="." instance=ExtResource("24")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -22.6, 0, 11.2)
+
+[node name="Wall1" parent="." instance=ExtResource("24")]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -22.6, 0, 23)
+
+[node name="Wall2" parent="." instance=ExtResource("24")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 22.6, 0, 9.7)
+
+[node name="Wall3" parent="." instance=ExtResource("24")]
+transform = Transform3D(6.1232e-17, 0, -1, 0, 1, 0, 1, 0, 6.1232e-17, 22.6, 0, 21.2)
+
+[node name="Wall4" parent="." instance=ExtResource("24")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -9, 0, 35)
+
+[node name="Wall5" parent="." instance=ExtResource("24")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 3.2, 0, 35)
+
+[node name="Wall6" parent="." instance=ExtResource("24")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 14.6, 0, 35)
+
+[node name="Crates0" parent="." instance=ExtResource("25")]
+transform = Transform3D(0.86603, 0, 0.5, 0, 1, 0, -0.5, 0, 0.86603, 14.2, 0, 3.4)
+
+[node name="Crates1" parent="." instance=ExtResource("25")]
+transform = Transform3D(-0.17365, 0, 0.98481, 0, 1, 0, -0.98481, 0, -0.17365, -18.2, 0, 20)
+
+[node name="Crates2" parent="." instance=ExtResource("25")]
+transform = Transform3D(0.25882, 0, -0.96593, 0, 1, 0, 0.96593, 0, 0.25882, 17.8, 0, 24)
+
+[node name="Gear0Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 14.9, -20.55)
+
+[node name="Turning" type="Node3D" parent="Gear0Past"]
+script = ExtResource("26")
+degrees_per_second = 16
+stall = false
+
+[node name="Model" parent="Gear0Past/Turning" instance=ExtResource("28")]
+
+[node name="Gear0Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 14.9, -20.55)
+
+[node name="Turning" type="Node3D" parent="Gear0Present"]
+script = ExtResource("26")
+degrees_per_second = 16
+stall = true
+
+[node name="Model" parent="Gear0Present/Turning" instance=ExtResource("28")]
+
+[node name="Gear1Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 16, -20.55)
+
+[node name="Turning" type="Node3D" parent="Gear1Past"]
+script = ExtResource("26")
+degrees_per_second = -26
+stall = false
+
+[node name="Model" parent="Gear1Past/Turning" instance=ExtResource("29")]
+
+[node name="Gear1Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.55, 16, -20.55)
+
+[node name="Turning" type="Node3D" parent="Gear1Present"]
+script = ExtResource("26")
+degrees_per_second = -26
+stall = true
+
+[node name="Model" parent="Gear1Present/Turning" instance=ExtResource("29")]
+
+[node name="Gear2Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 13.6, -20.5)
+
+[node name="Turning" type="Node3D" parent="Gear2Past"]
+script = ExtResource("26")
+degrees_per_second = 26
+stall = false
+
+[node name="Model" parent="Gear2Past/Turning" instance=ExtResource("29")]
+
+[node name="Gear2Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 13.6, -20.5)
+
+[node name="Turning" type="Node3D" parent="Gear2Present"]
+script = ExtResource("26")
+degrees_per_second = 26
+stall = true
+
+[node name="Model" parent="Gear2Present/Turning" instance=ExtResource("29")]
+
+[node name="Gear3Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -11.5, 1.5, -21.5)
+
+[node name="Turning" type="Node3D" parent="Gear3Past"]
+script = ExtResource("26")
+degrees_per_second = 5
+stall = false
+
+[node name="Model" parent="Gear3Past/Turning" instance=ExtResource("30")]
+
+[node name="Gear3Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -11.5, 1.5, -21.5)
+
+[node name="Turning" type="Node3D" parent="Gear3Present"]
+script = ExtResource("26")
+degrees_per_second = 5
+stall = true
+
+[node name="Model" parent="Gear3Present/Turning" instance=ExtResource("30")]
+
+[node name="Gear4Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 12.5, 4.5, -25.5)
+
+[node name="Turning" type="Node3D" parent="Gear4Past"]
+script = ExtResource("26")
+degrees_per_second = -5
+stall = false
+
+[node name="Model" parent="Gear4Past/Turning" instance=ExtResource("30")]
+
+[node name="Gear4Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.96126, 0, -0.27564, 0, 1, 0, 0.27564, 0, 0.96126, 12.5, 4.5, -25.5)
+
+[node name="Turning" type="Node3D" parent="Gear4Present"]
+script = ExtResource("26")
+degrees_per_second = -5
+stall = true
+
+[node name="Model" parent="Gear4Present/Turning" instance=ExtResource("30")]
+
+[node name="Gear5Past" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 20.5, -4, -13)
+
+[node name="Turning" type="Node3D" parent="Gear5Past"]
+script = ExtResource("26")
+degrees_per_second = 4
+stall = false
+
+[node name="Model" parent="Gear5Past/Turning" instance=ExtResource("30")]
+
+[node name="Gear5Present" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(0.81915, 0, -0.57358, 0, 1, 0, 0.57358, 0, 0.81915, 20.5, -4, -13)
+
+[node name="Turning" type="Node3D" parent="Gear5Present"]
+script = ExtResource("26")
+degrees_per_second = 4
+stall = true
+
+[node name="Model" parent="Gear5Present/Turning" instance=ExtResource("30")]
+
+[node name="ChamberPast" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+
+[node name="GearGlow" type="OmniLight3D" parent="ChamberPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 14.6, -19.2)
+light_color = Color(1, 0.66, 0.3, 1)
+light_energy = 5
+omni_range = 7
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="ClockHands" type="Node3D" parent="." node_paths=PackedStringArray("hour_hand", "minute_hand")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, -20.62)
+script = ExtResource("31")
+hour_hand = NodePath("Hands/HourHand")
+minute_hand = NodePath("Hands/MinuteHand")
+
+[node name="Hands" parent="ClockHands" instance=ExtResource("32")]
+
+[node name="DialLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 23, -17.5)
+light_color = Color(1, 0.66, 0.26, 1)
+light_energy = 7
+omni_range = 15
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="DoorLight" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.4, -17.6)
+light_color = Color(1, 0.6, 0.3, 1)
+light_energy = 2.2
+omni_range = 8
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Fragments" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -27)
+
+[node name="SpireLow" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.99255, 0.12187, 0, -0.12157, 0.99013, -0.069756, -0.0085012, 0.069237, 0.99756, 0.8, 44.5, 0)
+script = ExtResource("27")
+height = 0.5
+turn = 1.6
+
+[node name="Model" parent="Fragments/SpireLow" instance=ExtResource("33")]
+
+[node name="SpireMid" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.94552, 0.32557, 0, -0.3224, 0.93632, 0.13917, 0.04531, -0.13159, 0.99027, 3.6, 54.5, 1.5)
+script = ExtResource("27")
+height = 0.5
+turn = 1.6
+
+[node name="Model" parent="Fragments/SpireMid" instance=ExtResource("34")]
+
+[node name="SpireTop" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.83867, 0.54464, 0, -0.54166, 0.83408, -0.10453, -0.05693, 0.087665, 0.99452, 8.2, 63.5, 2)
+script = ExtResource("27")
+height = 0.5
+turn = 1.6
+
+[node name="Model" parent="Fragments/SpireTop" instance=ExtResource("35")]
+
+[node name="Corner" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.91355, 0.40674, 0, -0.39465, 0.88641, -0.24192, -0.098398, 0.22101, 0.9703, 9.8, 38.5, 7.5)
+script = ExtResource("27")
+height = 0.5
+turn = 1.6
+
+[node name="Model" parent="Fragments/Corner" instance=ExtResource("36")]
+
+[node name="Chunk0" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.3702, -0.19887, 0.31988, -0.071277, 0.40342, 0.3333, -0.36986, -0.2768, 0.25594, -12.611, 37.656, 4.6258)
+script = ExtResource("27")
+height = 0.6051740261175418
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk0" instance=ExtResource("37")]
+
+[node name="Chunk1" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.25537, 0.16294, -0.34013, -0.033503, 0.39935, 0.21646, 0.37566, 0.14638, -0.21192, -4.5252, 33.002, -6.244)
+script = ExtResource("27")
+height = 0.6529864907646612
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk1" instance=ExtResource("38")]
+
+[node name="Chunk2" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.36811, 0.13918, -0.80668, -0.11611, 0.86667, 0.20252, 0.81033, 0.18742, -0.33744, 12.889, 12.208, 6.9946)
+script = ExtResource("27")
+height = 0.2093021501560014
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk2" instance=ExtResource("39")]
+
+[node name="Chunk3" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.37295, -0.090987, 0.17798, 0.19215, 0.26703, -0.26612, -0.055095, 0.31538, 0.27668, 13.407, 30.884, 7.3078)
+script = ExtResource("27")
+height = 0.41160330612704676
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk3" instance=ExtResource("37")]
+
+[node name="Chunk4" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.13038, 0.22663, 0.38004, -0.26028, 0.35968, -0.12519, -0.35783, -0.17905, 0.22954, 6.9612, 35.722, 9.3223)
+script = ExtResource("27")
+height = 0.6078488241270288
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk4" instance=ExtResource("38")]
+
+[node name="Chunk5" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.63307, -0.51104, 0.11803, -0.49466, 0.64325, 0.13191, -0.17435, 0.030564, -0.80283, -9.1006, 34.627, 8.2534)
+script = ExtResource("27")
+height = 0.6837294414336472
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk5" instance=ExtResource("39")]
+
+[node name="Chunk6" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.24828, 0.14829, 0.31006, 0.0983, 0.39716, -0.11123, -0.32934, 0.0067522, -0.26694, 12.672, 24.323, 1.4794)
+script = ExtResource("27")
+height = 0.3174862136514211
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk6" instance=ExtResource("37")]
+
+[node name="Chunk7" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.5668, 0.2741, -3.7921e-05, 0.21671, 0.44818, 0.38544, 0.16783, 0.34698, -0.49783, -7.7253, 43.835, 10.161)
+script = ExtResource("27")
+height = 0.45949865216665314
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk7" instance=ExtResource("38")]
+
+[node name="Chunk8" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.080725, 0.23799, -0.39211, 0.027598, 0.3949, 0.24536, 0.45785, -0.065763, 0.054345, 1.962, 25.695, 11.884)
+script = ExtResource("27")
+height = 0.5479477698869517
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk8" instance=ExtResource("39")]
+
+[node name="Chunk9" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.32851, 0.19721, -0.29851, -0.022386, 0.39313, 0.28437, 0.35707, 0.20609, -0.25681, 10.023, 23.8, 4.8902)
+script = ExtResource("27")
+height = 0.34094789868455666
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk9" instance=ExtResource("37")]
+
+[node name="Chunk10" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.50831, -0.25546, -0.14355, 0.29292, 0.43526, 0.26267, -0.0078761, -0.29923, 0.50463, -14.568, 29.684, 4.7513)
+script = ExtResource("27")
+height = 0.29461614030017697
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk10" instance=ExtResource("38")]
+
+[node name="Chunk11" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.097341, 0.16863, 0.46815, -0.10326, 0.4598, -0.18709, -0.48677, -0.13126, -0.053931, -0.13346, 9.287, -8.5421)
+script = ExtResource("27")
+height = 0.2043149273894974
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk11" instance=ExtResource("39")]
+
+[node name="Chunk12" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.44044, 0.34516, -0.005291, -0.34519, 0.44044, -0.0028124, 0.0024297, 0.0054774, 0.55956, 12.13, 51.304, 5.4931)
+script = ExtResource("27")
+height = 0.59370106782238
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk12" instance=ExtResource("37")]
+
+[node name="Chunk13" type="Node3D" parent="Fragments"]
+transform = Transform3D(-0.50459, 0.093274, -0.088639, 0.091815, 0.51232, 0.016438, 0.09015, 0.00029977, -0.51288, 6.2329, 18.869, -5.812)
+script = ExtResource("27")
+height = 0.6733387062133511
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk13" instance=ExtResource("38")]
+
+[node name="Chunk14" type="Node3D" parent="Fragments"]
+transform = Transform3D(0.4763, -0.15659, -0.46653, 0.37891, 0.53098, 0.20863, 0.314, -0.40321, 0.45592, 7.524, 21.527, -1.7104)
+script = ExtResource("27")
+height = 0.5479856977056655
+turn = 3.0
+
+[node name="Model" parent="Fragments/Chunk14" instance=ExtResource("39")]
+
+[node name="Ruin" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+
+[node name="FallenGear" parent="Ruin" instance=ExtResource("40")]
+transform = Transform3D(0.81915, -0.53181, 0.21487, 0, 0.37461, 0.92718, -0.57358, -0.7595, 0.30686, -14.5, 1.1, 14.5)
+
+[node name="Rubble0" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(1.0337, 0, 0.37622, 0, 1.1, 0, -0.37622, 0, 1.0337, -20, 0, 4.5)
+
+[node name="Rubble1" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(0.41042, 0, 1.1276, 0, 1.2, 0, -1.1276, 0, 0.41042, 19.5, 0, 17)
+
+[node name="Rubble2" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(-0.84572, 0, -0.30782, 0, 0.9, 0, 0.30782, 0, -0.84572, -12.5, 0, 27)
+
+[node name="Rubble3" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(1.0833, 0, 0.19101, 0, 1.1, 0, -0.19101, 0, 1.0833, 7, 0, 30)
+
+[node name="Rubble4" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(1.2, 0, 0, 0, 1.2, 0, 0, 0, 1.2, 12.5, 0, -19)
+
+[node name="Rubble5" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(5.5109e-17, 0, 0.9, 0, 0.9, 0, -0.9, 0, 5.5109e-17, -12.6, 0, -16)
+
+[node name="Rubble6" parent="Ruin" instance=ExtResource("41")]
+transform = Transform3D(0.99586, 0, 0.83562, 0, 1.3, 0, -0.83562, 0, 0.99586, 20.3, 0, 30.5)
+
+[node name="Near0" type="Node3D" parent="Ruin"]
+transform = Transform3D(0.79015, 0.12515, 0, -0.12241, 0.77288, -0.16633, -0.02602, 0.16428, 0.78252, -9, 5.5, -7)
+script = ExtResource("27")
+height = 0.3
+turn = 4.0
+
+[node name="Model" parent="Ruin/Near0" instance=ExtResource("37")]
+
+[node name="Near1" type="Node3D" parent="Ruin"]
+transform = Transform3D(0.13334, 0.1647, 0.66715, -0.10711, 0.67627, -0.14554, -0.67878, -0.074362, 0.15402, 8, 3.5, -8)
+script = ExtResource("27")
+height = 0.3
+turn = 4.0
+
+[node name="Model" parent="Ruin/Near1" instance=ExtResource("38")]
+
+[node name="Near2" type="Node3D" parent="Ruin"]
+transform = Transform3D(-0.54119, -0.030349, 0.25728, -0.09181, 0.57966, -0.12475, -0.24224, -0.15189, -0.52749, -13, 9, 2)
+script = ExtResource("27")
+height = 0.3
+turn = 4.0
+
+[node name="Model" parent="Ruin/Near2" instance=ExtResource("39")]
+
+[node name="Near3" type="Node3D" parent="Ruin"]
+transform = Transform3D(-0.38759, -0.16772, -0.49411, -0.09946, 0.62797, -0.13514, 0.51223, -0.0049788, -0.40012, 14, 8, 5)
+script = ExtResource("27")
+height = 0.3
+turn = 4.0
+
+[node name="Model" parent="Ruin/Near3" instance=ExtResource("37")]
+
+[node name="Near4" type="Node3D" parent="Ruin"]
+transform = Transform3D(0.31686, -0.032754, -0.3854, -0.076508, 0.48305, -0.10396, 0.37914, 0.12485, 0.3011, 5.5, 6.5, -13)
+script = ExtResource("27")
+height = 0.3
+turn = 4.0
+
+[node name="Model" parent="Ruin/Near4" instance=ExtResource("38")]
+
+[node name="Bridge" type="Node3D" parent="."]
+
+[node name="BridgePast" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 1
+
+[node name="NearLeaf" type="Node3D" parent="Bridge/BridgePast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.85)
+
+[node name="Model" parent="Bridge/BridgePast/NearLeaf" instance=ExtResource("42")]
+
+[node name="FarTurn" type="Node3D" parent="Bridge/BridgePast"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -12.15)
+
+[node name="FarLeaf" type="Node3D" parent="Bridge/BridgePast/FarTurn"]
+
+[node name="Model" parent="Bridge/BridgePast/FarTurn/FarLeaf" instance=ExtResource("42")]
+
+[node name="BridgeWreck" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 2
+unless_fact = &"bridge_lowered"
+
+[node name="Wreck" type="Node3D" parent="Bridge/BridgeWreck"]
+script = ExtResource("27")
+children_only = true
+height = 0.18
+turn = 5.0
+
+[node name="Model" parent="Bridge/BridgeWreck/Wreck" instance=ExtResource("43")]
+
+[node name="BridgeAged" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 2
+needs_fact = &"bridge_lowered"
+
+[node name="Near" parent="Bridge/BridgeAged" instance=ExtResource("44")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.85)
+
+[node name="Far" parent="Bridge/BridgeAged" instance=ExtResource("44")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -12.15)
+
+[node name="WinchPast" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 3.4)
+
+[node name="Model" parent="Bridge/WinchPast" instance=ExtResource("45")]
+
+[node name="FittedGear" parent="Bridge/WinchPast" instance=ExtResource("46")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.18, 0.95)
+
+[node name="WinchPresent" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.3, 0, 3.4)
+
+[node name="Model" parent="Bridge/WinchPresent" instance=ExtResource("47")]
+
+[node name="RustedGear" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 2
+unless_fact = &"gear_taken"
+
+[node name="Gear" type="Node3D" parent="Bridge/RustedGear" node_paths=PackedStringArray("recorder", "take", "examine")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.72, 1.18, 4.35)
+script = ExtResource("48")
+recorder = NodePath("Recorder")
+take = NodePath("TakeGear")
+examine = NodePath("../../WinchPresent/LookWinch")
+
+[node name="Model" parent="Bridge/RustedGear/Gear" instance=ExtResource("46")]
+
+[node name="Recorder" type="Node3D" parent="Bridge/RustedGear/Gear"]
+script = ExtResource("49")
+
+[node name="GearAgain" type="Node3D" parent="Bridge"]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.72, 1.18, 4.35)
+needs_fact = &"gear_fitted"
+
+[node name="Model" parent="Bridge/GearAgain" instance=ExtResource("46")]
+
+[node name="Mechanism" type="Node3D" parent="Bridge" node_paths=PackedStringArray("near_leaf", "far_leaf", "winch_gear")]
+script = ExtResource("50")
+near_leaf = NodePath("../BridgePast/NearLeaf")
+far_leaf = NodePath("../BridgePast/FarTurn/FarLeaf")
+winch_gear = NodePath("../WinchPast/FittedGear")
+
+[node name="PullGear" type="Area3D" parent="Bridge/RustedGear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.72, 1.18, 4.55)
+script = ExtResource("51")
+prompt = "TAKE THE GEAR"
+says = "SEIZED FAST. IF I PULL HARDER... NO. NO, NO, NO."
+sets_fact = &"gear_lost"
+unless_fact = &"gear_lost"
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/RustedGear/PullGear"]
+shape = SubResource("s1")
+
+[node name="TakeGear" type="Area3D" parent="Bridge/RustedGear/Gear"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.2)
+script = ExtResource("51")
+prompt = "TAKE THE GEAR"
+says = "GOT YOU. YOU NEVER FELL."
+gives_item = &"winch_gear"
+sets_fact = &"gear_taken"
+unless_fact = &"gear_taken"
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/RustedGear/Gear/TakeGear"]
+shape = SubResource("s1")
+
+[node name="LookWinch" type="Area3D" parent="Bridge/WinchPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.2, 0.9)
+script = ExtResource("51")
+prompt = "EXAMINE THE WINCH"
+needs_fact = &"gear_taken"
+unless_fact = &"gear_fitted"
+says = "RUSTED SOLID. THERE IS NOTHING LEFT FOR IT TO LIFT."
+refusal = "A BARE AXLE, AND THE DUST STILL FALLING FROM IT."
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/WinchPresent/LookWinch"]
+shape = SubResource("s1")
+
+[node name="FitGear" type="Area3D" parent="Bridge/WinchPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.42, 1.2, 1)
+script = ExtResource("51")
+prompt = "FIT THE GEAR"
+needs_item = &"winch_gear"
+uses_up_item = true
+sets_fact = &"gear_fitted"
+unless_fact = &"gear_fitted"
+refusal = "A BARE AXLE. ONE GEAR IS MISSING, AND THE WINCH CANNOT TURN."
+says = "IT FITS. OF COURSE IT FITS. THIS IS WHERE I FOUND IT."
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/WinchPast/FitGear"]
+shape = SubResource("s1")
+
+[node name="PullLever" type="Area3D" parent="Bridge/WinchPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 1.2, 0.5)
+script = ExtResource("51")
+prompt = "PULL THE LEVER"
+needs_fact = &"gear_fitted"
+sets_fact = &"lever_pulled"
+unless_fact = &"lever_pulled"
+refusal = "THE LEVER SWINGS LOOSE. NOTHING IS DRIVING IT."
+animation = &"pull"
+acts_at = 1.0
+echo_can_use = true
+
+[node name="Shape" type="CollisionShape3D" parent="Bridge/WinchPast/PullLever"]
+shape = SubResource("s1")
+
+[node name="Notes" type="Node3D" parent="."]
+transform = Transform3D(0.46947, 0, 0.88295, 0, 1, 0, -0.88295, 0, 0.46947, -10.5, 0, 6.2)
+
+[node name="NotePast" type="Node3D" parent="Notes"]
+script = ExtResource("1")
+exists_in = 1
+
+[node name="Read" type="Area3D" parent="Notes/NotePast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.3)
+script = ExtResource("51")
+prompt = "READ THE NOTE"
+says = "'BRIDGE WINCH STILL SHORT ONE GEAR. NOBODY CAN TELL ME WHERE IT WENT.'"
+
+[node name="Shape" type="CollisionShape3D" parent="Notes/NotePast/Read"]
+shape = SubResource("s1")
+
+[node name="NotePresent" type="Node3D" parent="Notes"]
+script = ExtResource("1")
+exists_in = 2
+
+[node name="Read" type="Area3D" parent="Notes/NotePresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.3)
+script = ExtResource("51")
+prompt = "READ THE NOTE"
+says = "THE INK HAS GONE. ONLY ONE LINE IS LEFT. '...GEAR APPEARED OVERNIGHT...'"
+needs_fact = &"gear_fitted"
+refusal = "THE INK HAS GONE. ONLY ONE WORD IS LEFT. '...GEAR...'"
+
+[node name="Shape" type="CollisionShape3D" parent="Notes/NotePresent/Read"]
+shape = SubResource("s1")
+
+[node name="DoorUse" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.9, -19.8)
+
+[node name="Try" type="Area3D" parent="DoorUse"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+script = ExtResource("51")
+prompt = "TRY THE DOOR"
+says = "BARRED FROM INSIDE. IN MY OWN TIME, THIS DOOR WAS IN PIECES."
+animation = &"interact"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorUse/Try"]
+shape = SubResource("s1")
+
+[node name="LostGear" type="Node" parent="."]
+script = ExtResource("52")
+definition = ExtResource("53")
+
+[node name="Puzzle" type="Node" parent="."]
+script = ExtResource("52")
+definition = ExtResource("54")
+
+[node name="TwoOfYou" type="Node" parent="."]
+script = ExtResource("52")
+definition = ExtResource("55")
+
+[node name="PlateWest" type="Area3D" parent="." node_paths=PackedStringArray("top", "lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0, -17.2)
+script = ExtResource("56")
+top = NodePath("Model/Top")
+lamp = NodePath("Lamp/Lamp")
+
+[node name="Model" parent="PlateWest" instance=ExtResource("57")]
+
+[node name="Shape" type="CollisionShape3D" parent="PlateWest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("s2")
+
+[node name="Lamp" parent="PlateWest" instance=ExtResource("58")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.5, 4, -1.62)
+
+[node name="Channel" parent="PlateWest" instance=ExtResource("59")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0.95, 0, 0)
+
+[node name="PlateEast" type="Area3D" parent="." node_paths=PackedStringArray("top", "lamp")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.2, 0, -17.2)
+script = ExtResource("56")
+top = NodePath("Model/Top")
+lamp = NodePath("Lamp/Lamp")
+
+[node name="Model" parent="PlateEast" instance=ExtResource("57")]
+
+[node name="Shape" type="CollisionShape3D" parent="PlateEast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.7, 0)
+shape = SubResource("s2")
+
+[node name="Lamp" parent="PlateEast" instance=ExtResource("58")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 4, -1.62)
+
+[node name="Channel" parent="PlateEast" instance=ExtResource("59")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.95, 0, 0)
+
+[node name="GatePresent" type="Node3D" parent="."]
+script = ExtResource("1")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -20.08)
+
+[node name="Gate" type="Node3D" parent="GatePresent" node_paths=PackedStringArray("plates", "temporal")]
+script = ExtResource("60")
+plates = [NodePath("../../PlateWest"), NodePath("../../PlateEast")]
+temporal = NodePath("..")
+
+[node name="Model" parent="GatePresent/Gate" instance=ExtResource("61")]
+
+[node name="TowerDoorway" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2, -20.85)
+collision_layer = 0
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="TowerDoorway"]
+shape = SubResource("s3")

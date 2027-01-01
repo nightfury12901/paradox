@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+id = &"broken_bridge"
+title = "THE BROKEN BRIDGE"
+after_fact = &"lost_gear_solved"
+steps = Array[StringName]([&"gear_fitted", &"lever_pulled", &"bridge_lowered"])
+hints = PackedStringArray("THE WINCH HAD AN EMPTY AXLE, ONCE", "THE WINCH IS WHOLE. PULL THE LEVER", "")
+completion_fact = &"bridge_solved"
+done_hint = ""

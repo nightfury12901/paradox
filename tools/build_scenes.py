@@ -1,0 +1,221 @@
+"""Writes the first version of the scenes. After that, edit them in Godot; rerunning this overwrites them."""
+import math, random, os
+class Scene:
+    def __init__(s): s.ext, s.sub, s.nodes, s.n = {}, [], [], 0
+    def res(s, path, kind='PackedScene'):
+        if path not in s.ext: s.ext[path] = (str(len(s.ext) + 1), kind)
+        return 'ExtResource("%s")' % s.ext[path][0]
+    def subres(s, kind, **kv):
+        s.n += 1; i = 's%d' % s.n
+        s.sub.append('[sub_resource type="%s" id="%s"]\n%s' % (kind, i, ''.join('%s = %s\n' % x for x in kv.items())))
+        return 'SubResource("%s")' % i
+    def node(s, name, parent='.', kind=None, inst=None, paths=(), **kv):
+        h = '[node name="%s"' % name
+        if kind: h += ' type="%s"' % kind
+        if parent is not None: h += ' parent="%s"' % parent
+        if paths: h += ' node_paths=PackedStringArray(%s)' % ', '.join('"%s"' % p for p in paths)
+        if inst: h += ' instance=%s' % s.res(inst)
+        s.nodes.append(h + ']\n' + ''.join('%s = %s\n' % (k.replace('__', '/'), v) for k, v in kv.items()))
+        return name if parent in (None, '.') else parent + '/' + name
+    def save(s, path):
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        out = '[gd_scene format=3]\n\n' + ''.join('[ext_resource type="%s" path="%s" id="%s"]\n' % (k, p, i) for p, (i, k) in s.ext.items())
+        open(path, 'w', newline='\n').write(out + '\n' + '\n'.join(s.sub) + '\n' + '\n'.join(s.nodes))
+def T(x=0, y=0, z=0, ry=0, rx=0, rz=0, s=1.0):
+    a, b, c = (math.radians(v) for v in (rx, ry, rz))
+    ca, sa, cb, sb, cc, sc = math.cos(a), math.sin(a), math.cos(b), math.sin(b), math.cos(c), math.sin(c)
+    X = [[1, 0, 0], [0, ca, -sa], [0, sa, ca]]; Y = [[cb, 0, sb], [0, 1, 0], [-sb, 0, cb]]; Z = [[cc, -sc, 0], [sc, cc, 0], [0, 0, 1]]
+    m = lambda p, q: [[sum(p[i][k] * q[k][j] for k in range(3)) for j in range(3)] for i in range(3)]
+    R = m(m(Y, X), Z)
+    return 'Transform3D(%s)' % ', '.join('%.5g' % v for v in [R[i][j] * s for i in range(3) for j in range(3)] + [x, y, z])
+E_, P_ = 'res://assets/environments/%s.glb', 'res://assets/props/%s.glb'
+SC = lambda s, p: s.res('res://scripts/' + p + '.gd', 'Script')
+PAST, PRESENT = 1, 2
+
+# ---------------------------------------------------------------- the square
+q = Scene()
+q.node('ClockworkSquare', None, 'Node3D')
+TO = SC(q, 'timeline/temporal_object')
+def era(name, flags, parent='.', needs=None, unless=None, tr=None):
+    kv = dict(script=TO, exists_in=flags)
+    if tr: kv['transform'] = tr
+    if needs: kv['needs_fact'] = '&"%s"' % needs
+    if unless: kv['unless_fact'] = '&"%s"' % unless
+    return q.node(name, parent, 'Node3D', **kv)
+def light(name, parent, tr, col, e, r, shadow=False):
+    q.node(name, parent, 'OmniLight3D', transform=tr, light_color='Color(%s, 1)' % col, light_energy=e, omni_range=r, omni_attenuation=1.4, shadow_enabled='true' if shadow else 'false')
+def pair(name, mod, tr, lit=None):
+    for nm, f in (('past', PAST), ('present', PRESENT)):
+        n = era(name + nm.capitalize(), f, tr=tr)
+        q.node('Model', n, inst=mod % nm)
+        if lit: light('Light', n, T(*lit[0]), lit[1], lit[2] * (1 if nm == 'past' else .8), lit[3])
+pair('Ground', E_ % 'ground_%s', T())
+pair('City', E_ % 'city_%s', T())
+pair('Tower', E_ % 'tower_%s', T(0, 0, -27))
+pair('Door', P_ % 'tower_door_%s', T(0, 1.0, -20.3))
+pair('Piers', P_ % 'bridge_piers_%s', T())
+HX = [('a', -27.5, -6.5, 90), ('b', -27.5, 5.5, 90), ('c', -28, 17, 90), ('a', -27.5, 28.5, 90), ('c', 28, 4, -90), ('b', 27.5, 15.5, -90), ('a', 27.5, 27, -90), ('b', -15, 40.5, 180), ('c', -3, 41, 180), ('a', 9, 40.5, 180), ('b', 20, 41, 180)]
+for i, (k, x, z, r) in enumerate(HX):
+    if z < 0: continue
+    pair('House%d' % i, E_ % ('house_' + k + '_%s'), T(x, 0, z, r))
+WARM = '1, 0.62, 0.28'
+for i, (x, z, r) in enumerate([(-7.5, 3.2, 0), (11.4, 2.6, 180), (-9, 16.5, 20), (11.5, 18, 160)]):
+    pair('Lamp%d' % i, P_ % 'lamp_%s', T(x, 0, z, r), ((1.15, 3.5, 0), WARM, 3.2, 8.5))
+for i, (x, z, r) in enumerate([(-15.5, 9.5, 20), (16.5, 11, 130), (15, 29, 60)]):
+    pair('Tree%d' % i, P_ % 'tree_%s', T(x, 0, z, r))
+pair('Bench', P_ % 'bench_%s', T(-10.5, 0, 6.2, 62))
+for i, (x, z, r) in enumerate([(-22.6, 11.2, 90), (-22.6, 23, 90), (22.6, 9.7, -90), (22.6, 21.2, -90), (-9, 35, 180), (3.2, 35, 180), (14.6, 35, 180)]):
+    q.node('Wall%d' % i, inst=P_ % 'wall', transform=T(x, 0, z, r))
+q.node('Crates0', inst=P_ % 'crates', transform=T(14.2, 0, 3.4, 30))
+q.node('Crates1', inst=P_ % 'crates', transform=T(-18.2, 0, 20, 100))
+q.node('Crates2', inst=P_ % 'crates', transform=T(17.8, 0, 24, -75))
+SPIN, ADR, GEAR = SC(q, 'core/spin'), SC(q, 'core/adrift'), P_ % 'gear_%s'
+# machinery: turning in the past, straining in the present
+for i, (sz, x, y, z, ry, v) in enumerate([('large', -1.25, 14.9, -20.55, 0, 16), ('medium', 1.55, 16.0, -20.55, 0, -26), ('medium', 1.5, 13.6, -20.5, 0, 26), ('giant', -11.5, 1.5, -21.5, 12, 5), ('giant', 12.5, 4.5, -25.5, -16, -5), ('giant', 20.5, -4, -13, -35, 4)]):
+    for nm, f in (('Past', PAST), ('Present', PRESENT)):
+        n = era('Gear%d%s' % (i, nm), f, tr=T(x, y, z, ry))
+        g = q.node('Turning', n, 'Node3D', script=SPIN, degrees_per_second=v, stall='true' if nm == 'Present' else 'false')
+        q.node('Model', g, inst=GEAR % sz)
+light('GearGlow', era('ChamberPast', PAST), T(0, 14.6, -19.2), '1, 0.66, 0.3', 5, 7)
+# clock hands
+hands = q.node('ClockHands', '.', 'Node3D', paths=('hour_hand', 'minute_hand'), transform=T(0, 23, -20.62), script=SC(q, 'core/clock_hands'), hour_hand='NodePath("Hands/HourHand")', minute_hand='NodePath("Hands/MinuteHand")')
+q.node('Hands', hands, inst=P_ % 'clock_hands')
+light('DialLight', '.', T(0, 23, -17.5), '1, 0.66, 0.26', 7, 15)
+light('DoorLight', '.', T(0, 3.4, -17.6), '1, 0.6, 0.3', 2.2, 8)
+# what the Fracture left in the air
+f = era('Fragments', PRESENT, tr=T(0, 0, -27))
+for nm, x, y, z, rx, rz in (('SpireLow', .8, 44.5, 0, 4, -7), ('SpireMid', 3.6, 54.5, 1.5, -8, -19), ('SpireTop', 8.2, 63.5, 2, 6, -33), ('Corner', 9.8, 38.5, 7.5, 14, -24)):
+    h = q.node(nm, f, 'Node3D', transform=T(x, y, z, 0, rx, rz), script=ADR, height=.5, turn=1.6)
+    q.node('Model', h, inst='res://scenes/objects/%s.tscn' % nm.lower())
+    frag = Scene(); frag.node(nm, None, 'Node3D', script=SC(frag, 'core/only_child'), keep='"%s"' % nm); frag.node('Parts', '.', inst=E_ % 'tower_fragments'); frag.save('scenes/objects/%s.tscn' % nm.lower())
+rng = random.Random(12)
+for i in range(15):
+    a = rng.uniform(0, math.tau); r = rng.uniform(8.5, 15)
+    h = q.node('Chunk%d' % i, f, 'Node3D', transform=T(math.cos(a) * r, rng.uniform(9, 52), math.sin(a) * r * .8 + 3, rng.uniform(0, 360), rng.uniform(-40, 40), rng.uniform(-40, 40), rng.uniform(.35, 1.0)), script=ADR, height=rng.uniform(.2, .7), turn=3.0)
+    q.node('Model', h, inst=P_ % ('chunk_%d' % (i % 3)))
+d = era('Ruin', PRESENT)
+for i, (x, y, z, ry, rx, rz, s) in enumerate([(-14.5, 1.1, 14.5, 35, -68, 0, 1), ]):
+    q.node('FallenGear', d, inst=P_ % 'gear_fallen', transform=T(x, y, z, ry, rx, rz, s))
+for i, (x, z, r, s) in enumerate([(-20, 4.5, 20, 1.1), (19.5, 17, 70, 1.2), (-12.5, 27, 200, .9), (7, 30, 10, 1.1), (12.5, -19, 0, 1.2), (-12.6, -16, 90, .9), (20.3, 30.5, 40, 1.3)]):
+    q.node('Rubble%d' % i, d, inst=P_ % 'rubble', transform=T(x, 0, z, r, s=s))
+for i, (x, y, z, s) in enumerate([(-9, 5.5, -7, .8), (8, 3.5, -8, .7), (-13, 9, 2, .6), (14, 8, 5, .65), (5.5, 6.5, -13, .5)]):
+    h = q.node('Near%d' % i, d, 'Node3D', transform=T(x, y, z, i * 77, 12, -9, s), script=ADR, height=.3, turn=4.0)
+    q.node('Model', h, inst=P_ % ('chunk_%d' % (i % 3)))
+
+# ------------------------------------------------------- the broken bridge
+b = q.node('Bridge', '.', 'Node3D')
+bp = era('BridgePast', PAST, b)
+q.node('NearLeaf', bp, 'Node3D', transform=T(0, 0, -1.85)); q.node('Model', bp + '/NearLeaf', inst=P_ % 'bridge_leaf')
+q.node('FarTurn', bp, 'Node3D', transform=T(0, 0, -12.15, 180)); q.node('FarLeaf', bp + '/FarTurn', 'Node3D'); q.node('Model', bp + '/FarTurn/FarLeaf', inst=P_ % 'bridge_leaf')
+br = era('BridgeWreck', PRESENT, b, unless='bridge_lowered')
+h = q.node('Wreck', br, 'Node3D', script=ADR, children_only='true', height=.18, turn=5.0); q.node('Model', h, inst=P_ % 'bridge_wreck')
+ba = era('BridgeAged', PRESENT, b, needs='bridge_lowered')
+q.node('Near', ba, inst=P_ % 'bridge_leaf_aged', transform=T(0, 0, -1.85)); q.node('Far', ba, inst=P_ % 'bridge_leaf_aged', transform=T(0, 0, -12.15, 180))
+W = T(6.3, 0, 3.4)
+wp = era('WinchPast', PAST, b, tr=W); q.node('Model', wp, inst=P_ % 'winch_past')
+q.node('FittedGear', wp, inst=P_ % 'carried_gear', transform=T(.42, 1.18, .95))
+wn = era('WinchPresent', PRESENT, b, tr=W); q.node('Model', wn, inst=P_ % 'winch_present')
+wg = era('RustedGear', PRESENT, b, unless='gear_taken')
+lg = q.node('Gear', wg, 'Node3D', paths=('recorder', 'take', 'examine'), transform=T(6.72, 1.18, 4.35), script=SC(q, 'puzzles/loose_gear'), recorder='NodePath("Recorder")', take='NodePath("TakeGear")', examine='NodePath("../../WinchPresent/LookWinch")')
+q.node('Model', lg, inst=P_ % 'carried_gear')
+q.node('Recorder', lg, 'Node3D', script=SC(q, 'temporal/temporal_recorder'))
+wg2 = era('GearAgain', PRESENT, b, needs='gear_fitted', tr=T(6.72, 1.18, 4.35)); q.node('Model', wg2, inst=P_ % 'carried_gear')
+q.node('Mechanism', b, 'Node3D', paths=('near_leaf', 'far_leaf', 'winch_gear'), script=SC(q, 'puzzles/bridge_mechanism'), near_leaf='NodePath("../BridgePast/NearLeaf")', far_leaf='NodePath("../BridgePast/FarTurn/FarLeaf")', winch_gear='NodePath("../WinchPast/FittedGear")')
+ball = q.subres('SphereShape3D', radius=.5)
+def use(name, parent, tr, **kv):
+    n = q.node(name, parent, 'Area3D', transform=tr, script=SC(q, 'interaction/interactable'), **{k: (v if k in ('acts_at', 'uses_up_item', 'echo_can_use') else ('&"%s"' if k in ('needs_item', 'needs_fact', 'unless_fact', 'gives_item', 'sets_fact', 'animation') else '"%s"') % v) for k, v in kv.items()})
+    q.node('Shape', n, 'CollisionShape3D', shape=ball)
+use('PullGear', wg, T(6.72, 1.18, 4.55), prompt='TAKE THE GEAR', says="SEIZED FAST. IF I PULL HARDER... NO. NO, NO, NO.", sets_fact='gear_lost', unless_fact='gear_lost')
+use('TakeGear', lg, T(0, 0, .2), prompt='TAKE THE GEAR', says="GOT YOU. YOU NEVER FELL.", gives_item='winch_gear', sets_fact='gear_taken', unless_fact='gear_taken')
+use('LookWinch', wn, T(.42, 1.2, .9), prompt='EXAMINE THE WINCH', needs_fact='gear_taken', unless_fact='gear_fitted', says="RUSTED SOLID. THERE IS NOTHING LEFT FOR IT TO LIFT.", refusal="A BARE AXLE, AND THE DUST STILL FALLING FROM IT.")
+use('FitGear', wp, T(.42, 1.2, 1.0), prompt='FIT THE GEAR', needs_item='winch_gear', uses_up_item='true', sets_fact='gear_fitted', unless_fact='gear_fitted', refusal="A BARE AXLE. ONE GEAR IS MISSING, AND THE WINCH CANNOT TURN.", says="IT FITS. OF COURSE IT FITS. THIS IS WHERE I FOUND IT.")
+use('PullLever', wp, T(1.35, 1.2, .5), prompt='PULL THE LEVER', needs_fact='gear_fitted', sets_fact='lever_pulled', unless_fact='lever_pulled', refusal="THE LEVER SWINGS LOOSE. NOTHING IS DRIVING IT.", animation='pull', acts_at=1.0, echo_can_use='true')
+bn = q.node('Notes', '.', 'Node3D', transform=T(-10.5, 0, 6.2, 62))
+nb = era('NotePast', PAST, bn); use('Read', nb, T(0, 1.1, .3), prompt='READ THE NOTE', says="'BRIDGE WINCH STILL SHORT ONE GEAR. NOBODY CAN TELL ME WHERE IT WENT.'")
+nn = era('NotePresent', PRESENT, bn); use('Read', nn, T(0, 1.1, .3), prompt='READ THE NOTE', says="THE INK HAS GONE. ONLY ONE LINE IS LEFT. '...GEAR APPEARED OVERNIGHT...'", needs_fact='gear_fitted', refusal="THE INK HAS GONE. ONLY ONE WORD IS LEFT. '...GEAR...'")
+dr = era('DoorUse', PAST, tr=T(0, 1.9, -19.8)); use('Try', dr, T(), prompt='TRY THE DOOR', says="BARRED FROM INSIDE. IN MY OWN TIME, THIS DOOR WAS IN PIECES.", animation='interact')
+for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you')):
+    q.node(nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % res, 'Resource'))
+# ------------------------------------------------------------- two of you
+plate_box = q.subres('BoxShape3D', size='Vector3(1.3, 1.2, 1.3)')
+for nm, sx in (('PlateWest', -1), ('PlateEast', 1)):
+    pl = q.node(nm, '.', 'Area3D', paths=('top', 'lamp'), transform=T(sx * 9.2, 0, -17.2), script=SC(q, 'puzzles/pressure_plate'), top='NodePath("Model/Top")', lamp='NodePath("Lamp/Lamp")')
+    q.node('Model', pl, inst=P_ % 'pressure_plate')
+    q.node('Shape', pl, 'CollisionShape3D', transform=T(0, .7, 0), shape=plate_box)
+    q.node('Lamp', pl, inst=P_ % 'gate_lamp', transform=T(-sx * 9.2 + sx * 3.7, 4.0, -1.62))
+    q.node('Channel', pl, inst=P_ % 'floor_channel', transform=T(-sx * .95, 0, 0, 0 if sx > 0 else 180))
+gt = era('GatePresent', PRESENT, tr=T(0, 1.0, -20.08))
+gg = q.node('Gate', gt, 'Node3D', paths=('plates', 'temporal'), script=SC(q, 'puzzles/twin_gate'), plates='[NodePath("../../PlateWest"), NodePath("../../PlateEast")]', temporal='NodePath("..")')
+q.node('Model', gg, inst=P_ % 'tower_gate')
+q.node('TowerDoorway', '.', 'Area3D', transform=T(0, 2, -20.85), collision_layer=0, collision_mask=4)
+q.node('Shape', 'TowerDoorway', 'CollisionShape3D', shape=q.subres('BoxShape3D', size='Vector3(3.4, 3, 0.9)'))
+q.save('scenes/environments/clockwork_square.tscn')
+
+# ---------------------------------------------------------------- player
+p = Scene()
+p.node('Player', None, 'CharacterBody3D', paths=('model',), collision_layer=4, collision_mask=1, floor_max_angle=.9, floor_snap_length=.35, script=SC(p, 'player/player'), model='NodePath("Model")')
+p.node('Shape', '.', 'CollisionShape3D', transform=T(0, .92, 0), shape=p.subres('CapsuleShape3D', radius=.3, height=1.84))
+p.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180))
+p.node('Elias', 'Model', inst='res://assets/characters/elias.glb')
+p.node('Hand', 'Model', 'BoneAttachment3D', use_external_skeleton='true', external_skeleton='NodePath("../Elias/Elias/Skeleton3D")', bone_name='"handR"')
+p.node('CarriedGear', 'Model/Hand', inst=P_ % 'carried_gear', transform=T(0, .2, 0, 0, 90, 0, .55))
+p.node('CoreLight', 'Model', 'OmniLight3D', transform=T(0, 1.35, -.55), light_color='Color(1, 0.74, 0.36, 1)', light_energy=.7, omni_range=2.6)
+p.node('EchoRecorder', '.', 'Node', script=SC(p, 'temporal/echo_recorder'), echo_scene=p.res('res://scenes/player/temporal_echo.tscn'))
+p.node('Sensor', '.', 'Area3D', transform=T(0, 1, 0), collision_layer=0, collision_mask=2)
+p.node('Shape', 'Sensor', 'CollisionShape3D', shape=p.subres('SphereShape3D', radius=2.2))
+p.save('scenes/player/player.tscn')
+e = Scene()
+e.node('TemporalEcho', None, 'AnimatableBody3D', collision_layer=8, collision_mask=0, sync_to_physics='false', script=SC(e, 'temporal/temporal_echo'))
+e.node('Shape', '.', 'CollisionShape3D', transform=T(0, .92, 0), shape=e.subres('CapsuleShape3D', radius=.3, height=1.84))
+e.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180)); e.node('Elias', 'Model', inst='res://assets/characters/elias.glb')
+e.node('Light', '.', 'OmniLight3D', transform=T(0, 1.2, 0), light_color='Color(1, 0.66, 0.26, 1)', light_energy=1.1, omni_range=3.2)
+e.save('scenes/player/temporal_echo.tscn')
+
+# ------------------------------------------------------------------ hud
+u = Scene()
+FONT = u.res('res://assets/fonts/paradox_scratch.ttf', 'FontFile')
+full = dict(anchors_preset=15, anchor_right=1.0, anchor_bottom=1.0, mouse_filter=2)
+flat = u.subres('StyleBoxFlat', bg_color='Color(0.05, 0.045, 0.05, 0.9)', border_width_left=2, border_width_top=1, border_width_right=1, border_width_bottom=2, border_color='Color(0.93, 0.9, 0.84, 0.5)', content_margin_left=34.0, content_margin_right=34.0, content_margin_top=12.0, content_margin_bottom=12.0)
+hot = u.subres('StyleBoxFlat', bg_color='Color(0.93, 0.9, 0.84, 1)', content_margin_left=34.0, content_margin_right=34.0, content_margin_top=12.0, content_margin_bottom=12.0)
+none = u.subres('StyleBoxEmpty')
+dark, bone = 'Color(0.05, 0.04, 0.05, 1)', 'Color(0.93, 0.9, 0.84, 1)'
+theme = u.subres('Theme', default_font=FONT, default_font_size=26, Button__colors__font_color=bone, Button__colors__font_hover_color=dark, Button__colors__font_focus_color=dark, Button__colors__font_pressed_color=dark, Button__colors__font_hover_pressed_color=dark, Button__font_sizes__font_size=26, Button__styles__normal=flat, Button__styles__hover=hot, Button__styles__pressed=hot, Button__styles__focus=hot, Label__colors__font_color=bone, Label__colors__font_outline_color='Color(0.03, 0.025, 0.03, 0.9)', Label__constants__outline_size=7)
+u.node('HUD', None, 'CanvasLayer', layer=5, script=SC(u, 'ui/hud'))
+u.node('Dial', '.', 'Control', **full, script=SC(u, 'ui/core_dial'))
+u.node('Hint', '.', 'Label', anchors_preset=1, anchor_left=1.0, anchor_right=1.0, offset_left=-760.0, offset_top=34.0, offset_right=-40.0, offset_bottom=64.0, theme=theme, theme_override_font_sizes__font_size=24, horizontal_alignment=2)
+u.node('Controls', '.', 'Label', anchors_preset=7, anchor_left=.5, anchor_top=1.0, anchor_right=.5, anchor_bottom=1.0, offset_left=-600.0, offset_top=-58.0, offset_right=600.0, offset_bottom=-28.0, theme=theme, theme_override_font_sizes__font_size=22, text='"W A S D  WALK     SHIFT  RUN     E  USE     Q  CHRONOS CORE"', horizontal_alignment=1)
+u.node('Prompt', '.', 'Control', **full, script=SC(u, 'ui/prompt'))
+u.node('Words', '.', 'Control', anchors_preset=12, anchor_top=1.0, anchor_right=1.0, anchor_bottom=1.0, offset_top=-215.0, offset_bottom=-140.0, mouse_filter=2, script=SC(u, 'ui/word_strip'))
+u.node('Veil', '.', 'ColorRect', **full, color='Color(0.02, 0.016, 0.02, 1)')
+def centred(par, name, y, size, text):
+    u.node(name, par, 'Label', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-800.0, offset_top=y, offset_right=800.0, offset_bottom=y + size * 1.3, theme=theme, theme_override_font_sizes__font_size=size, text='"%s"' % text, horizontal_alignment=1)
+u.node('Title', '.', 'Control', **full)
+centred('Title', 'Name', -110.0, 104, 'PARADOX'); centred('Title', 'Chapter', 42.0, 25, 'THE CLOCKWORK BEGINNING')
+def page(nm, head, sub, buttons):
+    u.node(nm, '.', 'Control', **dict(full, mouse_filter=0)); u.node('Shade', nm, 'ColorRect', **full, color='Color(0.02, 0.016, 0.02, 0.72)')
+    centred(nm, 'Head', -210.0, 62, head); centred(nm, 'Sub', -112.0, 21, sub)
+    u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-160.0, offset_top=-40.0, offset_right=160.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
+    for k, t in buttons: u.node(k, nm + '/Box', 'Button', text='"%s"' % t)
+page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'START AGAIN'), ('Quit', 'QUIT')])
+page('End', 'PARADOX', 'THE TOWER IS OPEN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'PLAY AGAIN'), ('Quit', 'QUIT')])
+u.save('scenes/ui/hud.tscn')
+
+# ----------------------------------------------------------------- main
+m = Scene()
+MAT = lambda n: m.res('res://shaders/materials/%s.tres' % n, 'Material')
+m.node('Main', None, 'Node3D', paths=('player', 'camera', 'puzzle', 'mechanism', 'clock', 'hud', 'exit', 'gate', 'page'), gate='NodePath("Square/GatePresent/Gate")', page='NodePath("Paper/Page")', script=SC(m, 'core/square'), player='NodePath("Player")', camera='NodePath("CameraRig")', puzzle='NodePath("Square/Puzzle")', mechanism='NodePath("Square/Bridge/Mechanism")', clock='NodePath("Square/ClockHands")', hud='NodePath("HUD")', exit='NodePath("Square/TowerDoorway")')
+env = m.subres('Environment', background_mode=2, sky=m.subres('Sky', sky_material=MAT('sky'), radiance_size=0), ambient_light_source=2, ambient_light_color='Color(0.86, 0.84, 0.9, 1)', ambient_light_energy=.55, tonemap_mode=0, glow_enabled='true', glow_intensity=.55, glow_strength=1.05, glow_bloom=.02, glow_blend_mode=1, glow_hdr_threshold=.92)
+ember = m.subres('QuadMesh', material=m.subres('ShaderMaterial', shader=m.res('res://shaders/ember.gdshader', 'Shader'), shader_parameter__own_colour='Color(1, 0.42, 0.12, 1)'), size='Vector2(0.05, 0.05)')
+m.node('Atmosphere', '.', 'Node3D', paths=('sun', 'environment', 'embers'), script=SC(m, 'core/atmosphere'), sun='NodePath("Sun")', environment='NodePath("Environment")', embers='NodePath("Embers")')
+L = [-.50, .68, .53]
+ry = math.degrees(math.atan2(L[0], L[2])); rx = -math.degrees(math.asin(L[1] / math.sqrt(sum(v * v for v in L))))
+m.node('Sun', 'Atmosphere', 'DirectionalLight3D', transform=T(0, 20, 0, ry, rx), light_energy=1.5, shadow_enabled='true', shadow_bias=.06, shadow_normal_bias=1.5, directional_shadow_mode=1, directional_shadow_max_distance=60.0)
+m.node('Environment', 'Atmosphere', 'WorldEnvironment', environment=env)
+m.node('Embers', 'Atmosphere', 'CPUParticles3D', top_level='true', cast_shadow=0, amount=70, lifetime=7.0, preprocess=7.0, local_coords='false', mesh=ember, emission_shape=3, emission_box_extents='Vector3(12, 5, 10)', direction='Vector3(0.6, 1, 0.1)', spread=40.0, gravity='Vector3(0.05, 0.06, 0)', initial_velocity_min=.1, initial_velocity_max=.5, scale_amount_min=.4, scale_amount_max=1.3)
+m.node('Square', '.', inst='res://scenes/environments/clockwork_square.tscn')
+m.node('CameraRig', '.', 'Node3D', paths=('target',), script=SC(m, 'camera/camera_rig'), target='NodePath("../Player")')
+m.node('Camera', 'CameraRig', 'Camera3D', current='true', fov=62.0, near=.08, far=420.0)
+m.node('Player', '.', inst='res://scenes/player/player.tscn', paths=('camera',), transform=T(1.5, .05, 21), camera='NodePath("../CameraRig")')
+m.node('Paper', '.', 'CanvasLayer', layer=1); m.node('Page', 'Paper', 'ColorRect', **full, material=MAT('paper'))
+m.node('HUD', '.', inst='res://scenes/ui/hud.tscn')
+m.save('scenes/main/main.tscn')

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/only_child.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/environments/tower_fragments.glb" id="2"]
+
+
+[node name="SpireMid" type="Node3D"]
+script = ExtResource("1")
+keep = "SpireMid"
+
+[node name="Parts" parent="." instance=ExtResource("2")]

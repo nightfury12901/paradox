@@ -1,0 +1,45 @@
+# Technical architecture
+
+Renderer: Compatibility. Everything in the look works there, including the shift wave.
+
+| System | File | Job |
+|---|---|---|
+| TimelineManager (autoload) | `scripts/timeline/timeline_manager.gd` | active era, facts of history, the shift wave |
+| TemporalObject | `scripts/timeline/temporal_object.gd` | which eras a thing exists in, and which fact it needs or is ended by |
+| TimelineProfile | `resources/timelines/*.tres` | colours and light of an era |
+| ChronosManager (autoload) | `scripts/core/chronos_manager.gd` | abilities, and whether they may be used now |
+| GameManager (autoload) | `scripts/core/game_manager.gd` | input map, carried item, messages, restart |
+| Interactable | `scripts/interaction/interactable.gd` | needs, gives, sets a fact; all set in the inspector |
+| Puzzle, PuzzleDefinition | `scripts/puzzles/` | ordered facts and a hint for each |
+| Player, CameraRig | `scripts/player/`, `scripts/camera/` | movement, use, shift, fall and rewind |
+
+| TemporalRecorder | `scripts/temporal/temporal_recorder.gd` | add under any Node3D to make it rewindable |
+| EchoRecorder, EchoTake, TemporalEcho | `scripts/temporal/` | recording Elias, and the echo that repeats him |
+| PressurePlate, twin_gate | `scripts/puzzles/` | plates for Elias or an echo; a gate needing several at once |
+
+## Rewind
+A recorder samples its parent's transform 30 times a second, up to 12 seconds, **only while it moves**, so waiting
+never erases the past. Rewinding plays the samples backwards, holds the first moment for 7 seconds, then lets the
+same future happen again. It does not touch physics, facts or carried items.
+
+## Echo
+Up to 10 seconds of Elias's position, animation and uses are stored per physics step. Ending the recording carries
+him back to where it began. The echo then repeats it, and its last moment stands for 12 seconds.
+- It presses plates, and uses anything marked `echo_can_use` under the same conditions as Elias.
+- It never gives, takes or needs a carried item.
+- It comes apart if its path is blocked or the floor is gone, and when the era shifts. One echo at a time.
+- What Elias really did while recording stays done: only he is taken back, not the world.
+
+## Facts
+Anything done in the past sets a **fact** (`bridge_lowered`). Objects in any era may depend on facts, which is
+how the past changes the present without puzzle code knowing about scenery.
+
+## The shift
+`shift_to(era, origin)` grows a sphere. Shaders draw the old era outside it and the new era inside;
+objects leaving are cut away and objects arriving are revealed. Collision changes when the wave reaches an
+object's origin. A second shift is refused until the first ends.
+
+## Building
+- `tools/build_models.sh [names]` rebuilds models from Blender, in parallel. Editable copies: `tools/blender/scenes/`.
+- `tools/build_scenes.py` wrote the first scenes. **Rerunning it overwrites edits made in Godot.**
+- `tools/make_font.py`, `tools/make_noise.py` make the lettering and the ink texture.
