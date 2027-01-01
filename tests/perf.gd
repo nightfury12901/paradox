@@ -1,5 +1,5 @@
 extends Node
-## Frame rate with the limiter off, at the heaviest views. Run alone. -- --place=tower for the rooms
+## Frame rate with the limiter off, at the heaviest views. Run alone. -- --place=tower for the rooms, --fight for the ambush with everyone in it
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
@@ -8,6 +8,8 @@ func _ready() -> void:
 	if "--place=tower" in OS.get_cmdline_user_args():
 		GameManager.start_place = &"tower"
 		views = [["tower door, present", Vector3(0, 0.05, 9), 0.0, 1], ["tower door, past", Vector3(0, 0.05, 9), 0.0, 0], ["second floor, present", Vector3(-7, 9.05, -5), -1.6, 1], ["during a shift", Vector3(0, 0.05, 9), 0.0, 1]]
+	if "--fight" in OS.get_cmdline_user_args():
+		views = [["the square, empty", Vector3(1.5, 0.05, 7), PI, 1], ["the ambush, all of them", Vector3(1.5, 0.05, 7), PI, 1]]
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	var cam: CameraRig = main.get_node("CameraRig")
@@ -19,6 +21,16 @@ func _ready() -> void:
 		player.global_position = v[1]
 		cam.yaw = v[2]
 		await get_tree().create_timer(0.6).timeout
+		if v[0] == "the ambush, all of them":
+			player.spells.mercy = 99.0
+			TimelineManager.set_fact(&"clock_restored")
+			await get_tree().create_timer(0.3).timeout
+			var a: Ambush = main.place.get_node("Ambush/Director")
+			a._begin()
+			await get_tree().create_timer(3.5).timeout
+			a._open_drains()
+			a._open_drains()
+			await get_tree().create_timer(3.0).timeout
 		if v[0] == "during a shift": TimelineManager.shift_to(TimelineManager.Era.PAST, player.global_position)
 		var worst := 0.0
 		var n := 0

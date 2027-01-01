@@ -386,8 +386,20 @@ func lift_and_clock() -> void:
 	check("the clock is wound", TimelineManager.has_fact(&"clock_restored"))
 	await shot("44_dial")
 	await wait(6.5)
-	check("end page appears", main.get_node("HUD/End").visible)
-	await shot("45_end")
+	check("and the story goes on", not main.get_node("HUD/End").visible and not player.busy)
+	await walk(Vector3(0, 0, 3.0))
+	await walk(Vector3(-5.2, 0, 3.0))
+	cam.yaw = 0
+	await wait(0.4)
+	check("the weight is offered", player.focus != null and player.focus.prompt == "RIDE THE WEIGHT DOWN")
+	await shot("45_weight")
+	await press("interact", 4.0)
+	check("it takes him down to the square", main.place.id == &"square")
+	var ambush: Ambush = main.place.get_node_or_null("Ambush/Director")
+	check("where three are waiting in the dark", ambush != null and ambush.stage == Ambush.Stage.WAITING and ambush.watchmen.size() == 3)
+	cam.yaw = PI
+	await wait(0.5)
+	await shot("46_square_again")
 
 
 func climb(towards: Vector3, height: float) -> void:
