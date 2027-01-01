@@ -5,9 +5,9 @@
 [resource]
 script = ExtResource("1")
 title = "THE PAST"
-fog = Color(0.82, 0.56, 0.27, 1)
-tint = Color(1, 0.91, 0.76, 1)
-glow = Color(1, 0.64, 0.27, 1)
-light_energy = 1.45
-ambient_energy = 0.52
+fog = Color(0.86, 0.79, 0.62, 1)
+tint = Color(1.12, 1.0, 0.8, 1)
+glow = Color(1, 0.78, 0.42, 1)
+light_energy = 2.1
+ambient_energy = 0.95
 ember = Color(1, 0.85, 0.5, 1)

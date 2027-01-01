@@ -23,12 +23,15 @@ void vertex() {
 	world_n = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-float stripes(vec2 uv, float freq) {
-	vec2 p = vec2(uv.x * 0.86 + uv.y * 0.5, uv.y * 0.86 - uv.x * 0.5);
-	float warp = texture(ink_noise, p * 0.11 * freq * 0.12).r;
-	float s = abs(fract(p.x * freq + warp * 2.2) - 0.5) * 2.0;
-	float gap = texture(ink_noise, vec2(p.x * 0.31, p.y * 0.09) * freq * 0.13).g;
-	return smoothstep(0.42, 0.78, s) * smoothstep(0.34, 0.56, gap);
+// Engraver's ruling: straight parallel cuts whose width carries the tone, crossed in the darks.
+float ruling(vec2 uv, float freq, float tone) {
+	float wob = (texture(ink_noise, uv * 0.03 * freq).r - 0.5) * 0.35;
+	float a = abs(fract((uv.x * 0.34 + uv.y * 0.94) * freq + wob) - 0.5) * 2.0;
+	float b = abs(fract((uv.x * 0.88 - uv.y * 0.47) * freq + wob) - 0.5) * 2.0;
+	float w = mix(0.03, 0.52, tone);
+	float one = 1.0 - smoothstep(w, w + 0.22, a);
+	float two = (1.0 - smoothstep(w * 0.7, w * 0.7 + 0.22, b)) * smoothstep(0.55, 0.85, tone);
+	return max(one, two) * smoothstep(0.02, 0.16, tone);
 }
 
 float line(float d, float w, float px) {
@@ -42,7 +45,8 @@ void fragment() {
 	}
 	float inside = step(edge, 0.0);
 	vec3 tint = mix(era_a_tint.rgb, era_b_tint.rgb, inside);
-	vec3 fog = mix(era_a_fog.rgb, era_b_fog.rgb, inside);
+	vec4 fog = mix(era_a_fog, era_b_fog, inside);
+	vec3 glow = mix(era_a_glow.rgb, era_b_glow.rgb, inside);
 
 	float dist = distance(world, CAMERA_POSITION_WORLD);
 	float code = 1.0 - UV2.y;
@@ -81,18 +85,23 @@ void fragment() {
 	float shade = 1.0 - smoothstep(-0.35, 0.75, facing);
 	float lvl = log2(max(dist, 1.5) / 3.0);
 	float base_f = 15.0 * hatch_scale;
-	float h0 = stripes(UV, base_f * exp2(-floor(lvl)));
-	float h1 = stripes(UV, base_f * exp2(-floor(lvl) - 1.0));
+	float tone = clamp(shade * 0.95 + (0.5 - broad.g) * 0.7, 0.0, 1.0);
+	float h0 = ruling(UV, base_f * exp2(-floor(lvl)), tone);
+	float h1 = ruling(UV, base_f * exp2(-floor(lvl) - 1.0), tone);
 	float hatch = mix(h0, h1, smoothstep(0.55, 1.0, fract(lvl)));
-	hatch *= mix(0.5, 1.0, shade) * smoothstep(0.34, 0.60, broad.g * 0.8 + 0.12 + shade * 0.3);
 
-	vec3 col = COLOR.rgb * tint * wash;
-	col *= mix(1.0, 0.62, shade);
-	col *= 1.0 - hatch * hatch_strength;
-	col = mix(col, COLOR.rgb * 0.04, ink);
-	// Worn upper edges catch a little dry light.
-	float rim = line(abs(d - w * 2.2), w * 0.45, px) * smoothstep(0.52, 0.7, broad.r) * (1.0 - smoothstep(8.0, 26.0, dist));
-	col += tint * rim * 0.05;
+	// Watercolour: pigment drifts warm and cool, and pools where the wash meets an edge.
+	vec3 col = COLOR.rgb * tint * wash * mix(vec3(1.13, 1.0, 0.80), vec3(0.84, 0.98, 1.16), smoothstep(0.35, 0.65, broad.b));
+	col *= mix(0.74, 1.0, smoothstep(0.0, line_width * 9.0, d + (broad.g - 0.5) * line_width * 5.0));
+	// Iron-gall ink: brown by daylight, blue-black at night. Never pure black.
+	vec3 pen = mix(vec3(0.016, 0.017, 0.040), vec3(0.085, 0.040, 0.020), fog.a);
+	col *= mix(vec3(1.0), vec3(0.58, 0.60, 0.72), shade);
+	col = mix(col, mix(col * 0.25, pen, 0.5), hatch * hatch_strength);
+	col = mix(col, pen, ink);
+	// Gold leaf runs beside some of the lines, and glints as you pass.
+	float leaf = line(abs(d - w * 2.4), w * 0.34, px * 0.6) * smoothstep(0.58, 0.68, broad.r) * (1.0 - smoothstep(10.0, 34.0, dist));
+	float glint = 0.55 + 0.75 * pow(abs(dot(normalize(world - CAMERA_POSITION_WORLD), normalize(vec3(0.4, -0.2, 0.9)))), 3.0);
+	col = mix(col, vec3(0.80, 0.52, 0.15) * glint, leaf * 0.6);
 
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
@@ -100,7 +109,9 @@ void fragment() {
 	float ring = (1.0 - smoothstep(0.0, 0.35 * spread, abs(edge))) + (1.0 - smoothstep(0.0, 2.4 * spread, abs(edge))) * 0.25;
 	ring *= step(0.0, shift_radius);
 	EMISSION = vec3(1.0, 0.42, 0.10) * ring * 1.1 + flat_add.rgb;
-	FOG = vec4(fog_colour(fog, world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD) * fog_scale);
+	// Enamel (the whitest wash) holds a little light of its own, so masks read in the dark.
+	EMISSION += vec3(0.34, 0.31, 0.25) * smoothstep(0.93, 0.98, COLOR.r) * (1.0 - ink) * (1.0 - hatch * 0.5);
+	FOG = vec4(fog_colour(fog, glow, world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD) * fog_scale);
 }
 
 void light() {

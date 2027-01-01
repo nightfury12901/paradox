@@ -11,7 +11,7 @@ void fragment() {
 	float tooth = texture(ink_noise, FRAGCOORD.xy / 420.0).b - 0.5;
 	col *= 1.0 + tooth * 0.16;
 	col += tooth * 0.012;
-	col *= 1.0 - smoothstep(0.10, 0.62, r) * 0.9;
+	col *= 1.0 - smoothstep(0.14, 0.66, r) * 0.7;
 	float g = dot(col, vec3(0.3, 0.59, 0.11));
 	col = mix(col, vec3(g) * vec3(1.05, 0.98, 0.9), memory);
 	COLOR = vec4(col, 1.0);

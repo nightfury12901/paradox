@@ -10,7 +10,9 @@ global uniform vec3 shift_origin;
 global uniform float shift_radius;
 
 // 0 = in both eras, -1 = only outside the wave (leaving), 1 = only inside it (arriving)
+#ifndef IS_SKY
 instance uniform float era_show = 0.0;
+#endif
 
 // Signed distance to the edge of the shift wave: negative is inside, in the new era.
 float wave_edge(vec3 world, sampler2D noise_tex) {
@@ -28,12 +30,19 @@ float fog_amount(vec3 world, vec3 cam) {
 	return clamp(max(far_fog, low), 0.0, 0.97);
 }
 
-vec3 fog_colour(vec3 base, vec3 world, vec3 cam) {
-	// Dark above, glowing at the horizon, the way the sky is painted.
+// The era's fog alpha says how whole its heavens are: 1 unbroken (light), 0 shattered (dark).
+vec3 sky_base(vec4 fog, vec3 glow, float up) {
+	vec3 low = mix(fog.rgb, glow, mix(0.62, 0.30, fog.a));
+	vec3 high = mix(fog.rgb * 0.30, vec3(0.34, 0.52, 0.53), fog.a);
+	vec3 c = mix(low, fog.rgb, smoothstep(-0.06, mix(0.24, 0.16, fog.a), up));
+	return mix(c, high, smoothstep(0.10, 0.72, up));
+}
+
+vec3 fog_colour(vec4 fog, vec3 glow, vec3 world, vec3 cam) {
 	float up = normalize(world - cam).y;
-	// Farther rows of the city are laid in darker, like cut paper.
-	base *= mix(1.0, 0.5, smoothstep(58.0, 130.0, distance(world, cam)));
-	base *= mix(0.95, 0.34, smoothstep(0.02, 0.62, up));
+	vec3 base = sky_base(fog, glow, up * 0.6);
+	// Farther rows of the city are laid in as flat washes, each a step nearer the sky.
+	base *= mix(1.0, mix(0.50, 0.74, fog.a), smoothstep(58.0, 130.0, distance(world, cam)));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY
 	// This renderer encodes FOG to sRGB a second time; undo it so walls match the sky.
 	base = pow(base, vec3(2.2));

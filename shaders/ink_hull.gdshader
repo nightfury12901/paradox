@@ -16,6 +16,6 @@ void fragment() {
 	if ((era_show > 0.5 && edge > 0.0) || (era_show < -0.5 && edge < 0.0)) {
 		discard;
 	}
-	ALBEDO = vec3(0.012, 0.010, 0.012);
-	FOG = vec4(fog_colour(mix(era_a_fog.rgb, era_b_fog.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD));
+	ALBEDO = vec3(0.020, 0.016, 0.030);
+	FOG = vec4(fog_colour(mix(era_a_fog, era_b_fog, step(edge, 0.0)), mix(era_a_glow.rgb, era_b_glow.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD));
 }
