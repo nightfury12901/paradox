@@ -49,6 +49,10 @@ def era(name, flags, parent='.', needs=None, unless=None, tr=None):
     return q.node(name, parent, 'Node3D', **kv)
 def light(name, parent, tr, col, e, r, shadow=False):
     q.node(name, parent, 'OmniLight3D', transform=tr, light_color='Color(%s, 1)' % col, light_energy=e, omni_range=r, omni_attenuation=1.4, shadow_enabled='true' if shadow else 'false')
+ball = q.subres('SphereShape3D', radius=.5)
+def use(name, parent, tr, **kv):
+    n = q.node(name, parent, 'Area3D', transform=tr, script=SC(q, 'interaction/interactable'), **{k: (v if k in ('acts_at', 'uses_up_item', 'echo_can_use', 'enabled') else ('&"%s"' if k in ('needs_item', 'needs_fact', 'unless_fact', 'gives_item', 'sets_fact', 'animation') else '"%s"') % v) for k, v in kv.items()})
+    q.node('Shape', n, 'CollisionShape3D', shape=ball)
 def pair(name, mod, tr, lit=None):
     for nm, f in (('past', PAST), ('present', PRESENT)):
         n = era(name + nm.capitalize(), f, tr=tr)
@@ -65,7 +69,12 @@ for i, (k, x, z, r) in enumerate(HX):
     pair('House%d' % i, E_ % ('house_' + k + '_%s'), T(x, 0, z, r))
 WARM = '1, 0.62, 0.28'
 for i, (x, z, r) in enumerate([(-7.5, 3.2, 0), (11.4, 2.6, 180), (-9, 16.5, 20), (11.5, 18, 160)]):
-    pair('Lamp%d' % i, P_ % 'lamp_%s', T(x, 0, z, r), ((1.15, 3.5, 0), WARM, 3.2, 8.5))
+    n = era('Lamp%dPast' % i, PAST, tr=T(x, 0, z, r)); q.node('Model', n, inst=P_ % 'lamp_past'); light('Light', n, T(1.15, 3.5, 0), WARM, 3.2, 8.5)
+    n = era('Lamp%dPresent' % i, PRESENT, tr=T(x, 0, z, r))
+    h = q.node('Hanging', n, 'Node3D', paths=('head', 'light', 'use'), script=SC(q, 'combat/hanging_lamp'), head='NodePath("Head")', light='NodePath("Head/Light")', use='NodePath("LetFall")', blow=q.res('res://resources/moves/lamp_fall.tres', 'Resource'))
+    q.node('Post', h, inst=P_ % 'lamp_post'); q.node('Head', h, 'Node3D', transform=T(1.55, 3.185, 0, 0, 0, -7)); q.node('Model', h + '/Head', inst=P_ % 'lamp_head')
+    light('Light', h + '/Head', T(0, .35, 0), WARM, 2.56, 8.5)
+    use('LetFall', h, T(0, 1.2, 0), prompt='LET THE LAMP FALL', enabled='false', animation='cast', acts_at=.3)
 for i, (x, z, r) in enumerate([(-15.5, 9.5, 20), (16.5, 11, 130), (15, 29, 60)]):
     pair('Tree%d' % i, P_ % 'tree_%s', T(x, 0, z, r))
 pair('Bench', P_ % 'bench_%s', T(-10.5, 0, 6.2, 62))
@@ -126,10 +135,6 @@ q.node('Model', lg, inst=P_ % 'carried_gear')
 q.node('Recorder', lg, 'Node3D', script=SC(q, 'temporal/temporal_recorder'))
 wg2 = era('GearAgain', PRESENT, b, needs='gear_fitted', tr=T(6.72, 1.18, 4.35)); q.node('Model', wg2, inst=P_ % 'carried_gear')
 q.node('Mechanism', b, 'Node3D', paths=('near_leaf', 'far_leaf', 'winch_gear'), script=SC(q, 'puzzles/bridge_mechanism'), near_leaf='NodePath("../BridgePast/NearLeaf")', far_leaf='NodePath("../BridgePast/FarTurn/FarLeaf")', winch_gear='NodePath("../WinchPast/FittedGear")')
-ball = q.subres('SphereShape3D', radius=.5)
-def use(name, parent, tr, **kv):
-    n = q.node(name, parent, 'Area3D', transform=tr, script=SC(q, 'interaction/interactable'), **{k: (v if k in ('acts_at', 'uses_up_item', 'echo_can_use') else ('&"%s"' if k in ('needs_item', 'needs_fact', 'unless_fact', 'gives_item', 'sets_fact', 'animation') else '"%s"') % v) for k, v in kv.items()})
-    q.node('Shape', n, 'CollisionShape3D', shape=ball)
 use('PullGear', wg, T(6.72, 1.18, 4.55), prompt='TAKE THE GEAR', says="SEIZED FAST. IF I PULL HARDER... NO. NO, NO, NO.", sets_fact='gear_lost', unless_fact='gear_lost')
 use('TakeGear', lg, T(0, 0, .2), prompt='TAKE THE GEAR', says="GOT YOU. YOU NEVER FELL.", gives_item='winch_gear', sets_fact='gear_taken', unless_fact='gear_taken')
 use('LookWinch', wn, T(.42, 1.2, .9), prompt='EXAMINE THE WINCH', needs_fact='gear_taken', unless_fact='gear_fitted', says="RUSTED SOLID. THERE IS NOTHING LEFT FOR IT TO LIFT.", refusal="A BARE AXLE, AND THE DUST STILL FALLING FROM IT.")
@@ -139,7 +144,7 @@ bn = q.node('Notes', '.', 'Node3D', transform=T(-10.5, 0, 6.2, 62))
 nb = era('NotePast', PAST, bn); use('Read', nb, T(0, 1.1, .3), prompt='READ THE NOTE', says="'BRIDGE WINCH STILL SHORT ONE GEAR. NOBODY CAN TELL ME WHERE IT WENT.'")
 nn = era('NotePresent', PRESENT, bn); use('Read', nn, T(0, 1.1, .3), prompt='READ THE NOTE', says="THE INK HAS GONE. ONLY ONE LINE IS LEFT. '...GEAR APPEARED OVERNIGHT...'", needs_fact='gear_fitted', refusal="THE INK HAS GONE. ONLY ONE WORD IS LEFT. '...GEAR...'")
 dr = era('DoorUse', PAST, tr=T(0, 1.9, -19.8)); use('Try', dr, T(), prompt='TRY THE DOOR', says="BARRED FROM INSIDE. IN MY OWN TIME, THIS DOOR WAS IN PIECES.", animation='interact')
-for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you')):
+for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you'), ('TheAmbush', 'ambush')):
     q.node(nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % res, 'Resource'))
 # ------------------------------------------------------------- two of you
 plate_box = q.subres('BoxShape3D', size='Vector3(1.3, 1.2, 1.3)')
@@ -152,6 +157,14 @@ for nm, sx in (('PlateWest', -1), ('PlateEast', 1)):
 gt = era('GatePresent', PRESENT, tr=T(0, 1.0, -20.08))
 gg = q.node('Gate', gt, 'Node3D', paths=('plates', 'temporal'), script=SC(q, 'puzzles/twin_gate'), plates='[NodePath("../../PlateWest"), NodePath("../../PlateEast")]', temporal='NodePath("..")')
 q.node('Model', gg, inst=P_ % 'tower_gate')
+# ---- the ambush at the lamps
+for i, (x, z) in enumerate([(-3.5, 13.5), (6.2, 13.2), (1.6, 5.4)]): q.node('Drain%d' % i, inst=P_ % 'drain', transform=T(x, 0, z, i * 40))
+am = era('Ambush', PRESENT, tr=T(1.5, 0, 10.5))
+ab = q.node('Director', am, 'Node3D', paths=('temporal', 'lamps', 'posts', 'drains', 'checkpoint'), script=SC(q, 'combat/ambush'), temporal='NodePath("..")',
+       lamps='[%s]' % ', '.join('NodePath("../../Lamp%dPresent/Hanging")' % i for i in (0, 2, 1, 3)), posts='[NodePath("../Post0"), NodePath("../Post1"), NodePath("../Post2")]',
+       drains='[NodePath("../../Drain0"), NodePath("../../Drain1"), NodePath("../../Drain2")]', checkpoint='NodePath("../Return")')
+for i, (x, z, r) in enumerate([(-9.1, 4.1, -66), (8.1, -5.7, 125), (8.7, 5.9, 56)]): q.node('Post%d' % i, am, 'Marker3D', transform=T(x, 0, z, r))
+q.node('Return', am, 'Marker3D', transform=T(-1.5, .05, -9.0, 180))
 q.node('TowerDoorway', '.', 'Area3D', transform=T(0, 2, -20.85), collision_layer=0, collision_mask=4)
 q.node('Shape', 'TowerDoorway', 'CollisionShape3D', shape=q.subres('BoxShape3D', size='Vector3(3.4, 3, 0.9)'))
 q.save('scenes/environments/clockwork_square.tscn')
@@ -180,6 +193,8 @@ move('truncheon_2', 'swing2', 'MELEE', (520, 110, 870), 10, 0, glint=.34, reach=
 move('truncheon_1', 'swing1', 'MELEE', (700, 110, 490), 10, 0, next='truncheon_2', glint=.34, reach=2.1, arc=80.0, step=2.4)
 move('salute', 'salute', 'MELEE', (1740, 120, 840), 10, 0, glint=.34, reach=2.2, arc=80.0, step=2.4)
 move('lantern', 'flash', 'FLASH', (850, 200, 650), 0, 0, reach=9.0, arc=100.0)
+move('nip', 'nip', 'MELEE', (620, 200, 480), 0, 0, glint=.34, reach=1.0, step=1.7)
+move('lamp_fall', 'nip', 'SWEEP', (100, 100, 100), 55, 60, hit_stop=.1)
 move('whistle', 'whistle', 'CALL', (1000, 300, 600), 0, 0, reach=26.0)
 M_ = lambda n: 'resources/moves/%s.tres' % n
 resource('resources/enemies/watchman.tres', 'EnemyDefinition', 'enemies/enemy_definition', [(k, M_(v)) for k, v in dict(combo='truncheon_1', greeting='salute', special='lantern', call='whistle').items()],
@@ -237,8 +252,8 @@ d.save('scenes/objects/pendulum.tscn')
 # ------------------------------------------------------- inside the tower
 F1, F2, F3, F4 = 4.5, 9.0, 13.5, 18.0
 q = Scene()
-q.node('TowerInterior', None, 'Node3D', paths=('exit', 'pendulum', 'wheel', 'dial_light'), script=SC(q, 'core/tower'), id='&"tower"', title='"THE CLOCK TOWER"', fall_limit=-9.0, ambient=2.2,
-       exit='NodePath("Exit")', pendulum='NodePath("Pendulum")', wheel='NodePath("Drive/Wheel")', dial_light='NodePath("DialLight")')
+q.node('TowerInterior', None, 'Node3D', paths=('exit', 'pendulum', 'wheel', 'dial_light', 'weight'), script=SC(q, 'core/tower'), id='&"tower"', title='"THE CLOCK TOWER"', fall_limit=-9.0, ambient=2.2,
+       exit='NodePath("Exit")', pendulum='NodePath("Pendulum")', wheel='NodePath("Drive/Wheel")', dial_light='NodePath("DialLight")', weight='NodePath("WayDown/Ride")')
 TO = SC(q, 'timeline/temporal_object'); ball = q.subres('SphereShape3D', radius=.5); SPIN = SC(q, 'core/spin')
 q.node('Spawns', '.', 'Node3D')
 q.node('door', 'Spawns', 'Marker3D', transform=T(0, .05, 9.3)); q.node('floor1', 'Spawns', 'Marker3D', transform=T(6.8, F1 + .05, -3, 90))
@@ -298,12 +313,33 @@ for i, (sz, x, y, z, v) in enumerate([('large', -4.6, 20.6, 8.9, 14), ('medium',
     for nm in ('Past', 'Present'):
         g = q.node('Turning', era('Movement%d%s' % (i, nm), PAST if nm == 'Past' else PRESENT, tr=T(x, y, z, 180)), 'Node3D', script=SPIN, degrees_per_second=v, **({} if nm == 'Past' else dict(needs_fact='&"clock_restored"')))
         q.node('Model', g, inst=P_ % 'gear_%s' % sz)
+n = era('WayDown', PRESENT, needs='clock_restored', tr=T(-5.2, F4, 1.5)); q.node('Cable', n, inst=P_ % 'cable', transform=T(0, .5, 0)); q.node('Model', n, inst=P_ % 'console_present', transform=T(s=.8))
+use('Ride', n, T(0, 1.1, .3), prompt='RIDE THE WEIGHT DOWN', says="IT GOES DOWN AS THE CLOCK GOES ROUND. ONE OF US WAS ALWAYS GOING TO.")
+puzzle('way_down', 'THE WAY DOWN', ['ambush_won'], ['RIDE THE WEIGHT DOWN TO THE SQUARE'], 'way_down_done', after='clock_done')
+puzzle('ambush', 'THE AMBUSH AT THE LAMPS', ['ambush_won'], ['THE CLOCK HAS BEEN HEARD. CROSS THE SQUARE'], 'ambush_done', after='clock_done')
 puzzle('watchman_stair', 'THE STAIR', ['escapement_taken', 'watchman_1_fallen'], ['SOMETHING IS STANDING IN THE FLOOR', 'THERE WAS A STAIR HERE ONCE'], 'stair_solved')
 puzzle('frozen_pendulum', 'THE FROZEN PENDULUM', ['pendulum_started', 'pendulum_crossed'], ['GO UP. FIND WHAT HOLDS THE PENDULUM', 'HOLD THE PENDULUM STILL, AND CROSS'], 'pendulum_solved', after='stair_solved')
 puzzle('suspended_lift', 'THE SUSPENDED LIFT', ['lift_solved'], ['THE LIFT HANGS WHERE IT WAS LEFT'], 'lift_done', after='pendulum_solved')
 puzzle('wind_clock', 'THE GREAT CLOCK', ['clock_restored'], ['WIND THE CLOCK'], 'clock_done', after='lift_done')
-puzzles('watchman_stair', 'frozen_pendulum', 'suspended_lift', 'wind_clock')
+puzzles('watchman_stair', 'frozen_pendulum', 'suspended_lift', 'wind_clock', 'way_down')
 q.save('scenes/environments/tower_interior.tscn')
+
+# ------------------------------------------------------------------ the mite
+resource('resources/enemies/mite.tres', 'EnemyDefinition', 'enemies/enemy_definition', [('combo', M_('nip'))], id='&"mite"', title='"CLOCKWORK MITE"', health=12.0, poise=999.0, sight=30.0, leash=99.0,
+         hurry=6.4, rest_min=1.0, rest_max=2.2, crowd='&"mites"', at_once=2, beat=0.0, combo='ExtResource("combo")')
+w = Scene()
+w.node('Mite', None, 'CharacterBody3D', paths=('fighter', 'hurtbox', 'model', 'weapon_tip', 'body', 'key', 'legs'), floor_max_angle=.9, floor_snap_length=.25, script=SC(w, 'enemies/mite'),
+       definition=w.res('res://resources/enemies/mite.tres', 'Resource'), fighter='NodePath("Fighter")', hurtbox='NodePath("Hurtbox")', model='NodePath("Model")', weapon_tip='NodePath("Model/Body/Key")',
+       body='NodePath("Model/Body")', key='NodePath("Model/Body/Key")', legs='[%s]' % ', '.join('NodePath("Model/Body/Leg%d")' % i for i in range(6)))
+w.node('Fighter', '.', 'Node', script=SC(w, 'combat/fighter'))
+w.node('Hurtbox', '.', 'Node3D', paths=('fighter',), script=SC(w, 'combat/hurtbox'), fighter='NodePath("../Fighter")', radius=.27, height=.6)
+w.node('Shape', '.', 'CollisionShape3D', transform=T(0, .2, 0), shape=w.subres('SphereShape3D', radius=.2))
+w.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180, s=1.15))
+w.node('Body', 'Model', 'Node3D', transform=T(0, .235, 0)); w.node('Shell', 'Model/Body', inst='res://assets/enemies/mite_body.glb')
+w.node('Key', 'Model/Body', 'Node3D', transform=T(0, .12, -.02)); w.node('Shape', 'Model/Body/Key', inst='res://assets/enemies/mite_key.glb')
+for i in range(6):
+    w.node('Leg%d' % i, 'Model/Body', 'Node3D', transform=T(.085 if i < 3 else -.085, -.02, .09 - .085 * (i % 3))); w.node('Shape', 'Model/Body/Leg%d' % i, inst='res://assets/enemies/mite_leg.glb')
+w.save('scenes/enemies/mite.tscn')
 
 # ---------------------------------------------------------------- player
 p = Scene()
@@ -376,7 +412,7 @@ def page(nm, head, sub, buttons):
     u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-250.0, offset_top=-40.0, offset_right=250.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
     for k, t in buttons: u.node(k, nm + '/Box', 'Button', text='"%s"' % t)
 page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'BACK TO THE LAST CLOCK'), ('Difficulty', 'FIGHTS: BALANCED'), ('Title', 'TITLE PAGE'), ('Quit', 'QUIT')])
-page('End', 'PARADOX', 'THE CLOCK IS GOING AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
+page('End', 'PARADOX', 'THE SQUARE IS LIT AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
 page('Menu', 'PARADOX', 'THE CLOCKWORK BEGINNING', [('Continue', 'CONTINUE'), ('New', 'NEW GAME'), ('Load', 'CHOOSE A PAGE'), ('Quit', 'QUIT')])
 page('Slots', 'THREE PAGES', 'WHERE WERE YOU?', [('Slot1', '1'), ('Slot2', '2'), ('Slot3', '3'), ('Back', 'BACK')])
 u.save('scenes/ui/hud.tscn')

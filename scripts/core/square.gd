@@ -32,6 +32,21 @@ func _on_history(fact: StringName) -> void:
 		ChronosManager.unlock(ChronosManager.TEMPORAL_ECHO)
 	elif fact == &"gate_raised":
 		GameManager.say("THANK YOU, WHOEVER I WAS.", 4.5)
+	elif fact == &"clock_restored":
+		clock.awake = true
+	elif fact == &"ambush_won":
+		_end()
+
+
+## As far as the game goes for now.
+func _end() -> void:
+	GameManager.say("THEY HEARD THE CLOCK. THEN SO HAS EVERYONE ELSE.", 5.0)
+	await get_tree().create_timer(6.0, false).timeout
+	if is_inside_tree():
+		GameManager.scene_held = true
+		GameManager.player.busy = true
+		GameManager.world.hud.ending = true
+		GameManager.world.hud.show_end()
 
 
 func _on_shifted(era: int) -> void:

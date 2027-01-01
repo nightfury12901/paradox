@@ -5,12 +5,14 @@ extends Place
 @export var pendulum: Pendulum
 @export var wheel: Node3D
 @export var dial_light: OmniLight3D
+@export var weight: Interactable
 
 var _told_counter := false
 
 
 func _ready() -> void:
 	exit.body_entered.connect(_on_exit)
+	weight.used.connect(func(_by: Player) -> void: GameManager.world.go_to(&"square", &"tower"))
 	TimelineManager.history_changed.connect(_on_history)
 	CombatManager.glint.connect(_on_glint)
 	dial_light.light_energy = 6.0 if TimelineManager.has_fact(&"clock_restored") else 2.5
@@ -75,9 +77,9 @@ func _wake_clock() -> void:
 	GameManager.camera().look_at_point(Vector3(0, 21.0, 11), 5.0)
 	GameManager.say("THERE. NOW SOMEBODY WILL KNOW WHAT TIME IT IS.", 5.0)
 	await get_tree().create_timer(6.5, false).timeout
-	var hud := GameManager.world.hud
-	hud.ending = true
-	hud.show_end()
+	if is_inside_tree():
+		GameManager.scene_held = false
+		GameManager.player.busy = false
 
 
 func _on_exit(body: Node3D) -> void:

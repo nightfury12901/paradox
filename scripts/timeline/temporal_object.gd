@@ -27,6 +27,16 @@ func _exit_tree() -> void:
 	TimelineManager.unregister(self)
 
 
+## After something has been added underneath it or taken away.
+func collect_again() -> void:
+	_geometry.clear()
+	_bodies.clear()
+	_lights.clear()
+	_collect(self)
+	if not TimelineManager.shifting:
+		settle(TimelineManager.era)
+
+
 func exists(era: int) -> bool:
 	if not exists_in & (1 << era):
 		return false

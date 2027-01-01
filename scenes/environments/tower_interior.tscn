@@ -30,6 +30,7 @@
 [ext_resource type="Resource" path="res://resources/puzzles/frozen_pendulum.tres" id="28"]
 [ext_resource type="Resource" path="res://resources/puzzles/suspended_lift.tres" id="29"]
 [ext_resource type="Resource" path="res://resources/puzzles/wind_clock.tres" id="30"]
+[ext_resource type="Resource" path="res://resources/puzzles/way_down.tres" id="31"]
 
 [sub_resource type="SphereShape3D" id="s1"]
 radius = 0.5
@@ -40,7 +41,7 @@ size = Vector3(4, 4, 0.4)
 [sub_resource type="BoxShape3D" id="s3"]
 size = Vector3(3.8, 3.4, 1.0)
 
-[node name="TowerInterior" type="Node3D" node_paths=PackedStringArray("exit", "pendulum", "wheel", "dial_light")]
+[node name="TowerInterior" type="Node3D" node_paths=PackedStringArray("exit", "pendulum", "wheel", "dial_light", "weight")]
 script = ExtResource("1")
 id = &"tower"
 title = "THE CLOCK TOWER"
@@ -50,6 +51,7 @@ exit = NodePath("Exit")
 pendulum = NodePath("Pendulum")
 wheel = NodePath("Drive/Wheel")
 dial_light = NodePath("DialLight")
+weight = NodePath("WayDown/Ride")
 
 [node name="Spawns" type="Node3D" parent="."]
 
@@ -703,6 +705,27 @@ needs_fact = &"clock_restored"
 
 [node name="Model" parent="Movement2Present/Turning" instance=ExtResource("9")]
 
+[node name="WayDown" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.2, 18, 1.5)
+needs_fact = &"clock_restored"
+
+[node name="Cable" parent="WayDown" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Model" parent="WayDown" instance=ExtResource("19")]
+transform = Transform3D(0.8, 0, 0, 0, 0.8, 0, 0, 0, 0.8, 0, 0, 0)
+
+[node name="Ride" type="Area3D" parent="WayDown"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0.3)
+script = ExtResource("7")
+prompt = "RIDE THE WEIGHT DOWN"
+says = "IT GOES DOWN AS THE CLOCK GOES ROUND. ONE OF US WAS ALWAYS GOING TO."
+
+[node name="Shape" type="CollisionShape3D" parent="WayDown/Ride"]
+shape = SubResource("s1")
+
 [node name="Puzzle_watchman_stair" type="Node" parent="."]
 script = ExtResource("26")
 definition = ExtResource("27")
@@ -718,3 +741,7 @@ definition = ExtResource("29")
 [node name="Puzzle_wind_clock" type="Node" parent="."]
 script = ExtResource("26")
 definition = ExtResource("30")
+
+[node name="Puzzle_way_down" type="Node" parent="."]
+script = ExtResource("26")
+definition = ExtResource("31")

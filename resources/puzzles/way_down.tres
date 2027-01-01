@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"way_down"
+title = "THE WAY DOWN"
+after_fact = &"clock_done"
+steps = Array[StringName]([&"ambush_won"])
+hints = PackedStringArray("RIDE THE WEIGHT DOWN TO THE SQUARE")
+completion_fact = &"way_down_done"
+done_hint = ""

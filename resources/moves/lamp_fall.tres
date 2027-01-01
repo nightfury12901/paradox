@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="MoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"lamp_fall"
+clip = &"nip"
+kind = 2
+startup = 0.1
+active = 0.1
+recovery = 0.1
+damage = 55.0
+poise = 60.0
+hit_stop = 0.1
