@@ -10,6 +10,7 @@ var is_solved := false
 
 
 func _ready() -> void:
+	is_solved = TimelineManager.has_fact(definition.completion_fact)
 	TimelineManager.history_changed.connect(func(_fact: StringName) -> void: check())
 	check.call_deferred()
 
@@ -31,4 +32,5 @@ func check() -> void:
 		is_solved = true
 		GameManager.hint(definition.done_hint)
 		TimelineManager.set_fact(definition.completion_fact)
+		SaveManager.save()
 		solved.emit()

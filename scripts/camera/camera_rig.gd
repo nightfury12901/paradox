@@ -2,6 +2,8 @@ class_name CameraRig
 extends Node3D
 ## Controlled third-person camera. Exploration by default; look_at_point() for puzzle moments.
 
+signal dazzle
+
 @export var target: Node3D
 @export var distance := 4.3
 @export var height := 1.55
@@ -10,12 +12,15 @@ extends Node3D
 var yaw := 0.0
 var pitch := 0.10
 var held := false
+## Slow turning by itself, for the title page.
+var drift := 0.0
 
 var _focus := Vector3.ZERO
 var _focus_weight := 0.0
 var _trauma := 0.0
 var _smooth := Vector3.ZERO
 var _reach := 4.3
+var _away := 0.0
 
 @onready var camera: Camera3D = $Camera
 
@@ -28,9 +33,23 @@ func _ready() -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not held:
+	if event is InputEventMouseMotion and CombatManager.target and not held:
+		pitch = clampf(pitch - event.relative.y * sensitivity * 0.5, -0.6, 0.5)
+	elif event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED and not held:
 		yaw -= event.relative.x * sensitivity
 		pitch = clampf(pitch - event.relative.y * sensitivity, -0.95, 0.85)
+
+
+## Puts the camera behind him at once.
+func snap(to_yaw: float) -> void:
+	yaw = to_yaw
+	_smooth = target.global_position
+	_reach = distance
+
+
+## Whether a point is somewhere in front of the lens.
+func looks_at(point: Vector3) -> bool:
+	return (point - camera.global_position).normalized().dot(-camera.global_basis.z) > 0.35
 
 
 func kick(amount: float) -> void:
@@ -58,16 +77,26 @@ func _process(delta: float) -> void:
 		if stick.length() > 0.18:
 			yaw -= stick.x * 2.4 * delta
 			pitch = clampf(pitch - stick.y * 1.7 * delta, -0.95, 0.85)
+	yaw += drift * delta
+	# In a fight the camera stands back and keeps both of them in the picture.
+	var foe := CombatManager.target
+	_away = lerpf(_away, 1.0 if CombatManager.in_fight else 0.0, 1.0 - exp(-2.5 * delta))
+	if foe and not held:
+		var to := foe.global_position - target.global_position
+		if Vector2(to.x, to.z).length() > 0.6:
+			yaw = lerp_angle(yaw, atan2(-to.x, -to.z) + 0.05, 1.0 - exp(-5.0 * delta))
+		pitch = lerpf(pitch, clampf(-0.13 + to.y * 0.06, -0.4, 0.4), 1.0 - exp(-1.6 * delta))
 	_smooth = _smooth.lerp(target.global_position, 1.0 - exp(-12.0 * delta))
 	var look := Basis.from_euler(Vector3(pitch, yaw, 0))
-	var pivot := _smooth + Vector3.UP * height + look.x * 0.42
+	var pivot := _smooth + Vector3.UP * height + look.x * lerpf(0.42, 1.0, _away)
 	# Keep the camera out of walls.
-	var query := PhysicsRayQueryParameters3D.create(_smooth + Vector3.UP * height, pivot + look.z * (distance + 0.25), 1)
+	var query := PhysicsRayQueryParameters3D.create(_smooth + Vector3.UP * height, pivot + look.z * (distance + _away * -0.2 + 0.25), 1)
 	query.exclude = [(target as CollisionObject3D).get_rid()]
 	var hit := get_world_3d().direct_space_state.intersect_ray(query)
-	var want := distance
+	var far := distance + _away * -0.2
+	var want := far
 	if hit:
-		want = clampf(pivot.distance_to(hit.position) - 0.3, 0.7, distance)
+		want = clampf(pivot.distance_to(hit.position) - 0.3, 0.7, far)
 	_reach = want if want < _reach else lerpf(_reach, want, 1.0 - exp(-4.0 * delta))
 	var place := pivot + look.z * _reach
 	place.y = maxf(place.y, _smooth.y + 0.22)

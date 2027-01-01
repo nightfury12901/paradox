@@ -60,6 +60,25 @@ func set_fact(fact: StringName) -> void:
 			object.settle(era)
 
 
+## Takes a fact back: some things in the past can be put differently again.
+func clear_fact(fact: StringName) -> void:
+	if not has_fact(fact):
+		return
+	history.erase(fact)
+	history_changed.emit(fact)
+	if not shifting:
+		for object in _objects:
+			object.settle(era)
+
+
+## Puts the whole world in one era at once, without a wave.
+func settle_in(which: int) -> void:
+	shifting = false
+	era = which as Era
+	target = era
+	_apply_settled()
+
+
 func other_era() -> Era:
 	return Era.PRESENT if era == Era.PAST else Era.PAST
 

@@ -3,6 +3,7 @@ extends Node
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
+	GameManager.start_place = &"square"
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	var cam: CameraRig = main.get_node("CameraRig")

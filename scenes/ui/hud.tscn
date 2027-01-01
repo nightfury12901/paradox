@@ -2,9 +2,10 @@
 
 [ext_resource type="FontFile" path="res://assets/fonts/paradox_scratch.ttf" id="1"]
 [ext_resource type="Script" path="res://scripts/ui/hud.gd" id="2"]
-[ext_resource type="Script" path="res://scripts/ui/core_dial.gd" id="3"]
-[ext_resource type="Script" path="res://scripts/ui/prompt.gd" id="4"]
-[ext_resource type="Script" path="res://scripts/ui/word_strip.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/fight_marks.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/ui/core_dial.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/ui/prompt.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/ui/word_strip.gd" id="6"]
 
 [sub_resource type="StyleBoxFlat" id="s1"]
 bg_color = Color(0.05, 0.045, 0.05, 0.9)
@@ -48,12 +49,19 @@ Label__constants__outline_size = 7
 layer = 5
 script = ExtResource("2")
 
-[node name="Dial" type="Control" parent="."]
+[node name="Marks" type="Control" parent="."]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
 script = ExtResource("3")
+
+[node name="Dial" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("4")
 
 [node name="Hint" type="Label" parent="."]
 anchors_preset = 1
@@ -79,7 +87,7 @@ offset_right = 600.0
 offset_bottom = -28.0
 theme = SubResource("s4")
 theme_override_font_sizes/font_size = 22
-text = "W A S D  WALK     SHIFT  RUN     E  USE     Q  CHRONOS CORE"
+text = "W A S D  WALK     SHIFT  RUN     SPACE  JUMP     E  USE     Q  CHRONOS CORE"
 horizontal_alignment = 1
 
 [node name="Prompt" type="Control" parent="."]
@@ -87,7 +95,7 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-script = ExtResource("4")
+script = ExtResource("5")
 
 [node name="Words" type="Control" parent="."]
 anchors_preset = 12
@@ -97,7 +105,7 @@ anchor_bottom = 1.0
 offset_top = -215.0
 offset_bottom = -140.0
 mouse_filter = 2
-script = ExtResource("5")
+script = ExtResource("6")
 
 [node name="Veil" type="ColorRect" parent="."]
 anchors_preset = 15
@@ -191,9 +199,9 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
+offset_left = -250.0
 offset_top = -40.0
-offset_right = 160.0
+offset_right = 250.0
 offset_bottom = 200.0
 theme = SubResource("s4")
 theme_override_constants/separation = 14
@@ -202,7 +210,13 @@ theme_override_constants/separation = 14
 text = "RESUME"
 
 [node name="Restart" type="Button" parent="Pause/Box"]
-text = "START AGAIN"
+text = "BACK TO THE LAST CLOCK"
+
+[node name="Difficulty" type="Button" parent="Pause/Box"]
+text = "FIGHTS: BALANCED"
+
+[node name="Title" type="Button" parent="Pause/Box"]
+text = "TITLE PAGE"
 
 [node name="Quit" type="Button" parent="Pause/Box"]
 text = "QUIT"
@@ -247,7 +261,7 @@ offset_right = 800.0
 offset_bottom = -84.7
 theme = SubResource("s4")
 theme_override_font_sizes/font_size = 21
-text = "THE TOWER IS OPEN. THIS IS AS FAR AS THE PAGE IS DRAWN."
+text = "THE CLOCK IS GOING AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN."
 horizontal_alignment = 1
 
 [node name="Box" type="VBoxContainer" parent="End"]
@@ -256,15 +270,151 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -160.0
+offset_left = -250.0
 offset_top = -40.0
-offset_right = 160.0
+offset_right = 250.0
 offset_bottom = 200.0
 theme = SubResource("s4")
 theme_override_constants/separation = 14
 
 [node name="Again" type="Button" parent="End/Box"]
-text = "PLAY AGAIN"
+text = "TITLE PAGE"
 
 [node name="Quit" type="Button" parent="End/Box"]
 text = "QUIT"
+
+[node name="Menu" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="Menu"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.02, 0.72)
+
+[node name="Head" type="Label" parent="Menu"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -210.0
+offset_right = 800.0
+offset_bottom = -129.39999999999998
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 62
+text = "PARADOX"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Menu"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -112.0
+offset_right = 800.0
+offset_bottom = -84.7
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 21
+text = "THE CLOCKWORK BEGINNING"
+horizontal_alignment = 1
+
+[node name="Box" type="VBoxContainer" parent="Menu"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -40.0
+offset_right = 250.0
+offset_bottom = 200.0
+theme = SubResource("s4")
+theme_override_constants/separation = 14
+
+[node name="Continue" type="Button" parent="Menu/Box"]
+text = "CONTINUE"
+
+[node name="New" type="Button" parent="Menu/Box"]
+text = "NEW GAME"
+
+[node name="Load" type="Button" parent="Menu/Box"]
+text = "CHOOSE A PAGE"
+
+[node name="Quit" type="Button" parent="Menu/Box"]
+text = "QUIT"
+
+[node name="Slots" type="Control" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 0
+
+[node name="Shade" type="ColorRect" parent="Slots"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+color = Color(0.02, 0.016, 0.02, 0.72)
+
+[node name="Head" type="Label" parent="Slots"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -210.0
+offset_right = 800.0
+offset_bottom = -129.39999999999998
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 62
+text = "THREE PAGES"
+horizontal_alignment = 1
+
+[node name="Sub" type="Label" parent="Slots"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -800.0
+offset_top = -112.0
+offset_right = 800.0
+offset_bottom = -84.7
+theme = SubResource("s4")
+theme_override_font_sizes/font_size = 21
+text = "WHERE WERE YOU?"
+horizontal_alignment = 1
+
+[node name="Box" type="VBoxContainer" parent="Slots"]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -40.0
+offset_right = 250.0
+offset_bottom = 200.0
+theme = SubResource("s4")
+theme_override_constants/separation = 14
+
+[node name="Slot1" type="Button" parent="Slots/Box"]
+text = "1"
+
+[node name="Slot2" type="Button" parent="Slots/Box"]
+text = "2"
+
+[node name="Slot3" type="Button" parent="Slots/Box"]
+text = "3"
+
+[node name="Back" type="Button" parent="Slots/Box"]
+text = "BACK"

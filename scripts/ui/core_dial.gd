@@ -10,6 +10,15 @@ var _name := "THE PRESENT"
 var _font: Font = preload("res://assets/fonts/paradox_scratch.ttf")
 
 
+const NUMBERS := ["I", "II", "III", "IV", "V"]
+var _fight := 0.0
+var _lost := 0.0
+
+
+func _ready() -> void:
+	CombatManager.numerals_changed.connect(func(_v: int) -> void: _lost = 1.0)
+
+
 func turn_to(era: int) -> void:
 	_name = TimelineManager.profile(era as TimelineManager.Era).title
 	var goal := _hand + PI
@@ -17,6 +26,8 @@ func turn_to(era: int) -> void:
 
 
 func _process(_delta: float) -> void:
+	_fight = move_toward(_fight, 1.0 if CombatManager.in_fight or CombatManager.numerals < CombatManager.NUMERALS else 0.0, _delta * 3.0)
+	_lost = maxf(_lost - _delta * 1.5, 0.0)
 	queue_redraw()
 
 
@@ -50,10 +61,13 @@ func _draw() -> void:
 	if ChronosManager.has(ChronosManager.REWIND):
 		row.append(["R  REWIND", is_instance_valid(player) and player.rewind_target != null])
 	if ChronosManager.has(ChronosManager.TEMPORAL_ECHO):
-		row.append(["F  ECHO", ChronosManager.can_use(ChronosManager.TEMPORAL_ECHO) or ChronosManager.in_use == ChronosManager.TEMPORAL_ECHO])
+		row.append(["F  ECHO", CombatManager.can_pay(20.0) and ChronosManager.can_use(ChronosManager.TEMPORAL_ECHO) or ChronosManager.in_use == ChronosManager.TEMPORAL_ECHO])
+	if ChronosManager.has(ChronosManager.FREEZE):
+		row.append(["C  FREEZE", CombatManager.can_pay(25.0) and ChronosManager.can_use(ChronosManager.FREEZE)])
 	for item: Array in row:
 		draw_string(_font, c + Vector2(x, 22), item[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 17, Color(BONE, 0.85 if item[1] else 0.28))
 		x += _font.get_string_size(item[0], HORIZONTAL_ALIGNMENT_LEFT, -1, 17).x + 22.0
+	_draw_fight(c, glow)
 	_draw_timer(c, player, glow)
 	if GameManager.carried == &"winch_gear":
 		var g := Vector2(size.x - 70, size.y - 70)
@@ -76,6 +90,9 @@ func _draw_timer(c: Vector2, player: Player, glow: Color) -> void:
 	if player.echoes.state == EchoRecorder.State.RECORDING:
 		left = 1.0 - player.echoes.seconds() / player.echoes.max_seconds
 		label = "RECORDING.  F TO STOP"
+	elif ChronosManager.freeze_left() > 0.0:
+		left = ChronosManager.freeze_left()
+		label = "HELD STILL.  C TO LET GO"
 	elif held:
 		left = held.hold_left()
 		label = "HOLDING THE MOMENT"
@@ -86,3 +103,24 @@ func _draw_timer(c: Vector2, player: Player, glow: Color) -> void:
 		return
 	draw_arc(c, 57.0, -PI / 2.0, -PI / 2.0 + TAU * left, 48, glow, 7.0, true)
 	draw_string(_font, c + Vector2(66, -36), label, HORIZONTAL_ALIGNMENT_LEFT, -1, 21, glow)
+
+
+## Five numerals are what he has left; the gold band is tension, spent on time in a fight.
+func _draw_fight(c: Vector2, glow: Color) -> void:
+	if _fight <= 0.01:
+		return
+	var turn := CombatManager.tension / 100.0
+	draw_arc(c, 62.0, PI * 0.75, PI * 0.75 + PI * 1.5, 64, Color(INK, 0.7 * _fight), 9.0, true)
+	draw_arc(c, 62.0, PI * 0.75, PI * 0.75 + PI * 1.5 * turn, 64, Color(glow, _fight), 5.0, true)
+	for i in 3:		# a mark for every twenty-five
+		var d := Vector2.from_angle(PI * 0.75 + PI * 1.5 * (i + 1) * 0.25)
+		draw_line(c + d * 57.0, c + d * 67.0, Color(BONE, _fight), 2.0, true)
+	for i in CombatManager.NUMERALS:
+		var at := c + Vector2(-44 + i * 40, -96)
+		var has := i < CombatManager.numerals
+		var jolt := sin(_lost * 40.0) * 5.0 * _lost if i == CombatManager.numerals else 0.0
+		var box := Rect2(at + Vector2(-17 + jolt, -21), Vector2(34, 42))
+		draw_rect(box, Color(BONE if has else Color(0.05, 0.045, 0.05), (0.95 if has else 0.6) * _fight))
+		draw_rect(box, Color(INK if has else BONE, 0.8 * _fight), false, 1.6)
+		var w := _font.get_string_size(NUMBERS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24).x
+		draw_string(_font, at + Vector2(-w * 0.5 + jolt, 9), NUMBERS[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, Color(Color(0.05, 0.04, 0.05) if has else BONE, (1.0 if has else 0.3) * _fight))

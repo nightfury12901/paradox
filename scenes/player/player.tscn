@@ -3,8 +3,16 @@
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1"]
 [ext_resource type="PackedScene" path="res://assets/characters/elias.glb" id="2"]
 [ext_resource type="PackedScene" path="res://assets/props/carried_gear.glb" id="3"]
-[ext_resource type="Script" path="res://scripts/temporal/echo_recorder.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/player/temporal_echo.tscn" id="5"]
+[ext_resource type="Script" path="res://scripts/combat/clock_hand.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/weapons/escapement.glb" id="5"]
+[ext_resource type="Script" path="res://scripts/combat/fighter.gd" id="6"]
+[ext_resource type="Script" path="res://scripts/player/spellcasting.gd" id="7"]
+[ext_resource type="Resource" path="res://resources/moves/second_1.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/moves/hour_stroke.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/moves/returned_blow.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/moves/midnight.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/temporal/echo_recorder.gd" id="12"]
+[ext_resource type="PackedScene" path="res://scenes/player/temporal_echo.tscn" id="13"]
 
 [sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.3
@@ -15,7 +23,7 @@ radius = 2.2
 
 [node name="Player" type="CharacterBody3D" node_paths=PackedStringArray("model")]
 collision_layer = 4
-collision_mask = 1
+collision_mask = 65
 floor_max_angle = 0.9
 floor_snap_length = 0.35
 script = ExtResource("1")
@@ -44,9 +52,28 @@ light_color = Color(1, 0.74, 0.36, 1)
 light_energy = 0.7
 omni_range = 2.6
 
-[node name="EchoRecorder" type="Node" parent="."]
+[node name="Escapement" type="Node3D" parent="." node_paths=PackedStringArray("bearer")]
 script = ExtResource("4")
-echo_scene = ExtResource("5")
+bearer = NodePath("..")
+
+[node name="Hand" parent="Escapement" instance=ExtResource("5")]
+
+[node name="Fighter" type="Node" parent="."]
+script = ExtResource("6")
+on_combat_clock = false
+
+[node name="Spells" type="Node" parent="." node_paths=PackedStringArray("hand", "fighter")]
+script = ExtResource("7")
+hand = NodePath("../Escapement")
+fighter = NodePath("../Fighter")
+light = ExtResource("8")
+heavy = ExtResource("9")
+counter = ExtResource("10")
+finisher = ExtResource("11")
+
+[node name="EchoRecorder" type="Node" parent="."]
+script = ExtResource("12")
+echo_scene = ExtResource("13")
 
 [node name="Sensor" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

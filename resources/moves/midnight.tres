@@ -1,0 +1,16 @@
+[gd_resource type="Resource" script_class="MoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"midnight"
+clip = &"finisher"
+kind = 3
+startup = 0.74
+active = 0.12
+recovery = 0.56
+damage = 120.0
+poise = 0.0
+hit_stop = 0.14
+armoured = true

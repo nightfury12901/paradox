@@ -8,12 +8,16 @@ signal use_changed(ability: StringName)
 const TIMELINE_SHIFT := &"timeline_shift"
 const REWIND := &"rewind"
 const TEMPORAL_ECHO := &"temporal_echo"
+const FREEZE := &"freeze"
+const FREEZE_REACH := 16.0
 const COOLDOWN := 0.35
 
 var abilities: Dictionary[StringName, bool] = {}
 var locked := false
 ## The ability running now, or empty.
 var in_use: StringName = &""
+## The one thing held still, or null. Things that can be held are in the group "freezable".
+var frozen: Node
 
 var _ready_at := 0.0
 var _recorders: Array[TemporalRecorder] = []
@@ -23,6 +27,7 @@ func reset() -> void:
 	abilities = {TIMELINE_SHIFT: true}
 	locked = false
 	in_use = &""
+	frozen = null
 
 
 func has(ability: StringName) -> bool:
@@ -95,3 +100,49 @@ func held_recorder() -> TemporalRecorder:
 		if recorder.state == TemporalRecorder.State.HELD:
 			return recorder
 	return null
+
+
+## The moving thing he is looking at, or whatever he has locked on to.
+func freeze_target(from: Vector3, look: Vector3) -> Node:
+	if not can_use(FREEZE) or frozen:
+		return null
+	if CombatManager.target and CombatManager.target.can_freeze():
+		return CombatManager.target
+	var best: Node = null
+	var score := INF
+	for thing in get_tree().get_nodes_in_group(&"freezable"):
+		if not thing.can_freeze():
+			continue
+		var to: Vector3 = thing.freeze_point() - from
+		if to.length() > FREEZE_REACH:
+			continue
+		var s := to.length() * (1.7 - to.normalized().dot(look))
+		if s < score:
+			score = s
+			best = thing
+	return best
+
+
+func freeze(thing: Node) -> void:
+	frozen = thing
+	thing.freeze(3.0 if thing is Enemy else 6.0)
+
+
+func release_frozen() -> void:
+	if is_instance_valid(frozen):
+		frozen.unfreeze()
+	frozen = null
+
+
+## Called by the thing itself when its time moves again.
+func freeze_ended(thing: Node) -> void:
+	if frozen == thing:
+		frozen = null
+
+
+## 1 to 0 while something is held.
+func freeze_left() -> float:
+	if not is_instance_valid(frozen):
+		frozen = null
+		return 0.0
+	return clampf(frozen.freeze_left / (3.0 if frozen is Enemy else 6.0), 0.0, 1.0)

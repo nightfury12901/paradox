@@ -14,7 +14,10 @@ var _open := 1.0
 
 func _ready() -> void:
 	_pose(1.0)
-	winch_gear.visible = false
+	winch_gear.visible = TimelineManager.has_fact(&"gear_fitted")
+	if TimelineManager.has_fact(&"lever_pulled"):
+		_pose(0.0)
+		TimelineManager.set_fact.call_deferred(&"bridge_lowered")
 	TimelineManager.history_changed.connect(_on_history)
 
 

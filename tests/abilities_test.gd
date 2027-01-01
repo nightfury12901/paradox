@@ -8,6 +8,7 @@ var player: Player
 
 
 func _ready() -> void:
+	GameManager.start_place = &"square"
 	main = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	player = main.get_node("Player")

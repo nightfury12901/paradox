@@ -8,6 +8,8 @@ signal echo_changed(echo: TemporalEcho)
 
 enum State { IDLE, RECORDING, RETURNING }
 
+const FIGHT_SECONDS := 4.0
+
 @export var max_seconds := 10.0
 @export var echo_scene: PackedScene
 
@@ -15,6 +17,8 @@ var state := State.IDLE
 var echo: TemporalEcho
 
 var _take: EchoTake
+## The last seconds, kept at all times, for calling an echo in the middle of a fight.
+var _recent := EchoTake.new()
 var _player: Player
 
 
@@ -46,11 +50,30 @@ func start() -> void:
 
 ## Called by the player every physics step.
 func record(clip: StringName, speed: float) -> void:
+	_recent.add(_player.global_transform, _player.is_on_floor(), clip, speed)
+	_recent.trim(int(FIGHT_SECONDS * Engine.physics_ticks_per_second))
 	if state != State.RECORDING:
 		return
 	_take.add(_player.global_transform, _player.is_on_floor(), clip, speed)
 	if _take.seconds() >= max_seconds:
 		finish()
+
+
+func note_cast(move: MoveDefinition) -> void:
+	_recent.casts.append({"step": _recent.places.size(), "move": move})
+	if state == State.RECORDING:
+		_take.casts.append({"step": _take.places.size(), "move": move})
+
+
+## In a fight there is no time to record: what he did in the last four seconds happens again.
+func echo_of_now() -> bool:
+	if state != State.IDLE or not ChronosManager.can_use(ChronosManager.TEMPORAL_ECHO) or _recent.places.size() < 60:
+		return false
+	end_echo()
+	_recent.era = TimelineManager.era
+	_send(_recent)
+	_recent = EchoTake.new()
+	return true
 
 
 func note_interaction(target: Interactable) -> void:
@@ -84,13 +107,17 @@ func finish() -> void:
 		await get_tree().physics_frame
 	_player.carry_to(_take.places[0])
 	_player.put_down()
-	echo = echo_scene.instantiate()
-	echo.take = _take
-	_player.get_parent().add_child(echo)
-	echo.finished.connect(_on_echo_finished.bind(echo))
+	_send(_take)
 	_take = null
 	state = State.IDLE
 	ChronosManager.end_use(ChronosManager.TEMPORAL_ECHO)
+
+
+func _send(take: EchoTake) -> void:
+	echo = echo_scene.instantiate()
+	echo.take = take
+	_player.get_parent().add_child(echo)
+	echo.finished.connect(_on_echo_finished.bind(echo))
 	echo_changed.emit(echo)
 
 

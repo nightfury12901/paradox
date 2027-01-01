@@ -1,0 +1,13 @@
+[gd_resource type="SphereMesh" format=3]
+
+[sub_resource type="StandardMaterial3D" id="m"]
+shading_mode = 0
+albedo_color = Color(1, 0.86, 0.52, 1)
+disable_fog = true
+
+[resource]
+material = SubResource("m")
+radius = 0.055
+height = 0.62
+radial_segments = 4
+rings = 1

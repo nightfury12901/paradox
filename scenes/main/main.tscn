@@ -1,14 +1,13 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://scripts/core/square.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/core/world.gd" id="1"]
 [ext_resource type="Material" path="res://shaders/materials/sky.tres" id="2"]
 [ext_resource type="Shader" path="res://shaders/ember.gdshader" id="3"]
 [ext_resource type="Script" path="res://scripts/core/atmosphere.gd" id="4"]
-[ext_resource type="PackedScene" path="res://scenes/environments/clockwork_square.tscn" id="5"]
-[ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="6"]
-[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="7"]
-[ext_resource type="Material" path="res://shaders/materials/paper.tres" id="8"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="9"]
+[ext_resource type="Script" path="res://scripts/camera/camera_rig.gd" id="5"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="6"]
+[ext_resource type="Material" path="res://shaders/materials/paper.tres" id="7"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8"]
 
 [sub_resource type="Sky" id="s1"]
 sky_material = ExtResource("2")
@@ -36,17 +35,12 @@ shader_parameter__own_colour = Color(1, 0.42, 0.12, 1)
 material = SubResource("s3")
 size = Vector2(0.05, 0.05)
 
-[node name="Main" type="Node3D" node_paths=PackedStringArray("player", "camera", "puzzle", "mechanism", "clock", "hud", "exit", "gate", "page")]
-gate = NodePath("Square/GatePresent/Gate")
+[node name="Main" type="Node3D" node_paths=PackedStringArray("player", "camera", "hud", "page")]
 page = NodePath("Paper/Page")
 script = ExtResource("1")
 player = NodePath("Player")
 camera = NodePath("CameraRig")
-puzzle = NodePath("Square/Puzzle")
-mechanism = NodePath("Square/Bridge/Mechanism")
-clock = NodePath("Square/ClockHands")
 hud = NodePath("HUD")
-exit = NodePath("Square/TowerDoorway")
 
 [node name="Atmosphere" type="Node3D" parent="." node_paths=PackedStringArray("sun", "environment", "embers")]
 script = ExtResource("4")
@@ -84,10 +78,8 @@ initial_velocity_max = 0.5
 scale_amount_min = 0.4
 scale_amount_max = 1.3
 
-[node name="Square" parent="." instance=ExtResource("5")]
-
 [node name="CameraRig" type="Node3D" parent="." node_paths=PackedStringArray("target")]
-script = ExtResource("6")
+script = ExtResource("5")
 target = NodePath("../Player")
 
 [node name="Camera" type="Camera3D" parent="CameraRig"]
@@ -96,7 +88,7 @@ fov = 62.0
 near = 0.08
 far = 420.0
 
-[node name="Player" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("7")]
+[node name="Player" parent="." node_paths=PackedStringArray("camera") instance=ExtResource("6")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.5, 0.05, 21)
 camera = NodePath("../CameraRig")
 
@@ -108,6 +100,6 @@ anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 mouse_filter = 2
-material = ExtResource("8")
+material = ExtResource("7")
 
-[node name="HUD" parent="." instance=ExtResource("9")]
+[node name="HUD" parent="." instance=ExtResource("8")]

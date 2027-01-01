@@ -8,6 +8,7 @@ func _ready() -> void:
 		if arg.begins_with("--shots="): shots = arg.trim_prefix("--shots=")
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute("res://" + out)
+	GameManager.start_place = &"square"
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.5).timeout

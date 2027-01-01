@@ -19,6 +19,7 @@ func _ready() -> void:
 		if arg.begins_with("--part="): part = int(arg)
 	if film: DirAccess.make_dir_recursive_absolute("res://" + film)
 	GameManager.message.connect(func(t: String, _s: float) -> void: said = t)
+	GameManager.start_place = &"square"
 	main = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	player = main.get_node("Player")

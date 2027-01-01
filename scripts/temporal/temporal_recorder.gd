@@ -16,6 +16,8 @@ enum State { RECORDING, REWINDING, HELD, REPLAYING }
 ## How close Elias must be to any point of the recorded path.
 @export var reach := 9.0
 @export var can_rewind := true
+## Off for living things: they do not act out what happened again, they simply go on from there.
+@export var replays := true
 
 var state := State.RECORDING
 
@@ -107,7 +109,10 @@ func _physics_process(delta: float) -> void:
 		State.REWINDING:
 			_cursor = maxf(_cursor - delta * samples_per_second * rewind_speed, 0.0)
 			_pose()
-			if _cursor <= 0.0:
+			if _cursor <= 0.0 and not replays:
+				forget()
+				rewound.emit()
+			elif _cursor <= 0.0:
 				state = State.HELD
 				_hold_left = hold_seconds
 				rewound.emit()

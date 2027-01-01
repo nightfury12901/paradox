@@ -34,7 +34,12 @@ PAST, PRESENT = 1, 2
 
 # ---------------------------------------------------------------- the square
 q = Scene()
-q.node('ClockworkSquare', None, 'Node3D')
+q.node('ClockworkSquare', None, 'Node3D', paths=('puzzle', 'mechanism', 'clock', 'exit', 'gate'), script=SC(q, 'core/square'), id='&"square"', title='"THE CLOCKWORK SQUARE"',
+       puzzle='NodePath("Puzzle")', mechanism='NodePath("Bridge/Mechanism")', clock='NodePath("ClockHands")', exit='NodePath("TowerDoorway")', gate='NodePath("GatePresent/Gate")')
+q.node('Spawns', '.', 'Node3D')
+q.node('start', 'Spawns', 'Marker3D', transform=T(1.5, .05, 21))
+q.node('view', 'Spawns', 'Marker3D', transform=T(3, .05, 12))
+q.node('tower', 'Spawns', 'Marker3D', transform=T(0, .1, -17.5, 180))
 TO = SC(q, 'timeline/temporal_object')
 def era(name, flags, parent='.', needs=None, unless=None, tr=None):
     kv = dict(script=TO, exists_in=flags)
@@ -151,15 +156,50 @@ q.node('TowerDoorway', '.', 'Area3D', transform=T(0, 2, -20.85), collision_layer
 q.node('Shape', 'TowerDoorway', 'CollisionShape3D', shape=q.subres('BoxShape3D', size='Vector3(3.4, 3, 0.9)'))
 q.save('scenes/environments/clockwork_square.tscn')
 
+# ------------------------------------------------------- moves, in milliseconds
+def resource(path, cls, script, ext=(), **kv):
+    """A .tres file. ext: (name, path) of other resources used as ExtResource("name")."""
+    out = ['[gd_resource type="Resource" script_class="%s" format=3]' % cls, '', '[ext_resource type="Script" path="res://scripts/%s.gd" id="s"]' % script]
+    out += ['[ext_resource type="Resource" path="res://%s" id="%s"]' % (p_, n_) for n_, p_ in ext] + ['', '[resource]', 'script = ExtResource("s")']
+    out += ['%s = %s' % (k, v) for k, v in kv.items()]
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    open(path, 'w', encoding='utf8', newline='\n').write('\n'.join(out) + '\n')
+KIND = dict(MELEE=0, DARTS=1, SWEEP=2, DROP=3, FLASH=4, CALL=5)
+def move(name, clip, kind, times, damage=0, poise=0, next=None, **kv):
+    a, b_, c_ = (t / 1000 for t in times)
+    if next: kv['next'] = 'ExtResource("n")'
+    resource('resources/moves/%s.tres' % name, 'MoveDefinition', 'combat/move_definition', [('n', 'resources/moves/%s.tres' % next)] if next else [],
+             id='&"%s"' % name, clip='&"%s"' % clip, kind=KIND[kind], startup=a, active=b_, recovery=c_, damage=float(damage), poise=float(poise), **kv)
+move('second_1', 'cast1', 'DARTS', (130, 90, 200), 6, 3, next='second_2', reach=16.0, step=.25)
+move('second_2', 'cast2', 'DARTS', (120, 90, 210), 6, 3, next='second_3', reach=16.0, step=.25)
+move('second_3', 'cast3', 'DARTS', (180, 120, 340), 10, 8, count=3, reach=16.0, step=.3, hit_stop=.03)
+move('hour_stroke', 'heavy', 'SWEEP', (340, 120, 420), 22, 22, reach=4.3, arc=220.0, step=.5, hit_stop=.09, armoured='true')
+move('returned_blow', 'counter', 'DARTS', (70, 90, 380), 18, 45, count=0, hit_stop=.14, armoured='true')
+move('midnight', 'finisher', 'DROP', (740, 120, 560), 120, 0, hit_stop=.14, armoured='true')
+move('truncheon_2', 'swing2', 'MELEE', (520, 110, 870), 10, 0, glint=.34, reach=2.1, arc=130.0, step=2.2)
+move('truncheon_1', 'swing1', 'MELEE', (700, 110, 490), 10, 0, next='truncheon_2', glint=.34, reach=2.1, arc=80.0, step=2.4)
+move('salute', 'salute', 'MELEE', (1740, 120, 840), 10, 0, glint=.34, reach=2.2, arc=80.0, step=2.4)
+move('lantern', 'flash', 'FLASH', (850, 200, 650), 0, 0, reach=9.0, arc=100.0)
+move('whistle', 'whistle', 'CALL', (1000, 300, 600), 0, 0, reach=26.0)
+M_ = lambda n: 'resources/moves/%s.tres' % n
+resource('resources/enemies/watchman.tres', 'EnemyDefinition', 'enemies/enemy_definition', [(k, M_(v)) for k, v in dict(combo='truncheon_1', greeting='salute', special='lantern', call='whistle').items()],
+         id='&"watchman"', title='"THE BROKEN WATCHMAN"', health=170.0, poise=80.0, rest_min=.8, rest_max=1.6, hurry=4.0, **{k: 'ExtResource("%s")' % k for k in ('combo', 'greeting', 'special', 'call')})
+
 # ---------------------------------------------------------------- player
 p = Scene()
-p.node('Player', None, 'CharacterBody3D', paths=('model',), collision_layer=4, collision_mask=1, floor_max_angle=.9, floor_snap_length=.35, script=SC(p, 'player/player'), model='NodePath("Model")')
+p.node('Player', None, 'CharacterBody3D', paths=('model',), collision_layer=4, collision_mask=65, floor_max_angle=.9, floor_snap_length=.35, script=SC(p, 'player/player'), model='NodePath("Model")')
 p.node('Shape', '.', 'CollisionShape3D', transform=T(0, .92, 0), shape=p.subres('CapsuleShape3D', radius=.3, height=1.84))
 p.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180))
 p.node('Elias', 'Model', inst='res://assets/characters/elias.glb')
 p.node('Hand', 'Model', 'BoneAttachment3D', use_external_skeleton='true', external_skeleton='NodePath("../Elias/Elias/Skeleton3D")', bone_name='"handR"')
 p.node('CarriedGear', 'Model/Hand', inst=P_ % 'carried_gear', transform=T(0, .2, 0, 0, 90, 0, .55))
+BONE = dict(use_external_skeleton='true', external_skeleton='NodePath("../Elias/Elias/Skeleton3D")')
 p.node('CoreLight', 'Model', 'OmniLight3D', transform=T(0, 1.35, -.55), light_color='Color(1, 0.74, 0.36, 1)', light_energy=.7, omni_range=2.6)
+p.node('Escapement', '.', 'Node3D', paths=('bearer',), script=SC(p, 'combat/clock_hand'), bearer='NodePath("..")')
+p.node('Hand', 'Escapement', inst='res://assets/weapons/escapement.glb')
+p.node('Fighter', '.', 'Node', script=SC(p, 'combat/fighter'), on_combat_clock='false')
+p.node('Spells', '.', 'Node', paths=('hand', 'fighter'), script=SC(p, 'player/spellcasting'), hand='NodePath("../Escapement")', fighter='NodePath("../Fighter")',
+       **{k: p.res('res://resources/moves/%s.tres' % v, 'Resource') for k, v in dict(light='second_1', heavy='hour_stroke', counter='returned_blow', finisher='midnight').items()})
 p.node('EchoRecorder', '.', 'Node', script=SC(p, 'temporal/echo_recorder'), echo_scene=p.res('res://scenes/player/temporal_echo.tscn'))
 p.node('Sensor', '.', 'Area3D', transform=T(0, 1, 0), collision_layer=0, collision_mask=2)
 p.node('Shape', 'Sensor', 'CollisionShape3D', shape=p.subres('SphereShape3D', radius=2.2))
@@ -171,6 +211,24 @@ e.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180)); e.node('Elias', 'Mode
 e.node('Light', '.', 'OmniLight3D', transform=T(0, 1.2, 0), light_color='Color(1, 0.66, 0.26, 1)', light_energy=1.1, omni_range=3.2)
 e.save('scenes/player/temporal_echo.tscn')
 
+# --------------------------------------------------------------- the watchman
+w = Scene()
+w.node('Watchman', None, 'CharacterBody3D', paths=('fighter', 'hurtbox', 'recorder', 'model', 'light', 'weapon_tip'), floor_max_angle=.9, floor_snap_length=.35, script=SC(w, 'enemies/watchman'),
+       definition=w.res('res://resources/enemies/watchman.tres', 'Resource'), fighter='NodePath("Fighter")', hurtbox='NodePath("Hurtbox")', recorder='NodePath("Recorder")', model='NodePath("Model")',
+       light='NodePath("Model/Head/Lantern")', weapon_tip='NodePath("Model/Hand/Tip")')
+w.node('Fighter', '.', 'Node', script=SC(w, 'combat/fighter'))
+w.node('Hurtbox', '.', 'Node3D', paths=('fighter',), script=SC(w, 'combat/hurtbox'), fighter='NodePath("../Fighter")')
+w.node('Recorder', '.', 'Node3D', script=SC(w, 'temporal/temporal_recorder'), buffer_seconds=3.0, rewind_speed=3.5, reach=12.0, replays='false')
+w.node('Shape', '.', 'CollisionShape3D', transform=T(0, .95, 0), shape=w.subres('CapsuleShape3D', radius=.34, height=1.9))
+w.node('Model', '.', 'Node3D', transform=T(0, 0, 0, 180))
+w.node('Body', 'Model', inst='res://assets/enemies/watchman.glb')
+w.node('Hand', 'Model', 'BoneAttachment3D', bone_name='"blade"', use_external_skeleton='true', external_skeleton='NodePath("../Body/Watchman/Skeleton3D")')
+w.node('Truncheon', 'Model/Hand', inst='res://assets/weapons/truncheon.glb')
+w.node('Tip', 'Model/Hand', 'Node3D', transform=T(0, .62, 0))
+w.node('Head', 'Model', 'BoneAttachment3D', bone_name='"head"', use_external_skeleton='true', external_skeleton='NodePath("../Body/Watchman/Skeleton3D")')
+w.node('Lantern', 'Model/Head', 'OmniLight3D', transform=T(0, .15, .05), light_color='Color(1, 0.72, 0.34, 1)', light_energy=1.6, omni_range=5.0)
+w.save('scenes/enemies/watchman.tscn')
+
 # ------------------------------------------------------------------ hud
 u = Scene()
 FONT = u.res('res://assets/fonts/paradox_scratch.ttf', 'FontFile')
@@ -181,9 +239,10 @@ none = u.subres('StyleBoxEmpty')
 dark, bone = 'Color(0.05, 0.04, 0.05, 1)', 'Color(0.93, 0.9, 0.84, 1)'
 theme = u.subres('Theme', default_font=FONT, default_font_size=26, Button__colors__font_color=bone, Button__colors__font_hover_color=dark, Button__colors__font_focus_color=dark, Button__colors__font_pressed_color=dark, Button__colors__font_hover_pressed_color=dark, Button__font_sizes__font_size=26, Button__styles__normal=flat, Button__styles__hover=hot, Button__styles__pressed=hot, Button__styles__focus=hot, Label__colors__font_color=bone, Label__colors__font_outline_color='Color(0.03, 0.025, 0.03, 0.9)', Label__constants__outline_size=7)
 u.node('HUD', None, 'CanvasLayer', layer=5, script=SC(u, 'ui/hud'))
+u.node('Marks', '.', 'Control', **full, script=SC(u, 'ui/fight_marks'))
 u.node('Dial', '.', 'Control', **full, script=SC(u, 'ui/core_dial'))
 u.node('Hint', '.', 'Label', anchors_preset=1, anchor_left=1.0, anchor_right=1.0, offset_left=-760.0, offset_top=34.0, offset_right=-40.0, offset_bottom=64.0, theme=theme, theme_override_font_sizes__font_size=24, horizontal_alignment=2)
-u.node('Controls', '.', 'Label', anchors_preset=7, anchor_left=.5, anchor_top=1.0, anchor_right=.5, anchor_bottom=1.0, offset_left=-600.0, offset_top=-58.0, offset_right=600.0, offset_bottom=-28.0, theme=theme, theme_override_font_sizes__font_size=22, text='"W A S D  WALK     SHIFT  RUN     E  USE     Q  CHRONOS CORE"', horizontal_alignment=1)
+u.node('Controls', '.', 'Label', anchors_preset=7, anchor_left=.5, anchor_top=1.0, anchor_right=.5, anchor_bottom=1.0, offset_left=-600.0, offset_top=-58.0, offset_right=600.0, offset_bottom=-28.0, theme=theme, theme_override_font_sizes__font_size=22, text='"W A S D  WALK     SHIFT  RUN     SPACE  JUMP     E  USE     Q  CHRONOS CORE"', horizontal_alignment=1)
 u.node('Prompt', '.', 'Control', **full, script=SC(u, 'ui/prompt'))
 u.node('Words', '.', 'Control', anchors_preset=12, anchor_top=1.0, anchor_right=1.0, anchor_bottom=1.0, offset_top=-215.0, offset_bottom=-140.0, mouse_filter=2, script=SC(u, 'ui/word_strip'))
 u.node('Veil', '.', 'ColorRect', **full, color='Color(0.02, 0.016, 0.02, 1)')
@@ -194,16 +253,18 @@ centred('Title', 'Name', -110.0, 104, 'PARADOX'); centred('Title', 'Chapter', 42
 def page(nm, head, sub, buttons):
     u.node(nm, '.', 'Control', **dict(full, mouse_filter=0)); u.node('Shade', nm, 'ColorRect', **full, color='Color(0.02, 0.016, 0.02, 0.72)')
     centred(nm, 'Head', -210.0, 62, head); centred(nm, 'Sub', -112.0, 21, sub)
-    u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-160.0, offset_top=-40.0, offset_right=160.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
+    u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-250.0, offset_top=-40.0, offset_right=250.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
     for k, t in buttons: u.node(k, nm + '/Box', 'Button', text='"%s"' % t)
-page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'START AGAIN'), ('Quit', 'QUIT')])
-page('End', 'PARADOX', 'THE TOWER IS OPEN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'PLAY AGAIN'), ('Quit', 'QUIT')])
+page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'BACK TO THE LAST CLOCK'), ('Difficulty', 'FIGHTS: BALANCED'), ('Title', 'TITLE PAGE'), ('Quit', 'QUIT')])
+page('End', 'PARADOX', 'THE CLOCK IS GOING AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
+page('Menu', 'PARADOX', 'THE CLOCKWORK BEGINNING', [('Continue', 'CONTINUE'), ('New', 'NEW GAME'), ('Load', 'CHOOSE A PAGE'), ('Quit', 'QUIT')])
+page('Slots', 'THREE PAGES', 'WHERE WERE YOU?', [('Slot1', '1'), ('Slot2', '2'), ('Slot3', '3'), ('Back', 'BACK')])
 u.save('scenes/ui/hud.tscn')
 
 # ----------------------------------------------------------------- main
 m = Scene()
 MAT = lambda n: m.res('res://shaders/materials/%s.tres' % n, 'Material')
-m.node('Main', None, 'Node3D', paths=('player', 'camera', 'puzzle', 'mechanism', 'clock', 'hud', 'exit', 'gate', 'page'), gate='NodePath("Square/GatePresent/Gate")', page='NodePath("Paper/Page")', script=SC(m, 'core/square'), player='NodePath("Player")', camera='NodePath("CameraRig")', puzzle='NodePath("Square/Puzzle")', mechanism='NodePath("Square/Bridge/Mechanism")', clock='NodePath("Square/ClockHands")', hud='NodePath("HUD")', exit='NodePath("Square/TowerDoorway")')
+m.node('Main', None, 'Node3D', paths=('player', 'camera', 'hud', 'page'), page='NodePath("Paper/Page")', script=SC(m, 'core/world'), player='NodePath("Player")', camera='NodePath("CameraRig")', hud='NodePath("HUD")')
 env = m.subres('Environment', background_mode=2, sky=m.subres('Sky', sky_material=MAT('sky'), radiance_size=0), ambient_light_source=2, ambient_light_color='Color(0.86, 0.84, 0.9, 1)', ambient_light_energy=.55, tonemap_mode=0, glow_enabled='true', glow_intensity=.55, glow_strength=1.05, glow_bloom=.02, glow_blend_mode=1, glow_hdr_threshold=.92)
 ember = m.subres('QuadMesh', material=m.subres('ShaderMaterial', shader=m.res('res://shaders/ember.gdshader', 'Shader'), shader_parameter__own_colour='Color(1, 0.42, 0.12, 1)'), size='Vector2(0.05, 0.05)')
 m.node('Atmosphere', '.', 'Node3D', paths=('sun', 'environment', 'embers'), script=SC(m, 'core/atmosphere'), sun='NodePath("Sun")', environment='NodePath("Environment")', embers='NodePath("Embers")')
@@ -212,7 +273,6 @@ ry = math.degrees(math.atan2(L[0], L[2])); rx = -math.degrees(math.asin(L[1] / m
 m.node('Sun', 'Atmosphere', 'DirectionalLight3D', transform=T(0, 20, 0, ry, rx), light_energy=1.5, shadow_enabled='true', shadow_bias=.06, shadow_normal_bias=1.5, directional_shadow_mode=1, directional_shadow_max_distance=60.0)
 m.node('Environment', 'Atmosphere', 'WorldEnvironment', environment=env)
 m.node('Embers', 'Atmosphere', 'CPUParticles3D', top_level='true', cast_shadow=0, amount=70, lifetime=7.0, preprocess=7.0, local_coords='false', mesh=ember, emission_shape=3, emission_box_extents='Vector3(12, 5, 10)', direction='Vector3(0.6, 1, 0.1)', spread=40.0, gravity='Vector3(0.05, 0.06, 0)', initial_velocity_min=.1, initial_velocity_max=.5, scale_amount_min=.4, scale_amount_max=1.3)
-m.node('Square', '.', inst='res://scenes/environments/clockwork_square.tscn')
 m.node('CameraRig', '.', 'Node3D', paths=('target',), script=SC(m, 'camera/camera_rig'), target='NodePath("../Player")')
 m.node('Camera', 'CameraRig', 'Camera3D', current='true', fov=62.0, near=.08, far=420.0)
 m.node('Player', '.', inst='res://scenes/player/player.tscn', paths=('camera',), transform=T(1.5, .05, 21), camera='NodePath("../CameraRig")')

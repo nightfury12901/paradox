@@ -17,6 +17,8 @@ func _ready() -> void:
 	_rest = global_transform
 	take.enabled = false
 	recorder.can_rewind = false
+	if not TimelineManager.has_fact(&"gear_taken"):		# a save made while it lay in the chasm: it never broke off
+		TimelineManager.history.erase(&"gear_lost")
 	TimelineManager.history_changed.connect(_on_history)
 	recorder.rewound.connect(_set_held.bind(true))
 	recorder.released.connect(_set_held.bind(false))

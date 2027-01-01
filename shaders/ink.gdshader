@@ -103,12 +103,19 @@ void fragment() {
 	float glint = 0.55 + 0.75 * pow(abs(dot(normalize(world - CAMERA_POSITION_WORLD), normalize(vec3(0.4, -0.2, 0.9)))), 3.0);
 	col = mix(col, vec3(0.80, 0.52, 0.15) * glint, leaf * 0.6);
 
+	// Held still by the Core: the thing becomes a drawing of itself in gold.
+	if (held > 0.0) {
+		float lum = dot(col, vec3(0.3, 0.6, 0.1));
+		vec3 leafed = mix(vec3(0.16, 0.10, 0.07), vec3(1.0, 0.70, 0.28), clamp(lum * 1.5 + ink * 0.9, 0.0, 1.0));
+		col = mix(col, leafed, held * 0.85);
+	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 	float spread = 1.0 + max(shift_radius, 0.0) * 0.06;
 	float ring = (1.0 - smoothstep(0.0, 0.35 * spread, abs(edge))) + (1.0 - smoothstep(0.0, 2.4 * spread, abs(edge))) * 0.25;
 	ring *= step(0.0, shift_radius);
 	EMISSION = vec3(1.0, 0.42, 0.10) * ring * 1.1 + flat_add.rgb;
+	EMISSION += vec3(0.75, 0.42, 0.10) * held * (ink * 0.9 + 0.10);
 	FOG = vec4(fog_colour(fog, glow, world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD) * fog_scale);
 }
 

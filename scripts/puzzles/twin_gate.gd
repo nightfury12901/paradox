@@ -16,6 +16,11 @@ var _tween: Tween
 func _ready() -> void:
 	for plate in plates:
 		plate.changed.connect(_on_plate)
+	if TimelineManager.has_fact(fact):
+		_open = true
+		position.y = lift
+		for plate in plates:
+			plate.latched = true
 
 
 func _on_plate(down: bool) -> void:

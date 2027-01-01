@@ -20,8 +20,7 @@ var _space := PhysicsShapeQueryParameters3D.new()
 
 func _ready() -> void:
 	_anim = find_child("AnimationPlayer", true, false)
-	for clip in ["idle", "walk", "run", "fall"]:
-		_anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+	Player.prepare_clips(_anim)
 	for mesh: MeshInstance3D in find_children("*", "MeshInstance3D", true, false):
 		mesh.material_override = preload("res://shaders/materials/echo.tres")
 		mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
@@ -53,6 +52,9 @@ func _physics_process(delta: float) -> void:
 		for action in take.actions:
 			if action.step == _step and is_instance_valid(action.target):
 				(action.target as Interactable).use_as_echo()
+		for cast in take.casts:
+			if cast.step == _step:
+				CombatManager.cast_darts(self, cast.move, CombatManager.target, 0.5)
 		_step += 1
 	else:
 		_play(&"idle", 1.0)
@@ -88,7 +90,7 @@ func _possible(place: Transform3D, on_floor: bool) -> bool:
 
 
 func _play(clip: StringName, speed: float) -> void:
-	if clip != _clip:
+	if clip != _clip and not clip.is_empty():
 		_clip = clip
 		_anim.play(clip, 0.2, speed)
 

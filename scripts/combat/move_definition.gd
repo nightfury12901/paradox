@@ -1,0 +1,37 @@
+class_name MoveDefinition
+extends Resource
+## One spell or blow: which clip, when it bites, what it does. All numbers live here, none in code.
+
+enum Kind { MELEE, DARTS, SWEEP, DROP, FLASH, CALL }
+
+@export var id: StringName
+@export var clip: StringName
+@export var kind := Kind.MELEE
+@export_group("Timing, in seconds")
+@export var startup := 0.13
+@export var active := 0.09
+@export var recovery := 0.20
+## Seconds into the recovery after which a dodge may cut it short.
+@export var cancel_after := 0.06
+## The gold glint that says "now" shows this long before the blow. 0 for none.
+@export var glint := 0.0
+@export_group("Effect")
+@export var damage := 8.0
+@export var poise := 8.0
+## What it takes from Elias.
+@export var numerals := 1
+@export var reach := 2.2
+@export var arc := 110.0
+@export var count := 1
+## Metres moved forward during the startup.
+@export var step := 0.0
+@export var hit_stop := 0.045
+## Small blows cannot interrupt it.
+@export var armoured := false
+@export var tension_cost := 0.0
+## What follows if the attack is repeated, or if an enemy goes on.
+@export var next: MoveDefinition
+
+
+func length() -> float:
+	return startup + active + recovery

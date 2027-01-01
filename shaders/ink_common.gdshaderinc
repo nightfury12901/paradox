@@ -12,6 +12,8 @@ global uniform float shift_radius;
 // 0 = in both eras, -1 = only outside the wave (leaving), 1 = only inside it (arriving)
 #ifndef IS_SKY
 instance uniform float era_show = 0.0;
+// 1 while the Core holds this thing still
+instance uniform float held = 0.0;
 #endif
 
 // Signed distance to the edge of the shift wave: negative is inside, in the new era.

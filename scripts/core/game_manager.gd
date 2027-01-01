@@ -8,17 +8,27 @@ signal hint_changed(text: String)
 const KEYS := {
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	"run": [KEY_SHIFT], "interact": [KEY_E], "chronos": [KEY_Q], "rewind": [KEY_R], "echo": [KEY_F], "pause": [KEY_ESCAPE],
+	"run": [KEY_SHIFT], "interact": [KEY_E], "chronos": [KEY_Q], "rewind": [KEY_R], "echo": [KEY_F], "freeze": [KEY_C], "leap": [KEY_SPACE], "dodge": [KEY_CTRL], "strike": [], "heavy": [], "lock": [KEY_TAB], "pause": [KEY_ESCAPE],
 }
+const MOUSE := {"strike": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE}
 const PAD := {
-	"interact": JOY_BUTTON_A, "chronos": JOY_BUTTON_Y, "rewind": JOY_BUTTON_X, "echo": JOY_BUTTON_B, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START,
+	"interact": JOY_BUTTON_A, "leap": JOY_BUTTON_A, "heavy": JOY_BUTTON_RIGHT_SHOULDER, "freeze": JOY_BUTTON_LEFT_SHOULDER, "lock": JOY_BUTTON_RIGHT_STICK, "chronos": JOY_BUTTON_Y, "rewind": JOY_BUTTON_X, "echo": JOY_BUTTON_B, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START,
 }
 const STICK := {
+	"strike": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "dodge": [JOY_AXIS_TRIGGER_LEFT, 1.0],
 	"move_forward": [JOY_AXIS_LEFT_Y, -1.0], "move_back": [JOY_AXIS_LEFT_Y, 1.0],
 	"move_left": [JOY_AXIS_LEFT_X, -1.0], "move_right": [JOY_AXIS_LEFT_X, 1.0],
 }
 
 var player: Player
+var world: World
+## A scene is being played and keeps his hands.
+var scene_held := false
+## Where to begin without a title page: set by tests and by restarting.
+var start_place: StringName = &""
+var start_spawn: StringName = &"start"
+## Which save to open when the main scene loads; 0 shows the title page.
+var load_slot := 0
 var carried: StringName = &"":
 	set(value):
 		carried = value
@@ -32,6 +42,10 @@ func _enter_tree() -> void:
 			var event := InputEventKey.new()
 			event.physical_keycode = key
 			InputMap.action_add_event(action, event)
+	for action: String in MOUSE:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE[action]
+		InputMap.action_add_event(action, event)
 	for action: String in PAD:
 		var event := InputEventJoypadButton.new()
 		event.button_index = PAD[action]
@@ -51,12 +65,32 @@ func begin() -> void:
 	carried = &""
 	ChronosManager.reset()
 	TimelineManager.reset()
+	CombatManager.reset()
+	scene_held = false
 
 
-func restart() -> void:
+## Opens the last save again, or the title page if there is none.
+func restart(to_title := false) -> void:
 	get_tree().paused = false
+	load_slot = SaveManager.slot if SaveManager.enabled and not to_title else 0
 	begin()
 	get_tree().reload_current_scene()
+
+
+func new_game(slot: int) -> void:
+	begin()
+	SaveManager.slot = slot
+	SaveManager.played = 0.0
+	SaveManager.enabled = true
+
+
+func camera() -> CameraRig:
+	return player.camera
+
+
+func return_to_clock() -> void:
+	if world:
+		await world.return_to_clock()
 
 
 func say(text: String, seconds := 4.0) -> void:

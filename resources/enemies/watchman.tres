@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/truncheon_1.tres" id="combo"]
+[ext_resource type="Resource" path="res://resources/moves/salute.tres" id="greeting"]
+[ext_resource type="Resource" path="res://resources/moves/lantern.tres" id="special"]
+[ext_resource type="Resource" path="res://resources/moves/whistle.tres" id="call"]
+
+[resource]
+script = ExtResource("s")
+id = &"watchman"
+title = "THE BROKEN WATCHMAN"
+health = 170.0
+poise = 80.0
+rest_min = 0.8
+rest_max = 1.6
+hurry = 4.0
+combo = ExtResource("combo")
+greeting = ExtResource("greeting")
+special = ExtResource("special")
+call = ExtResource("call")

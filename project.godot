@@ -12,6 +12,8 @@ boot_splash/show_image=false
 
 TimelineManager="*res://scripts/timeline/timeline_manager.gd"
 ChronosManager="*res://scripts/core/chronos_manager.gd"
+CombatManager="*res://scripts/combat/combat_manager.gd"
+SaveManager="*res://scripts/core/save_manager.gd"
 GameManager="*res://scripts/core/game_manager.gd"
 
 [display]
@@ -28,7 +30,7 @@ scene={
 "meshes/generate_lods": false,
 "meshes/create_shadow_meshes": true,
 "meshes/light_baking": 0,
-"animation/fps": 30
+"animation/fps": 60
 }
 
 [physics]

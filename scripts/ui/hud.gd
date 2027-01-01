@@ -15,9 +15,14 @@ var ending := false
 @onready var pause: Control = $Pause
 @onready var end_page: Control = $End
 @onready var controls: Label = $Controls
+@onready var menu: Control = $Menu
+@onready var slots: Control = $Slots
 
+## The slots page is choosing where a new game goes, over what was there.
+var _overwriting := false
 var _say_until := 0.0
 var _hint_text := ""
+var _telling: Tween
 
 
 func _ready() -> void:
@@ -34,14 +39,26 @@ func _ready() -> void:
 	pause.visible = false
 	end_page.visible = false
 	$Pause/Box/Resume.pressed.connect(toggle_pause)
-	$Pause/Box/Restart.pressed.connect(GameManager.restart)
+	$Pause/Box/Restart.pressed.connect(func() -> void: GameManager.restart())
+	$Pause/Box/Difficulty.pressed.connect(_next_difficulty)
+	$Pause/Box/Title.pressed.connect(func() -> void: GameManager.restart(true))
+	_name_difficulty()
 	$Pause/Box/Quit.pressed.connect(get_tree().quit)
-	$End/Box/Again.pressed.connect(GameManager.restart)
+	$End/Box/Again.pressed.connect(func() -> void: GameManager.restart(true))
+	menu.visible = false
+	slots.visible = false
+	$Menu/Box/Continue.pressed.connect(func() -> void: _open_slot(SaveManager.latest()))
+	$Menu/Box/New.pressed.connect(_new_game)
+	$Menu/Box/Load.pressed.connect(_show_slots.bind(false))
+	$Menu/Box/Quit.pressed.connect(get_tree().quit)
+	for i in range(1, 4):
+		get_node("Slots/Box/Slot%d" % i).pressed.connect(_pick_slot.bind(i))
+	$Slots/Box/Back.pressed.connect(show_menu)
 	$End/Box/Quit.pressed.connect(get_tree().quit)
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("pause") and not ending:
+	if event.is_action_pressed("pause") and not ending and not menu.visible and not slots.visible:
 		toggle_pause()
 		get_viewport().set_input_as_handled()
 
@@ -55,6 +72,78 @@ func toggle_pause() -> void:
 		$Pause/Box/Resume.grab_focus()
 
 
+func _next_difficulty() -> void:
+	CombatManager.difficulty = ((CombatManager.difficulty + 1) % 3) as CombatManager.Difficulty
+	SaveManager.save_settings()
+	_name_difficulty()
+
+
+func _name_difficulty() -> void:
+	$Pause/Box/Difficulty.text = "FIGHTS: " + ["STORY", "BALANCED", "HARD"][CombatManager.difficulty]
+
+
+func show_menu() -> void:
+	veil.color.a = 0.0
+	title.modulate.a = 0.0
+	dial.visible = false
+	hint.visible = false
+	menu.visible = true
+	slots.visible = false
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	var any := SaveManager.latest() > 0
+	$Menu/Box/Continue.visible = any
+	$Menu/Box/Load.visible = any
+	(($Menu/Box/Continue if any else $Menu/Box/New) as Button).grab_focus()
+
+
+func _show_slots(overwriting: bool) -> void:
+	_overwriting = overwriting
+	menu.visible = false
+	slots.visible = true
+	$Slots/Sub.text = "WHICH PAGE SHALL BE WRITTEN OVER?" if overwriting else "WHERE WERE YOU?"
+	for i in range(1, 4):
+		var b: Button = get_node("Slots/Box/Slot%d" % i)
+		b.text = SaveManager.describe(i)
+		b.disabled = not overwriting and SaveManager.peek(i).is_empty()
+	$Slots/Box/Back.grab_focus()
+
+
+func _pick_slot(which: int) -> void:
+	if _overwriting:
+		_begin_in(which)
+	else:
+		_open_slot(which)
+
+
+func _open_slot(which: int) -> void:
+	GameManager.load_slot = which
+	GameManager.begin()
+	get_tree().reload_current_scene()
+
+
+func _new_game() -> void:
+	var free := SaveManager.empty_slot()
+	if free == 0:
+		_show_slots(true)
+	else:
+		_begin_in(free)
+
+
+func _begin_in(which: int) -> void:
+	menu.visible = false
+	slots.visible = false
+	await fade(1.0, 0.8)
+	GameManager.new_game(which)
+	var world := GameManager.world
+	world.camera.drift = 0.0
+	GameManager.player.visible = true
+	dial.visible = true
+	hint.visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
+	world.open(&"chamber", &"start")
+	show_title()
+
+
 func show_title() -> void:
 	veil.color.a = 1.0
 	title.modulate.a = 0.0
@@ -62,7 +151,7 @@ func show_title() -> void:
 	var t := create_tween()
 	t.tween_property(title, "modulate:a", 1.0, 1.0)
 	t.tween_property(veil, "color:a", 0.0, 2.2)
-	t.tween_callback(func() -> void: GameManager.player.busy = false)
+	t.tween_callback(func() -> void: GameManager.player.busy = GameManager.scene_held)
 	t.tween_property(title, "modulate:a", 0.0, 1.0)
 	t.tween_property(controls, "modulate:a", 1.0, 0.6)
 	t.parallel().tween_property(hint, "modulate:a", 1.0, 0.6)
@@ -102,9 +191,20 @@ func _on_hint(text: String) -> void:
 func _on_unlocked(ability: StringName) -> void:
 	controls.text = {
 		ChronosManager.REWIND: "R  REWIND.  STAND NEAR WHAT MOVED, AND CALL IT BACK",
+		ChronosManager.TIMELINE_SHIFT: "Q  SHIFT.  THE SAME PLACE, IN ANOTHER TIME",
+		ChronosManager.FREEZE: "C  FREEZE.  HOLDS ONE MOVING THING STILL.  C AGAIN LETS IT GO",
 		ChronosManager.TEMPORAL_ECHO: "F  ECHO.  PRESS TO RECORD YOURSELF, PRESS AGAIN TO SEND IT OUT",
 	}.get(ability, "")
-	var t := create_tween()
+	tell(controls.text)
+
+
+## A line about the controls, for a while.
+func tell(text: String) -> void:
+	controls.text = text
+	if _telling:
+		_telling.kill()
+	_telling = create_tween()
+	var t := _telling
 	t.tween_property(controls, "modulate:a", 1.0, 0.6)
 	t.tween_interval(11.0)
 	t.tween_property(controls, "modulate:a", 0.0, 1.5)
