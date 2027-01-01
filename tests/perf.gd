@@ -7,6 +7,8 @@ func _ready() -> void:
 	var views: Array = [["start, present", Vector3(1, 0.05, 21), 0.05, 1], ["start, past", Vector3(1, 0.05, 21), 0.05, 0], ["whole square from the bridge", Vector3(1, 0.05, 1), PI, 1], ["during a shift", Vector3(1, 0.05, 21), 0.05, 1]]
 	if "--place=tower" in OS.get_cmdline_user_args():
 		GameManager.start_place = &"tower"
+	if "--place=workshop" in OS.get_cmdline_user_args():
+		GameManager.start_place = &"workshop"
 		views = [["tower door, present", Vector3(0, 0.05, 9), 0.0, 1], ["tower door, past", Vector3(0, 0.05, 9), 0.0, 0], ["second floor, present", Vector3(-7, 9.05, -5), -1.6, 1], ["during a shift", Vector3(0, 0.05, 9), 0.0, 1]]
 	if "--fight" in OS.get_cmdline_user_args():
 		views = [["the square, empty", Vector3(1.5, 0.05, 7), PI, 1], ["the ambush, all of them", Vector3(1.5, 0.05, 7), PI, 1]]

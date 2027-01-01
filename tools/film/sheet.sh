@@ -1,0 +1,3 @@
+#!/bin/bash
+# One picture of each finished film, two frames a second: tools/film/sheet.sh name...
+for n in "$@"; do ffmpeg -loglevel error -y -i trailers/$n.mp4 -vf "fps=2,scale=150:-1,tile=14x5:color=0x222222" -frames:v 1 _captures/sheet_$n.jpg & done; wait
