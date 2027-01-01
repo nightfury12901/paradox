@@ -3,7 +3,7 @@
 Last updated 1 January 2027. **Complete** here means: works in the game *and* a test has shown it.
 
 ## In one line
-Three places of thirty-nine are playable in one line: the Awakening Chamber, the square and the clock tower, with four of the five time abilities, six puzzles, two enemies, one set-piece fight and saving. There is no sound, nobody to talk to and no phone build.
+Four places of thirty-nine are playable in one line: the Awakening Chamber, the square, the clock tower and the Clockmaker's Workshop, with four of the five time abilities, seven puzzles, two enemies, one set-piece fight and saving. There is no sound, nobody to talk to and no phone build.
 
 ## Complete and tested
 | Feature | Proof |
@@ -13,11 +13,12 @@ Three places of thirty-nine are playable in one line: the Awakening Chamber, the
 | Shift, past and present, facts that change the present | timeline test, 11 checks |
 | Rewind of objects | abilities test |
 | Echo: repeats, presses plates, pulls levers, rules | abilities test, 25 checks in all |
-| Puzzles: The Same Room, The Lost Gear, The Broken Bridge, Two of You, The Frozen Pendulum, The Suspended Elevator | playthrough, six parts, 73 checks |
+| Puzzles: The Same Room, The Lost Gear, The Broken Bridge, Two of You, The Frozen Pendulum, The Suspended Elevator, The Cupboard | playthrough, seven parts, 87 checks |
 | Jump, ledges, hanging, climbing; freeze | movement test, 21 checks |
 | Combat: darts, hour stroke, returned blow, blink, timed evade, midnight, numerals, tension | combat test, 42 rule checks and three duels |
 | Enemy: the Broken Watchman. Two stand in the tower's past | the same, and playthrough part 5 |
 | Enemy: the Clockwork Mite. Set-piece: the Ambush at the Lamps, lamps that can be let fall, all put back when Elias is undone | ambush test, 37 checks, three whole fights among them |
+| A thing moved in the past that stands there in the present, wherever he chose; kept in the save; ways round the puzzle tried | moved test, 20 checks |
 | Places, doors, three save slots, damaged files, title page, continue | save test 17 checks, menu test 9 |
 | Title, pause, objective, captions, dial | seen in films of the playthrough |
 | New look; Elias hooded and masked | photographed in both eras; suites rerun afterwards |
@@ -35,11 +36,11 @@ The second Watchman, on the tower's second floor, has not been fought by a test.
 | Ladder, crouch | – |
 | Enemies 23 of 25, bosses (0 of 6) | designed only |
 | Gadgets other than the Core | designed only |
-| Regions: 1 partly (three places of eight); 2–5 | designed only |
+| Regions: 1 partly (four places of eight); 2–5 | designed only |
 | People other than Elias | designed only |
 | Quests, journal, collectables, progression | designed only |
 | Settings page (only difficulty exists), remapping | – |
-| Scenes (0 of 18), endings (0 of 4) | written only. Winning the ambush leads to an "as far as the page is drawn" card that is a placeholder |
+| Scenes (0 of 18), endings (0 of 4) | written only. Reading the drawing in the workshop's loft leads to an "as far as the page is drawn" card that is a placeholder |
 | Sound and music | none |
 | Touch, Android build, Windows export | none |
 

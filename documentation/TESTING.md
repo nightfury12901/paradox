@@ -2,12 +2,13 @@
 
 | Command (Git Bash) | Checks |
 |---|---|
-| `tests/run_playthrough.sh` | plays start to finish through the real controls: 73 checks, in six parts, three at once, pictures in `_captures/play` |
+| `tests/run_playthrough.sh` | plays start to finish through the real controls: 87 checks, in seven parts, three at once, pictures in `_captures/play` |
 | `tools/godot.sh 55 --headless res://tests/timeline_test.tscn` | repeated shifts, refused shifts, history, collision: 11 checks |
 | `tools/godot.sh 75 --headless res://tests/abilities_test.tscn` | rewind and echo: limits, interruption, blocked paths, rules: 25 checks |
 | `tests/run_combat.sh [film folder]` | combat rules, time powers, three duels: 51 checks |
 | `tests/run_ambush.sh [film folder]` | the Mites, the Ambush at the Lamps step by step, the whole fight three times by the bot: 37 checks. Part 6 takes `--care=0..1`, the share of glints the bot answers; below .8 it only measures |
 | `tools/godot.sh 100 --headless res://tests/movement_test.tscn` | jump, ledges, climbing, freeze, the pendulum: 21 checks |
+| `tools/godot.sh 100 --headless res://tests/moved_test.tscn` | things moved in the past: where they may go, the save, attempts to cheat the puzzle: 20 checks, in its own folder |
 | `tools/godot.sh 60 --headless res://tests/save_test.tscn` | round trip, damaged files, slots: 17 checks, in its own folder |
 | `tools/godot.sh 50 --headless res://tests/menu_test.tscn` | title page, new game, continue, pause: 9 checks, in its own folder |
 | `tools/godot.sh 50 --resolution 1920x1080 res://tests/perf.tscn [-- --place=tower or --fight]` | frame rate; run alone |

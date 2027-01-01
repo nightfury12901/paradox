@@ -51,6 +51,7 @@ change one, change the other. The whitest wash on cloth glows a little, which is
 ## Places and saving
 `World` (the main scene's script) loads one `Place` at a time; `go_to(place, spawn)` fades through a door. `SaveManager` (autoload) writes JSON
 to `user://saves/slot_N.json` through a second file, keeping the last good copy; call `SaveManager.reached()` at doors and clocks.
+`TimelineManager.places` keeps where things were left in the past (`MovedThing`). `Place.may_shift()` says where a shift would put him inside something.
 
 ## Fights
 `CombatManager` (autoload) keeps turns, tension, numerals, lock-on and the enemies' clock. `Fighter` runs a `MoveDefinition`; `Spellcasting` is Elias's side,
