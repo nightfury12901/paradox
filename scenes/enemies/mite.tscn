@@ -1,0 +1,81 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/mite.gd" id="1"]
+[ext_resource type="Resource" path="res://resources/enemies/mite.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/combat/fighter.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="4"]
+[ext_resource type="PackedScene" path="res://assets/enemies/mite_body.glb" id="5"]
+[ext_resource type="PackedScene" path="res://assets/enemies/mite_key.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/enemies/mite_leg.glb" id="7"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.2
+
+[node name="Mite" type="CharacterBody3D" node_paths=PackedStringArray("fighter", "hurtbox", "model", "weapon_tip", "body", "key", "legs")]
+floor_max_angle = 0.9
+floor_snap_length = 0.25
+script = ExtResource("1")
+definition = ExtResource("2")
+fighter = NodePath("Fighter")
+hurtbox = NodePath("Hurtbox")
+model = NodePath("Model")
+weapon_tip = NodePath("Model/Body/Key")
+body = NodePath("Model/Body")
+key = NodePath("Model/Body/Key")
+legs = [NodePath("Model/Body/Leg0"), NodePath("Model/Body/Leg1"), NodePath("Model/Body/Leg2"), NodePath("Model/Body/Leg3"), NodePath("Model/Body/Leg4"), NodePath("Model/Body/Leg5")]
+
+[node name="Fighter" type="Node" parent="."]
+script = ExtResource("3")
+
+[node name="Hurtbox" type="Node3D" parent="." node_paths=PackedStringArray("fighter")]
+script = ExtResource("4")
+fighter = NodePath("../Fighter")
+radius = 0.27
+height = 0.6
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+shape = SubResource("s1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1.15, 0, 1.4083e-16, 0, 1.15, 0, -1.4083e-16, 0, -1.15, 0, 0, 0)
+
+[node name="Body" type="Node3D" parent="Model"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.235, 0)
+
+[node name="Shell" parent="Model/Body" instance=ExtResource("5")]
+
+[node name="Key" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.12, -0.02)
+
+[node name="Shape" parent="Model/Body/Key" instance=ExtResource("6")]
+
+[node name="Leg0" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.02, 0.09)
+
+[node name="Shape" parent="Model/Body/Leg0" instance=ExtResource("7")]
+
+[node name="Leg1" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.02, 0.005)
+
+[node name="Shape" parent="Model/Body/Leg1" instance=ExtResource("7")]
+
+[node name="Leg2" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.085, -0.02, -0.08)
+
+[node name="Shape" parent="Model/Body/Leg2" instance=ExtResource("7")]
+
+[node name="Leg3" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.02, 0.09)
+
+[node name="Shape" parent="Model/Body/Leg3" instance=ExtResource("7")]
+
+[node name="Leg4" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.02, 0.005)
+
+[node name="Shape" parent="Model/Body/Leg4" instance=ExtResource("7")]
+
+[node name="Leg5" type="Node3D" parent="Model/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.085, -0.02, -0.08)
+
+[node name="Shape" parent="Model/Body/Leg5" instance=ExtResource("7")]

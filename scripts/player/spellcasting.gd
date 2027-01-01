@@ -85,6 +85,9 @@ func handle(event: InputEvent) -> bool:
 		if CombatManager.in_fight or CombatManager.target:
 			CombatManager.toggle_lock()
 		return true
+	if event.is_action_pressed("next_target") and CombatManager.in_fight:
+		CombatManager.next_target()
+		return true
 	if not armed():
 		return false
 	for what: StringName in [&"strike", &"heavy", &"dodge"]:
@@ -272,14 +275,19 @@ func active_hits() -> void:
 			fighter.hit_stop(fighter.move.hit_stop)
 
 
-## A blow arrives. Returns true if it landed.
-func receive(from: Vector3, move: MoveDefinition) -> bool:
+## Something reaches him. Returns false if he was not there: blinking, finishing someone, or just hurt.
+func caught(_from: Vector3) -> bool:
 	if blink_age < SAFE:
 		if blink_age <= 0.14 * CombatManager.window():
 			CombatManager.timed_evade()
 			Burst.at(get_tree().current_scene, _player.global_position + Vector3.UP, 16, 5.0)
 		return false
-	if safe() or _player.rewinding:
+	return not (safe() or _player.rewinding)
+
+
+## A blow arrives. Returns true if it landed.
+func receive(from: Vector3, move: MoveDefinition) -> bool:
+	if not caught(from):
 		return false
 	_player.echoes.cancel()
 	fighter.cancel()

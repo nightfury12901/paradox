@@ -4,6 +4,8 @@ extends CharacterBody3D
 
 signal noticed
 signal died
+## Struck while it was still standing dark.
+signal disturbed
 
 enum State { POST, NOTICE, STALK, ATTACK, HURT, OPEN, FROZEN, BACK, ARREST, SEARCH, DEAD }
 
@@ -22,10 +24,15 @@ const LOOPS: Array[StringName] = [&"post", &"patrol", &"stalk", &"ready", &"read
 ## Fact set when it falls, and which keeps it fallen afterwards.
 @export var fact: StringName
 @export var greets := false
+## Stands dark and still until wake().
+@export var dozes := false
+## Share of its kind's health.
+@export var vigour := 1.0
 
 var state := State.POST
 var anim: AnimationPlayer
 var freeze_left := 0.0
+var dozing := false
 
 var _home: Transform3D
 var _timer := 0.0
@@ -35,6 +42,7 @@ var _called := false
 var _blind := 0.0
 var _seen := 0.0
 var _flinch_wait := 0.0
+var _unseen := 0.0
 var _leg := 0
 var _strafe := 1.0
 var _push := Vector3.ZERO
@@ -58,7 +66,7 @@ func _ready() -> void:
 	for mesh: GeometryInstance3D in model.find_children("*", "MeshInstance3D", true, false):
 		_meshes.append(mesh)
 	fighter.anim = anim
-	fighter.max_health = definition.health
+	fighter.max_health = definition.health * vigour
 	fighter.max_poise = definition.poise
 	fighter.restore()
 	fighter.released.connect(_on_released)
@@ -76,6 +84,8 @@ func _ready() -> void:
 		_lie_down()
 	else:
 		anim.play("post")
+		if dozes:
+			_doze()
 
 
 func _enter_tree() -> void:
@@ -92,6 +102,33 @@ func in_play() -> bool:
 
 func fighting() -> bool:
 	return state not in [State.POST, State.DEAD, State.SEARCH] and not (state == State.FROZEN and _before == State.POST)
+
+
+func attacking() -> bool:
+	return state == State.ATTACK
+
+
+func _doze() -> void:
+	dozing = true
+	anim.seek(0.4, true)
+	anim.pause()
+	_shine(0.0)
+
+
+## The lantern comes on, and it has already seen him.
+func wake() -> void:
+	if not dozing:
+		return
+	dozing = false
+	create_tween().tween_method(_shine, 0.0, 1.0, 0.35)
+	alert(GameManager.player.global_position)
+
+
+func _shine(v: float) -> void:
+	for mesh in _meshes:
+		mesh.set_instance_shader_parameter("flicker", v)
+	if light:
+		light.light_energy = _lit * v
 
 
 ## Back to its post, whole, as if nothing had happened.
@@ -114,7 +151,7 @@ func reset() -> void:
 ## ---- thinking
 
 func _physics_process(delta: float) -> void:
-	if state == State.DEAD:
+	if state == State.DEAD or dozing:
 		return
 	if state == State.FROZEN:
 		fighter.tick(delta)
@@ -266,7 +303,9 @@ func _stalk(d: float) -> Vector3:
 		greets = false
 		_begin(definition.greeting)
 		return Vector3.ZERO
-	if not greets and _rest <= 0.0 and _on_the_beat():
+	# Nobody strikes from behind the picture without waiting a while first.
+	_unseen = 0.0 if GameManager.camera().looks_at(global_position + Vector3.UP) else _unseen + d
+	if not greets and _rest <= 0.0 and _on_the_beat() and (_unseen <= 0.0 or _unseen > 1.5):
 		var next := choose(far)
 		if next and CombatManager.ask_turn(self):
 			_begin(next)
@@ -275,17 +314,34 @@ func _stalk(d: float) -> Vector3:
 		_timer = 0.0
 		_strafe = 1.0 if randf() < 0.5 else -1.0
 	var fwd := to.normalized()
+	# While another has the turn, he stands off.
+	var waiting := CombatManager.attackers_besides(self) >= definition.at_once
+	var keep := definition.keep_distance + (1.4 if waiting else 0.0)
 	if far > definition.keep_distance + 3.0:
 		_play("stalk", 0.2, definition.hurry / definition.stalk * 0.8)
-		return fwd * definition.hurry
-	if far > definition.keep_distance + 0.3 or _rest <= 0.0:
+		return (fwd + _apart(2.2)).limit_length() * definition.hurry
+	if far > keep + 0.3 or (_rest <= 0.0 and not waiting):
 		_play("stalk")
-		return fwd * definition.stalk
-	if far < definition.keep_distance - 0.9:
+		return (fwd + _apart(2.2)).limit_length() * definition.stalk
+	if far < keep - 0.9:
 		_play("ready_b")
 		return -fwd * definition.stalk * 0.7
 	_play("ready_l" if _strafe > 0.0 else "ready_r")
 	return fwd.cross(Vector3.UP) * -_strafe * definition.stalk * 0.45
+
+
+## A push away from others of its kind, so that they come from several sides.
+func _apart(room: float) -> Vector3:
+	var push := Vector3.ZERO
+	for other in CombatManager.standing():
+		if other == self or other.definition.crowd != definition.crowd:
+			continue
+		var off := global_position - other.global_position
+		off.y = 0.0
+		var d := off.length()
+		if d < room and d > 0.01:
+			push += off / d * (1.0 - d / room)
+	return push
 
 
 func _on_the_beat() -> bool:
@@ -403,6 +459,9 @@ func _arrest(d: float) -> Vector3:
 func take_hit(from: Vector3, move: MoveDefinition, share: float) -> void:
 	if state == State.DEAD:
 		return
+	if dozing:
+		disturbed.emit()
+		wake()
 	if state == State.FROZEN:
 		# Time is held: the blow waits with it.
 		_stored.append({"from": from, "move": move, "share": share})
@@ -430,6 +489,8 @@ func take_hit(from: Vector3, move: MoveDefinition, share: float) -> void:
 		anim.stop(true)
 		anim.play("hit" if randf() < 0.5 else "hit_b", 0.04)
 	_last_seen = GameManager.player.global_position
+	if state == State.POST or state == State.SEARCH:		# nobody is shot and goes on looking at the wall
+		alert(_last_seen)
 
 
 func hold_for_finish() -> void:
@@ -473,7 +534,7 @@ func _lie_down() -> void:
 ## ---- time
 
 func can_freeze() -> bool:
-	return in_play() and state != State.FROZEN and state != State.BACK
+	return in_play() and not dozing and state != State.FROZEN and state != State.BACK
 
 
 func freeze(seconds: float) -> void:

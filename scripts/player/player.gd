@@ -282,6 +282,7 @@ func _moving(delta: float) -> void:
 		flat = flat.move_toward(Vector3.ZERO, delta * 20.0)
 	else:
 		var top := RUN if runs else (GUARDED if guarded else WALK)
+		top *= CombatManager.drag()
 		if not floor_now:
 			top = maxf(top, flat.length())
 		flat = flat.move_toward(wish * top, delta * ((15.0 if wish else 20.0) if floor_now else 7.0))

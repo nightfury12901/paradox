@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/nip.tres" id="combo"]
+
+[resource]
+script = ExtResource("s")
+id = &"mite"
+title = "CLOCKWORK MITE"
+health = 12.0
+poise = 999.0
+sight = 30.0
+leash = 99.0
+hurry = 6.4
+rest_min = 1.0
+rest_max = 2.2
+crowd = &"mites"
+at_once = 2
+beat = 0.0
+combo = ExtResource("combo")

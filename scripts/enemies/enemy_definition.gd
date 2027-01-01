@@ -28,5 +28,8 @@ extends Resource
 @export var rest_min := 1.2
 @export var rest_max := 2.2
 @export var open_seconds := 2.5
+## Enemies of one crowd share their turns; this many of them may attack at once.
+@export var crowd := &"men"
+@export var at_once := 1
 ## Attacks begin on this beat.
 @export var beat := 0.5

@@ -33,6 +33,21 @@ func _on_glass(point: Vector3) -> Vector2:
 	return Vector2.INF if not cam or cam.is_position_behind(point) else cam.unproject_position(point)
 
 
+## The same, but what is off the picture is shown at its edge.
+func _in_sight(point: Vector3) -> Vector2:
+	var p := _on_glass(point)
+	var frame := Rect2(Vector2.ZERO, size).grow(-46.0)
+	if p != Vector2.INF and frame.has_point(p):
+		return p
+	var cam := get_viewport().get_camera_3d()
+	if not cam:
+		return Vector2.INF
+	var local := cam.global_transform.affine_inverse() * point
+	var d := Vector2(local.x, -local.y * 0.4).normalized()
+	var k := minf(frame.size.x * 0.5 / maxf(absf(d.x), 0.001), frame.size.y * 0.5 / maxf(absf(d.y), 0.001))
+	return size * 0.5 + d * k
+
+
 func _draw() -> void:
 	if _slow > 0.0:		# ruled edges: time is being held back
 		for i in 9:
@@ -58,7 +73,7 @@ func _draw() -> void:
 			draw_string(_font, p + Vector2(32, 8), "END IT", HORIZONTAL_ALIGNMENT_LEFT, -1, 24, GOLD)
 	for g in _glints:
 		if is_instance_valid(g.who) and g.who.weapon_tip:
-			_draw_star(_on_glass(g.who.weapon_tip.global_position), g.t / 0.42)
+			_draw_star(_in_sight(g.who.weapon_tip.global_position), g.t / 0.42, 0.6 if g.who is Mite else 1.0)
 	if _dazzle > 0.0:
 		draw_rect(Rect2(Vector2.ZERO, size), Color(1.0, 0.90, 0.66, smoothstep(0.0, 0.75, _dazzle) * 0.96))
 
@@ -67,7 +82,7 @@ func _draw_mark(foe: Enemy) -> void:
 	var p := _on_glass(foe.hurtbox.centre())
 	if p == Vector2.INF:
 		return
-	var r := 30.0
+	var r := 30.0 if foe is not Mite else 19.0
 	var life := foe.fighter.health / foe.fighter.max_health
 	var lean := foe.fighter.poise / foe.fighter.max_poise
 	draw_arc(p, r, -PI / 2, PI * 1.5, 48, Color(INK, 0.75), 7.0, true)
@@ -79,14 +94,14 @@ func _draw_mark(foe: Enemy) -> void:
 		draw_line(p + d * (r + 4.0), p + d * (r + 13.0), BONE, 2.0, true)
 
 
-func _draw_star(p: Vector2, k: float) -> void:
+func _draw_star(p: Vector2, k: float, scale_by := 1.0) -> void:
 	if p == Vector2.INF:
 		return
-	var s := sin(k * PI)
+	var s := sin(k * PI) * scale_by
 	for i in 4:
 		var d := Vector2.from_angle(TAU * i / 4.0 + 0.2)
 		var side := d.orthogonal() * 6.0 * s
 		var l := (96.0 if i % 2 == 0 else 58.0) * s
 		if l > 2.0:
 			draw_colored_polygon([p + side, p + d * l, p - side], Color(1.0, 0.93, 0.70, 0.95))
-	draw_arc(p, 20.0 + 60.0 * k, 0, TAU, 40, Color(GOLD, 1.0 - k), 3.0, true)
+	draw_arc(p, (20.0 + 60.0 * k) * scale_by, 0, TAU, 40, Color(GOLD, 1.0 - k), 3.0, true)
