@@ -14,6 +14,7 @@ var failed := 0
 var part := 0
 var film := ""
 var shots := 0
+var cinema: Node
 ## How many of the glints the bot answers in part 6. Below .8 it only measures; 0 stands still.
 var care := 0.85
 
@@ -32,6 +33,7 @@ func _ready() -> void:
 	add_child(main)
 	player = main.get_node("Player")
 	cam = main.get_node("CameraRig")
+	if "--cinema" in OS.get_cmdline_user_args(): cinema = load("res://tests/cinema.gd").begin(main)
 	TimelineManager.set_fact(&"escapement_taken")
 	CombatManager.difficulty = level as CombatManager.Difficulty
 	await get_tree().create_timer(3.6).timeout
@@ -300,6 +302,7 @@ func duel() -> void:
 func check(what: String, ok: bool) -> void:
 	if ok: passed += 1
 	else: failed += 1
+	if cinema: cinema.mark(what)
 	print("%s  %s" % ["ok  " if ok else "FAIL", what])
 
 
@@ -534,7 +537,10 @@ func ambush() -> void:
 	var seen: Array[float] = []
 	var tally := {"returned": 0, "lamps": 0, "grabs": 0}
 	CombatManager.glint.connect(func(_e: Enemy) -> void: seen.append(0.0))
-	CombatManager.countered.connect(func(_e: Enemy) -> void: tally.returned += 1)
+	CombatManager.countered.connect(func(_e: Enemy) -> void:
+		tally.returned += 1
+		if cinema: cinema.mark("returned"))
+	if cinema: a.stage_changed.connect(func(s: Ambush.Stage) -> void: cinema.mark(Ambush.Stage.keys()[s]))
 	CombatManager.grabbed.connect(func() -> void: tally.grabs += 1)
 	for lamp in a.lamps: lamp.fell.connect(func(hurt: int) -> void: tally.lamps += hurt)
 	var lowest := 5

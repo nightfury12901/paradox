@@ -1,7 +1,9 @@
 .godot/
 *.blend1
 _captures/
+trailers/
 assets/private/
 *.keystore
 .env*
 __pycache__/
+override.cfg

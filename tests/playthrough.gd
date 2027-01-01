@@ -13,6 +13,7 @@ var passed := 0
 var failed := 0
 var said := ""
 var part := 0
+var cinema: Node
 
 
 func _ready() -> void:
@@ -31,6 +32,7 @@ func _ready() -> void:
 	add_child(main)
 	player = main.get_node("Player")
 	cam = main.get_node("CameraRig")
+	if "--cinema" in OS.get_cmdline_user_args(): cinema = load("res://tests/cinema.gd").begin(main)
 	await wait(1.1)
 	if part < 2: await shot("01_title")
 	await wait(3.3)
@@ -498,6 +500,7 @@ func climb(towards: Vector3, height: float) -> void:
 func check(what: String, ok: bool) -> void:
 	if ok: passed += 1
 	else: failed += 1
+	if cinema: cinema.mark(what)
 	print("%s  %s%s" % ["ok  " if ok else "FAIL", what, "" if ok else "   at %s, focus %s" % [player.global_position, player.focus.prompt if player.focus else "none"]])
 
 

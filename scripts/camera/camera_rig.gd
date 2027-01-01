@@ -14,7 +14,10 @@ var pitch := 0.10
 var held := false
 ## Slow turning by itself, for the title page.
 var drift := 0.0
+## Above 0 the picture follows yaw and pitch softly, for filming.
+var soft := 0.0
 
+var _shown := Vector2.ZERO
 var _focus := Vector3.ZERO
 var _focus_weight := 0.0
 var _trauma := 0.0
@@ -49,6 +52,7 @@ func snap(to_yaw: float) -> void:
 	yaw = to_yaw
 	_smooth = target.global_position
 	_reach = distance
+	_shown = Vector2(pitch, yaw)
 
 
 ## Whether a point is somewhere in front of the lens.
@@ -93,7 +97,9 @@ func _process(delta: float) -> void:
 	step_aside = maxf(step_aside - delta, 0.0)
 	_aside = lerpf(_aside, 1.0 if step_aside > 0.0 or (target is Player and target._hold) else 0.0, 1.0 - exp(-3.0 * delta))
 	_smooth = _smooth.lerp(target.global_position, 1.0 - exp(-12.0 * delta))
-	var look := Basis.from_euler(Vector3(pitch, yaw, 0))
+	var ease_by := 1.0 - exp(-soft * delta) if soft > 0.0 else 1.0
+	_shown = Vector2(lerpf(_shown.x, pitch, ease_by), lerp_angle(_shown.y, yaw, ease_by))
+	var look := Basis.from_euler(Vector3(_shown.x, _shown.y, 0))
 	var pivot := _smooth + Vector3.UP * (height + 0.55 * _aside) + look.x * lerpf(lerpf(0.42, 1.0, _away), 1.5, _aside)
 	# Keep the camera out of walls.
 	var query := PhysicsRayQueryParameters3D.create(_smooth + Vector3.UP * height, pivot + look.z * (distance + _away * -0.2 + 0.25), 1)
