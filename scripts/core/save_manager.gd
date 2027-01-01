@@ -51,11 +51,20 @@ func snapshot() -> Dictionary:
 		"at": [checkpoint.origin.x, checkpoint.origin.y, checkpoint.origin.z, checkpoint.basis.get_euler().y],
 		"era": int(TimelineManager.era),
 		"facts": facts.map(func(f: StringName) -> String: return String(f)),
+		"places": _spots(),
 		"abilities": ChronosManager.abilities.keys().map(func(a: StringName) -> String: return String(a)),
 		"carried": String(GameManager.carried),
 		"played": played,
 		"saved_at": int(Time.get_unix_time_from_system()),
 	}
+
+
+func _spots() -> Dictionary:
+	var out := {}
+	for what in TimelineManager.places:
+		var p := TimelineManager.places[what]
+		out[String(what)] = [p.x, p.y, p.z]
+	return out
 
 
 func save() -> bool:
@@ -129,6 +138,12 @@ func restore(which: int) -> bool:
 	GameManager.begin()
 	for f: String in data.facts:
 		TimelineManager.history[StringName(f)] = true
+	var spots: Variant = data.get("places", {})		# saves from before there were any have none
+	if spots is Dictionary:
+		for what: String in spots:
+			var p: Variant = spots[what]
+			if p is Array and p.size() == 3:
+				TimelineManager.places[StringName(what)] = Vector3(p[0], p[1], p[2])
 	ChronosManager.abilities.clear()
 	for a: String in data.abilities:
 		ChronosManager.abilities[StringName(a)] = true

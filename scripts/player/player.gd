@@ -17,7 +17,7 @@ const REACH := 2.3
 const FALL_LIMIT := -11.0
 const HISTORY := 420
 const HANG := 2.02
-const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"fall", &"air", &"hang", &"ready", &"ready_f", &"ready_b", &"ready_l", &"ready_r"]
+const LOOPS: Array[StringName] = [&"idle", &"walk", &"run", &"fall", &"air", &"hang", &"push", &"drag", &"brace", &"ready", &"ready_f", &"ready_b", &"ready_l", &"ready_r"]
 
 @export var camera: CameraRig
 @export var model: Node3D
@@ -49,6 +49,9 @@ var _jump_wish := 99.0
 var _ledge := {}
 var _climb := {}
 var _let_go := 0.0
+var _hold: MovedThing
+var _hold_way := Vector3.ZERO
+var _hold_speed := 0.0
 var _falling := 0.0
 
 @onready var echoes: EchoRecorder = $EchoRecorder
@@ -109,7 +112,7 @@ func _on_carried(item: StringName) -> void:
 
 ## True when his hands and feet are spoken for by something other than a fight.
 func held_up() -> bool:
-	return busy or rewinding or not _ledge.is_empty() or not _climb.is_empty()
+	return busy or rewinding or not _ledge.is_empty() or not _climb.is_empty() or _hold != null
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -122,6 +125,13 @@ func _unhandled_input(event: InputEvent) -> void:
 			_drop()
 		return
 	if busy or not _climb.is_empty():
+		return
+	if _hold:
+		if event.is_action_pressed("interact") or event.is_action_pressed("leap") or event.is_action_pressed("dodge"):
+			let_go_of_thing()
+		elif event.is_action_pressed("chronos"):
+			let_go_of_thing()
+			shift_era()
 		return
 	if event.is_action_pressed("interact") and spells.open_enemy():
 		spells.ask(&"finish")
@@ -150,6 +160,9 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func shift_era() -> void:
 	if not is_on_floor() or not ChronosManager.can_shift():
+		return
+	if GameManager.world and not GameManager.world.place.may_shift(TimelineManager.other_era(), global_position):
+		GameManager.say("NOT HERE. SOMETHING STANDS IN THIS SPOT, THEN.")
 		return
 	busy = true
 	_anim.play("shift", 0.12)
@@ -214,6 +227,7 @@ func put_down() -> void:
 
 ## Sets him down somewhere new, at peace.
 func place_at(where: Transform3D) -> void:
+	_hold = null
 	_ledge = {}
 	_climb = {}
 	spells.calm()
@@ -260,6 +274,8 @@ func _physics_process(delta: float) -> void:
 		_climbing(delta)
 	elif not _ledge.is_empty():
 		_hanging(delta)
+	elif _hold:
+		_shoving(delta)
 	else:
 		_moving(delta)
 	_remember()
@@ -350,6 +366,56 @@ func _animate(flat: Vector3, _wish: Vector3) -> void:
 func _move_clip(clip: StringName, speed: float) -> void:
 	_clip_speed = speed
 	_anim.play(clip, -1, speed)
+
+
+## ---- moving heavy things
+
+## Both hands on it; he faces it squarely and then walks it to and fro.
+func take_hold(thing: MovedThing, handle: Node3D) -> void:
+	var to := thing.then.global_position - handle.global_position
+	to.y = 0.0
+	_hold_way = Vector3(signf(to.x), 0, 0) if absf(to.x) * 0.64 > absf(to.z) else Vector3(0, 0, signf(to.z))
+	_hold = thing
+	_hold_speed = 0.0
+	thing.held = true
+	velocity = Vector3.ZERO
+	var half := (thing.then_shape.shape as BoxShape3D).size * 0.5
+	var stand := thing.then.global_position - _hold_way * (absf(half.dot(_hold_way)) + 0.43)
+	stand.y = global_position.y
+	var yaw := atan2(-_hold_way.x, -_hold_way.z)
+	create_tween().tween_property(self, "global_position", stand, 0.18)
+	create_tween().tween_property(self, "rotation:y", rotation.y + angle_difference(rotation.y, yaw), 0.18)
+	GameManager.world.hud.tell("FORWARD AND BACK  MOVE IT     E  LET GO")
+
+
+func let_go_of_thing() -> void:
+	if not _hold:
+		return
+	var thing := _hold
+	_hold = null
+	_anim.play("idle", 0.2)
+	thing.let_go()
+
+
+func _shoving(delta: float) -> void:
+	if busy:
+		_move_clip("brace", 1.0)
+		return
+	var push := wish_direction().dot(_hold_way)
+	var goal := signf(push) * _hold.pace if absf(push) > 0.35 else 0.0
+	_hold_speed = move_toward(_hold_speed, goal, delta * 3.0)
+	if absf(_hold_speed) > 0.02:
+		var by := _hold_way * _hold_speed * delta
+		if _hold.shove(by, self):
+			global_position += by
+		else:
+			_hold_speed = 0.0
+			if absf(goal) > 0.0 and camera._trauma <= 0.0:
+				camera.kick(0.12)
+	if absf(_hold_speed) > 0.1:
+		_move_clip("push" if _hold_speed > 0.0 else "drag", absf(_hold_speed) / 1.0)
+	else:
+		_move_clip("brace", 1.0)
 
 
 ## ---- ledges

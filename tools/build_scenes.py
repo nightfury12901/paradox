@@ -34,12 +34,13 @@ PAST, PRESENT = 1, 2
 
 # ---------------------------------------------------------------- the square
 q = Scene()
-q.node('ClockworkSquare', None, 'Node3D', paths=('puzzle', 'mechanism', 'clock', 'exit', 'gate'), script=SC(q, 'core/square'), id='&"square"', title='"THE CLOCKWORK SQUARE"',
-       puzzle='NodePath("Puzzle")', mechanism='NodePath("Bridge/Mechanism")', clock='NodePath("ClockHands")', exit='NodePath("TowerDoorway")', gate='NodePath("GatePresent/Gate")')
+q.node('ClockworkSquare', None, 'Node3D', paths=('puzzle', 'mechanism', 'clock', 'exit', 'gate', 'shop_door', 'shop_window'), script=SC(q, 'core/square'), id='&"square"', title='"THE CLOCKWORK SQUARE"',
+       puzzle='NodePath("Puzzle")', mechanism='NodePath("Bridge/Mechanism")', clock='NodePath("ClockHands")', exit='NodePath("TowerDoorway")', gate='NodePath("GatePresent/Gate")', shop_door='NodePath("ShopPresent/GoIn")', shop_window='NodePath("ShopPresent/Window")')
 q.node('Spawns', '.', 'Node3D')
 q.node('start', 'Spawns', 'Marker3D', transform=T(1.5, .05, 21))
 q.node('view', 'Spawns', 'Marker3D', transform=T(3, .05, 12))
 q.node('tower', 'Spawns', 'Marker3D', transform=T(0, .1, -17.5, 180))
+q.node('shop', 'Spawns', 'Marker3D', transform=T(18.2, .05, 20.05, 90))
 TO = SC(q, 'timeline/temporal_object')
 def era(name, flags, parent='.', needs=None, unless=None, tr=None):
     kv = dict(script=TO, exists_in=flags)
@@ -144,7 +145,14 @@ bn = q.node('Notes', '.', 'Node3D', transform=T(-10.5, 0, 6.2, 62))
 nb = era('NotePast', PAST, bn); use('Read', nb, T(0, 1.1, .3), prompt='READ THE NOTE', says="'BRIDGE WINCH STILL SHORT ONE GEAR. NOBODY CAN TELL ME WHERE IT WENT.'")
 nn = era('NotePresent', PRESENT, bn); use('Read', nn, T(0, 1.1, .3), prompt='READ THE NOTE', says="THE INK HAS GONE. ONLY ONE LINE IS LEFT. '...GEAR APPEARED OVERNIGHT...'", needs_fact='gear_fitted', refusal="THE INK HAS GONE. ONLY ONE WORD IS LEFT. '...GEAR...'")
 dr = era('DoorUse', PAST, tr=T(0, 1.9, -19.8)); use('Try', dr, T(), prompt='TRY THE DOOR', says="BARRED FROM INSIDE. IN MY OWN TIME, THIS DOOR WAS IN PIECES.", animation='interact')
-for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you'), ('TheAmbush', 'ambush')):
+# ---- the Clockmaker's shop front, on the east side
+SHOP = T(20.2, 0, 21.2, -90)
+n = era('ShopPast', PAST, tr=SHOP); q.node('Model', n, inst=P_ % 'shop_past'); q.node('Pane', n, inst=P_ % 'shop_pane'); light('Light', n, T(1.2, 1.9, 1.3), WARM, 2.2, 6)
+use('TryDoor', n, T(-1.15, 1.2, .2), prompt='TRY THE DOOR', says="'BACK AT NOON', SAYS THE CARD. IT HAS BEEN NOON FOR A WHILE.")
+n = era('ShopPresent', PRESENT, tr=SHOP); q.node('Model', n, inst=P_ % 'shop_present'); q.node('Window', n, 'Marker3D', transform=T(1.2, 2.4, .3))
+use('GoIn', n, T(-1.15, 1.2, .2), prompt='GO IN', needs_fact='ambush_won', refusal="LOCKED, AND NO LIGHT INSIDE. 'A. QUILL, CLOCKS MENDED.'")
+n = era('ShopLit', PRESENT, needs='ambush_won', tr=SHOP); q.node('Pane', n, inst=P_ % 'shop_pane'); light('Light', n, T(1.2, 1.9, 1.3), WARM, 2.6, 7)
+for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you'), ('TheAmbush', 'ambush'), ('LitWindow', 'lit_window')):
     q.node(nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % res, 'Resource'))
 # ------------------------------------------------------------- two of you
 plate_box = q.subres('BoxShape3D', size='Vector3(1.3, 1.2, 1.3)')
@@ -324,6 +332,45 @@ puzzle('wind_clock', 'THE GREAT CLOCK', ['clock_restored'], ['WIND THE CLOCK'], 
 puzzles('watchman_stair', 'frozen_pendulum', 'suspended_lift', 'wind_clock', 'way_down')
 q.save('scenes/environments/tower_interior.tscn')
 
+# --------------------------------------------- the clockmaker's workshop
+LOFT = 4.1
+q = Scene()
+q.node('Workshop', None, 'Node3D', paths=('cupboard', 'drawing', 'door'), script=SC(q, 'core/workshop'), id='&"workshop"', title='"THE CLOCKMAKER\'S WORKSHOP"', fall_limit=-6.0, ambient=2.3,
+       cupboard='NodePath("Cupboard")', drawing='NodePath("LoftPresent/Read")', door='NodePath("WayOut/GoOut")')
+TO = SC(q, 'timeline/temporal_object'); ball = q.subres('SphereShape3D', radius=.5)
+q.node('Spawns', '.', 'Node3D'); q.node('door', 'Spawns', 'Marker3D', transform=T(-.7, .03, 3.6, 12)); q.node('loft', 'Spawns', 'Marker3D', transform=T(-3.4, LOFT + .03, 2, 90))
+pair('Room', E_ % 'workshop_%s', T())
+n = era('LightPast', PAST)
+for i, (x, y, z, e) in enumerate([(1.9, 3.5, 2.2, 2.6), (-.8, 3.6, -1.6, 2.4), (4.4, 3.5, -1.8, 2.2)]):
+    q.node('Lamp%d' % i, n, inst=P_ % 'corona', transform=T(x, y, z, s=.5)); light('Light%d' % i, n, T(x, y - .1, z), WARM, e, 7.5)
+n = era('LightPresent', PRESENT)
+for i, z in enumerate((-2.6, .2, 3.4)): light('Sky%d' % i, n, T(4.7, 3.4, z), COLD, 1.7, 7.0)
+q.node('Lamp', n, inst=P_ % 'corona', transform=T(-4.4, LOFT + 1.15, 0, s=.34)); light('LoftLamp', n, T(-3.9, LOFT + 1.2, .2), WARM, 6.5, 8.5)
+light('Spill', n, T(-1.0, 3.3, .2), WARM, 2.0, 6.0)
+# ---- the cupboard
+q.node('Cupboard', '.', 'Node3D', paths=('then', 'then_shape', 'now'), script=SC(q, 'puzzles/moved_thing'), id='&"cupboard"', then='NodePath("Past/Body")', then_shape='NodePath("Past/Body/Shape")', now='NodePath("Present/Aged")')
+n = era('Past', PAST, 'Cupboard'); b = q.node('Body', n, 'AnimatableBody3D', transform=T(5.25, 0, 2.3), collision_layer=1, collision_mask=0); q.node('Model', b, inst=P_ % 'cupboard_past')
+q.node('Shape', b, 'CollisionShape3D', transform=T(0, 1.025, 0), shape=q.subres('BoxShape3D', size='Vector3(1.4, 2.05, 0.9)'))
+for nm, x, z in (('East', .8, 0), ('West', -.8, 0), ('South', 0, .55), ('North', 0, -.55)):
+    use('Hold' + nm, b, T(x, 1.0, z), prompt='TAKE HOLD', animation='brace', acts_at=.1)
+n = era('Present', PRESENT, 'Cupboard'); b = q.node('Aged', n, 'Node3D', transform=T(5.25, 0, 2.3)); q.node('Model', b, inst=P_ % 'cupboard_present')
+use('Heavy', b, T(0, 1.0, 0), prompt='MOVE THE CUPBOARD', unless_fact='cupboard_moved', says="THE FLOOR HAS GROWN ROUND ITS FEET. IT WILL NOT MOVE NOW. IT MIGHT HAVE, ONCE.")
+# ---- things to look at, and the drawing
+n = era('LooksPast', PAST)
+use('StairGate', n, T(2.0, 1.2, -3.9), prompt='TRY THE GATE', says="LOCKED, AND SHUTTERS ALL ALONG THE LOFT. HE NEVER DID LIKE BEING WATCHED WHILE HE THOUGHT.")
+use('Bench', n, T(1.0, 1.0, 1.9), prompt='LOOK AT THE BENCH', says="SIX CLOCKS IN PIECES, AND SIX NAMES ON SIX CARDS. ONE CARD SAYS 'ELIAS, AGAIN'.")
+n = era('LooksPresent', PRESENT)
+use('NoStair', n, T(1.0, 1.2, -3.5), prompt='LOOK AT THE STAIR', says="THREE STEPS LEFT, AND ALL OF THEM AT THE TOP.")
+use('Bench', n, T(1.0, 1.0, 1.9), prompt='LOOK AT THE BENCH', says="A NAME CUT INTO THE EDGE, WITH CARE, BY SOMEONE WHO SHOULD HAVE BEEN WORKING. 'E.V.'")
+n = era('LoftPresent', PRESENT)
+use('Read', n, T(-4.1, LOFT + 1.0, 0), prompt='READ THE DRAWING', says="THE BRIDGE WINCH, DRAWN AGAIN AND AGAIN. EVERY SHEET IS SHORT THE SAME GEAR. HE KNEW. HE KNEW SOMEBODY TOOK IT.", sets_fact='drawing_read', unless_fact='drawing_read')
+use('GoOut', era('WayOut', PRESENT), T(-.7, 1.1, 4.3), prompt='GO OUT')
+use('Listen', era('WayOutPast', PAST), T(-.7, 1.1, 4.3), prompt='GO OUT', says="THE HANDLE IS WARM. SOMEONE HAS ONLY JUST LET GO OF IT. NOT THIS WAY.")
+puzzle('lit_window', 'THE LIT WINDOW', ['workshop_entered'], ['A WINDOW HAS COME ON, EAST OF THE SQUARE. GO AND SEE'], 'window_done', after='ambush_done')
+puzzle('cupboard', 'THE CUPBOARD', ['cupboard_moved', 'drawing_read'], ['THE LOFT IS TOO HIGH. SOMETHING TALL STANDS IN THIS ROOM', 'COME BACK TO THE PRESENT, AND CLIMB'], 'cupboard_done', after='workshop_entered')
+puzzles('cupboard')
+q.save('scenes/environments/workshop.tscn')
+
 # ------------------------------------------------------------------ the mite
 resource('resources/enemies/mite.tres', 'EnemyDefinition', 'enemies/enemy_definition', [('combo', M_('nip'))], id='&"mite"', title='"CLOCKWORK MITE"', health=12.0, poise=999.0, sight=30.0, leash=99.0,
          hurry=6.4, rest_min=1.0, rest_max=2.2, crowd='&"mites"', at_once=2, beat=0.0, combo='ExtResource("combo")')
@@ -412,7 +459,7 @@ def page(nm, head, sub, buttons):
     u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-250.0, offset_top=-40.0, offset_right=250.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
     for k, t in buttons: u.node(k, nm + '/Box', 'Button', text='"%s"' % t)
 page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'BACK TO THE LAST CLOCK'), ('Difficulty', 'FIGHTS: BALANCED'), ('Title', 'TITLE PAGE'), ('Quit', 'QUIT')])
-page('End', 'PARADOX', 'THE SQUARE IS LIT AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
+page('End', 'PARADOX', 'SOMEBODY TOOK THE GEAR. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
 page('Menu', 'PARADOX', 'THE CLOCKWORK BEGINNING', [('Continue', 'CONTINUE'), ('New', 'NEW GAME'), ('Load', 'CHOOSE A PAGE'), ('Quit', 'QUIT')])
 page('Slots', 'THREE PAGES', 'WHERE WERE YOU?', [('Slot1', '1'), ('Slot2', '2'), ('Slot3', '3'), ('Back', 'BACK')])
 u.save('scenes/ui/hud.tscn')

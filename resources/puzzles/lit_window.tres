@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"lit_window"
+title = "THE LIT WINDOW"
+after_fact = &"ambush_done"
+steps = Array[StringName]([&"workshop_entered"])
+hints = PackedStringArray("A WINDOW HAS COME ON, EAST OF THE SQUARE. GO AND SEE")
+completion_fact = &"window_done"
+done_hint = ""

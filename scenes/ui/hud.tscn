@@ -261,7 +261,7 @@ offset_right = 800.0
 offset_bottom = -84.7
 theme = SubResource("s4")
 theme_override_font_sizes/font_size = 21
-text = "THE SQUARE IS LIT AGAIN. THIS IS AS FAR AS THE PAGE IS DRAWN."
+text = "SOMEBODY TOOK THE GEAR. THIS IS AS FAR AS THE PAGE IS DRAWN."
 horizontal_alignment = 1
 
 [node name="Box" type="VBoxContainer" parent="End"]

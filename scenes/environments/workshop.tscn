@@ -1,0 +1,304 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/workshop.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/timeline/temporal_object.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environments/workshop_past.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environments/workshop_present.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/props/corona.glb" id="5"]
+[ext_resource type="Script" path="res://scripts/puzzles/moved_thing.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/props/cupboard_past.glb" id="7"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/props/cupboard_present.glb" id="9"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="10"]
+[ext_resource type="Resource" path="res://resources/puzzles/cupboard.tres" id="11"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.5
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(1.4, 2.05, 0.9)
+
+[node name="Workshop" type="Node3D" node_paths=PackedStringArray("cupboard", "drawing", "door")]
+script = ExtResource("1")
+id = &"workshop"
+title = "THE CLOCKMAKER'S WORKSHOP"
+fall_limit = -6.0
+ambient = 2.3
+cupboard = NodePath("Cupboard")
+drawing = NodePath("LoftPresent/Read")
+door = NodePath("WayOut/GoOut")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="door" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0.97815, 0, 0.20791, 0, 1, 0, -0.20791, 0, 0.97815, -0.7, 0.03, 3.6)
+
+[node name="loft" type="Marker3D" parent="Spawns"]
+transform = Transform3D(6.1232e-17, 0, 1, 0, 1, 0, -1, 0, 6.1232e-17, -3.4, 4.13, 2)
+
+[node name="RoomPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="RoomPast" instance=ExtResource("3")]
+
+[node name="RoomPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="RoomPresent" instance=ExtResource("4")]
+
+[node name="LightPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Lamp0" parent="LightPast" instance=ExtResource("5")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 1.9, 3.5, 2.2)
+
+[node name="Light0" type="OmniLight3D" parent="LightPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.9, 3.4, 2.2)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.6
+omni_range = 7.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp1" parent="LightPast" instance=ExtResource("5")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, -0.8, 3.6, -1.6)
+
+[node name="Light1" type="OmniLight3D" parent="LightPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 3.5, -1.6)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.4
+omni_range = 7.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp2" parent="LightPast" instance=ExtResource("5")]
+transform = Transform3D(0.5, 0, 0, 0, 0.5, 0, 0, 0, 0.5, 4.4, 3.5, -1.8)
+
+[node name="Light2" type="OmniLight3D" parent="LightPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.4, 3.4, -1.8)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.2
+omni_range = 7.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="LightPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Sky0" type="OmniLight3D" parent="LightPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 3.4, -2.6)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 1.7
+omni_range = 7.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Sky1" type="OmniLight3D" parent="LightPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 3.4, 0.2)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 1.7
+omni_range = 7.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Sky2" type="OmniLight3D" parent="LightPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.7, 3.4, 3.4)
+light_color = Color(0.62, 0.72, 1, 1)
+light_energy = 1.7
+omni_range = 7.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Lamp" parent="LightPresent" instance=ExtResource("5")]
+transform = Transform3D(0.34, 0, 0, 0, 0.34, 0, 0, 0, 0.34, -4.4, 5.25, 0)
+
+[node name="LoftLamp" type="OmniLight3D" parent="LightPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.9, 5.3, 0.2)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 6.5
+omni_range = 8.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Spill" type="OmniLight3D" parent="LightPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 3.3, 0.2)
+light_color = Color(1, 0.62, 0.28, 1)
+light_energy = 2.0
+omni_range = 6.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Cupboard" type="Node3D" parent="." node_paths=PackedStringArray("then", "then_shape", "now")]
+script = ExtResource("6")
+id = &"cupboard"
+then = NodePath("Past/Body")
+then_shape = NodePath("Past/Body/Shape")
+now = NodePath("Present/Aged")
+
+[node name="Past" type="Node3D" parent="Cupboard"]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Body" type="AnimatableBody3D" parent="Cupboard/Past"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 2.3)
+collision_layer = 1
+collision_mask = 0
+
+[node name="Model" parent="Cupboard/Past/Body" instance=ExtResource("7")]
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Past/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.025, 0)
+shape = SubResource("s2")
+
+[node name="HoldEast" type="Area3D" parent="Cupboard/Past/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.8, 1, 0)
+script = ExtResource("8")
+prompt = "TAKE HOLD"
+animation = &"brace"
+acts_at = 0.1
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Past/Body/HoldEast"]
+shape = SubResource("s1")
+
+[node name="HoldWest" type="Area3D" parent="Cupboard/Past/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.8, 1, 0)
+script = ExtResource("8")
+prompt = "TAKE HOLD"
+animation = &"brace"
+acts_at = 0.1
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Past/Body/HoldWest"]
+shape = SubResource("s1")
+
+[node name="HoldSouth" type="Area3D" parent="Cupboard/Past/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.55)
+script = ExtResource("8")
+prompt = "TAKE HOLD"
+animation = &"brace"
+acts_at = 0.1
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Past/Body/HoldSouth"]
+shape = SubResource("s1")
+
+[node name="HoldNorth" type="Area3D" parent="Cupboard/Past/Body"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -0.55)
+script = ExtResource("8")
+prompt = "TAKE HOLD"
+animation = &"brace"
+acts_at = 0.1
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Past/Body/HoldNorth"]
+shape = SubResource("s1")
+
+[node name="Present" type="Node3D" parent="Cupboard"]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Aged" type="Node3D" parent="Cupboard/Present"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.25, 0, 2.3)
+
+[node name="Model" parent="Cupboard/Present/Aged" instance=ExtResource("9")]
+
+[node name="Heavy" type="Area3D" parent="Cupboard/Present/Aged"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)
+script = ExtResource("8")
+prompt = "MOVE THE CUPBOARD"
+unless_fact = &"cupboard_moved"
+says = "THE FLOOR HAS GROWN ROUND ITS FEET. IT WILL NOT MOVE NOW. IT MIGHT HAVE, ONCE."
+
+[node name="Shape" type="CollisionShape3D" parent="Cupboard/Present/Aged/Heavy"]
+shape = SubResource("s1")
+
+[node name="LooksPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="StairGate" type="Area3D" parent="LooksPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2, 1.2, -3.9)
+script = ExtResource("8")
+prompt = "TRY THE GATE"
+says = "LOCKED, AND SHUTTERS ALL ALONG THE LOFT. HE NEVER DID LIKE BEING WATCHED WHILE HE THOUGHT."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPast/StairGate"]
+shape = SubResource("s1")
+
+[node name="Bench" type="Area3D" parent="LooksPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1.9)
+script = ExtResource("8")
+prompt = "LOOK AT THE BENCH"
+says = "SIX CLOCKS IN PIECES, AND SIX NAMES ON SIX CARDS. ONE CARD SAYS 'ELIAS, AGAIN'."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPast/Bench"]
+shape = SubResource("s1")
+
+[node name="LooksPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="NoStair" type="Area3D" parent="LooksPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1.2, -3.5)
+script = ExtResource("8")
+prompt = "LOOK AT THE STAIR"
+says = "THREE STEPS LEFT, AND ALL OF THEM AT THE TOP."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPresent/NoStair"]
+shape = SubResource("s1")
+
+[node name="Bench" type="Area3D" parent="LooksPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1.9)
+script = ExtResource("8")
+prompt = "LOOK AT THE BENCH"
+says = "A NAME CUT INTO THE EDGE, WITH CARE, BY SOMEONE WHO SHOULD HAVE BEEN WORKING. 'E.V.'"
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPresent/Bench"]
+shape = SubResource("s1")
+
+[node name="LoftPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Read" type="Area3D" parent="LoftPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.1, 5.1, 0)
+script = ExtResource("8")
+prompt = "READ THE DRAWING"
+says = "THE BRIDGE WINCH, DRAWN AGAIN AND AGAIN. EVERY SHEET IS SHORT THE SAME GEAR. HE KNEW. HE KNEW SOMEBODY TOOK IT."
+sets_fact = &"drawing_read"
+unless_fact = &"drawing_read"
+
+[node name="Shape" type="CollisionShape3D" parent="LoftPresent/Read"]
+shape = SubResource("s1")
+
+[node name="WayOut" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="GoOut" type="Area3D" parent="WayOut"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.1, 4.3)
+script = ExtResource("8")
+prompt = "GO OUT"
+
+[node name="Shape" type="CollisionShape3D" parent="WayOut/GoOut"]
+shape = SubResource("s1")
+
+[node name="WayOutPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Listen" type="Area3D" parent="WayOutPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.1, 4.3)
+script = ExtResource("8")
+prompt = "GO OUT"
+says = "THE HANDLE IS WARM. SOMEONE HAS ONLY JUST LET GO OF IT. NOT THIS WAY."
+
+[node name="Shape" type="CollisionShape3D" parent="WayOutPast/Listen"]
+shape = SubResource("s1")
+
+[node name="Puzzle_cupboard" type="Node" parent="."]
+script = ExtResource("10")
+definition = ExtResource("11")

@@ -16,7 +16,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	var cam := get_viewport().get_camera_3d()
-	if not is_instance_valid(_target) or not cam or cam.is_position_behind(_target.global_position):
+	if not is_instance_valid(_target) or not _target.is_inside_tree() or not cam or cam.is_position_behind(_target.global_position):
 		return
 	var p := cam.unproject_position(_target.global_position + Vector3.UP * 0.55)
 	var w := _font.get_string_size(_target.prompt, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x

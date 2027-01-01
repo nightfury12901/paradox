@@ -5,6 +5,7 @@ extends Node3D
 const PLACES := {
 	&"chamber": ["res://scenes/environments/awakening_chamber.tscn", "THE AWAKENING CHAMBER", "Chamber"],
 	&"square": ["res://scenes/environments/clockwork_square.tscn", "THE CLOCKWORK SQUARE", "Square"],
+	&"workshop": ["res://scenes/environments/workshop.tscn", "THE CLOCKMAKER'S WORKSHOP", "Workshop"],
 	&"tower": ["res://scenes/environments/tower_interior.tscn", "THE CLOCK TOWER", "Tower"],
 }
 

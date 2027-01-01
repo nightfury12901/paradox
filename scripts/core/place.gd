@@ -15,6 +15,11 @@ func spawn(named: StringName) -> Transform3D:
 	return marker.global_transform if marker else global_transform
 
 
+## Whether he may shift from this spot: false where something stands in the other time.
+func may_shift(_to: int, _at: Vector3) -> bool:
+	return true
+
+
 ## Called once he stands here. first is false when a save is being opened.
 func arrive(_player: Player, _first: bool) -> void:
 	pass

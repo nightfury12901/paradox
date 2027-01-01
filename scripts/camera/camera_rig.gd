@@ -21,6 +21,10 @@ var _trauma := 0.0
 var _smooth := Vector3.ZERO
 var _reach := 4.3
 var _away := 0.0
+## 1 while he moves something heavy: the camera steps aside so that it can be seen past him.
+var _aside := 0.0
+## Seconds it goes on standing aside.
+var step_aside := 0.0
 
 @onready var camera: Camera3D = $Camera
 
@@ -86,9 +90,11 @@ func _process(delta: float) -> void:
 		if Vector2(to.x, to.z).length() > 0.6:
 			yaw = lerp_angle(yaw, atan2(-to.x, -to.z) + 0.05, 1.0 - exp(-5.0 * delta))
 		pitch = lerpf(pitch, clampf(-0.13 + to.y * 0.06, -0.4, 0.4), 1.0 - exp(-1.6 * delta))
+	step_aside = maxf(step_aside - delta, 0.0)
+	_aside = lerpf(_aside, 1.0 if step_aside > 0.0 or (target is Player and target._hold) else 0.0, 1.0 - exp(-3.0 * delta))
 	_smooth = _smooth.lerp(target.global_position, 1.0 - exp(-12.0 * delta))
 	var look := Basis.from_euler(Vector3(pitch, yaw, 0))
-	var pivot := _smooth + Vector3.UP * height + look.x * lerpf(0.42, 1.0, _away)
+	var pivot := _smooth + Vector3.UP * (height + 0.55 * _aside) + look.x * lerpf(lerpf(0.42, 1.0, _away), 1.5, _aside)
 	# Keep the camera out of walls.
 	var query := PhysicsRayQueryParameters3D.create(_smooth + Vector3.UP * height, pivot + look.z * (distance + _away * -0.2 + 0.25), 1)
 	query.exclude = [(target as CollisionObject3D).get_rid()]
@@ -106,5 +112,6 @@ func _process(delta: float) -> void:
 	var free := Transform3D(look, place + look * shake)
 	if _focus_weight > 0.0:
 		var aimed := free.looking_at(_focus, Vector3.UP)
-		free.basis = Basis(Quaternion(free.basis).slerp(Quaternion(aimed.basis), _focus_weight))
+		var ahead := Basis(Quaternion(free.basis).slerp(Quaternion(aimed.basis), _focus_weight))
+		free = free.looking_at(free.origin - ahead.z, Vector3.UP)		# level: the blend alone would tip the horizon
 	camera.global_transform = free

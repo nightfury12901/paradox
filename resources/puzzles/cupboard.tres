@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"cupboard"
+title = "THE CUPBOARD"
+after_fact = &"workshop_entered"
+steps = Array[StringName]([&"cupboard_moved", &"drawing_read"])
+hints = PackedStringArray("THE LOFT IS TOO HIGH. SOMETHING TALL STANDS IN THIS ROOM", "COME BACK TO THE PRESENT, AND CLIMB")
+completion_fact = &"cupboard_done"
+done_hint = ""

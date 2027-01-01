@@ -20,6 +20,8 @@ var target: Era = Era.PRESENT
 var shifting := false
 ## Things that have happened in the past and therefore stay true ever after.
 var history: Dictionary[StringName, bool] = {}
+## Where things were left that somebody moved in the past.
+var places: Dictionary[StringName, Vector3] = {}
 
 var _objects: Array[TemporalObject] = []
 var _origin := Vector3.ZERO
@@ -28,6 +30,7 @@ var _radius := 0.0
 
 func reset() -> void:
 	history.clear()
+	places.clear()
 	shifting = false
 	era = Era.PRESENT
 	target = era
