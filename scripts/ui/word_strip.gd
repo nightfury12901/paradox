@@ -1,21 +1,16 @@
 extends Control
-## Words written over a dry-brush stroke.
+## Words set like the title of a chart: two gold rules with a diamond at each end.
 
 const SPEED := 42.0
+const GOLD := Color(0.85, 0.63, 0.28)
 var _text := ""
 var _shown := 0.0
-var _rows: Array[Vector3] = []
 var _font: Font = preload("res://assets/fonts/paradox_scratch.ttf")
 
 
 func write(text: String) -> void:
 	_text = text
 	_shown = 0.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = text.hash()
-	_rows.clear()
-	for i in 20:
-		_rows.append(Vector3(rng.randf_range(0, 70), rng.randf_range(0, 70), rng.randf_range(0.5, 0.95)))
 
 
 func _process(delta: float) -> void:
@@ -33,8 +28,19 @@ func _draw() -> void:
 		fs -= 1
 		w = _font.get_string_size(_text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
 	var x := (size.x - w) * 0.5
-	for i in _rows.size():
-		var r := _rows[i]
-		var edge := absf(i - 9.5) / 9.5
-		draw_rect(Rect2(x - 90 + r.x + edge * 26, i * 3.7, w + 180 - r.x - r.y - edge * 52, 3.9), Color(0.03, 0.026, 0.03, r.z * (0.92 - edge * 0.35)))
+	var dark := Color(0.035, 0.04, 0.08, 0.80)
+	var none := Color(dark, 0.0)
+	var left := x - 46.0
+	var right := x + w + 46.0
+	draw_rect(Rect2(left, 10, right - left, 54), dark)
+	for side: float in [-1.0, 1.0]:
+		var from := left if side < 0.0 else right
+		draw_polygon(PackedVector2Array([Vector2(from, 10), Vector2(from + side * 120, 10), Vector2(from + side * 120, 64), Vector2(from, 64)]), PackedColorArray([dark, none, none, dark]))
+		var tip := Vector2(from + side * 30, 37)
+		draw_colored_polygon(PackedVector2Array([tip + Vector2(0, -5), tip + Vector2(5, 0), tip + Vector2(0, 5), tip + Vector2(-5, 0)]), GOLD)
+	var open := clampf(_shown / 14.0, 0.0, 1.0)
+	var middle := (left + right) * 0.5
+	var half := (right - left) * 0.5 * open
+	for y: float in [10.0, 64.0]:
+		draw_line(Vector2(middle - half, y), Vector2(middle + half, y), GOLD, 1.4, true)
 	draw_string(_font, Vector2(x, 47), _text.left(int(_shown)), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.95, 0.93, 0.88))
