@@ -5,9 +5,10 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ink_kit import *
 from mathutils import Quaternion
 
-COAT, COAT2, LINING = (.17, .165, .18), (.215, .205, .215), (.20, .075, .06)
-LEATHER, BRASS, SKIN = (.20, .135, .085), (.50, .36, .17), (.55, .47, .41)
-HAIR, BOOT, TROUSER, SCARF = (.085, .075, .08), (.10, .08, .07), (.13, .125, .14), (.42, .13, .09)
+COAT, COAT2, LINING = (.095, .155, .255), (.125, .195, .305), (.56, .36, .11)      # Prussian blue, saffron inside
+LEATHER, BRASS, CLOTH_IN = (.27, .165, .09), (.60, .43, .18), (.035, .04, .06)
+ENAMEL, BLUED = (1.0, .96, .84), (.06, .11, .24)
+BOOT, TROUSER, SCARF = (.15, .095, .06), (.20, .18, .16), (.60, .37, .10)
 
 reset()
 BONES = {  # name: (head, tail, parent)
@@ -121,21 +122,17 @@ for z, rx, ry, cy in ((.34, .30, .28, .025), (.56, .262, .238, .015), (.72, .232
     r = ell(z, rx, ry, 0, cy, n, -math.pi / 2 + gg, 1.5 * math.pi - gg)
     if z < .6:      # folds and tatters
         k = 1 if z < .5 else .5
-        r = [(x * (1 + .05 * k * math.sin(i * 2.1)), y * (1 + .05 * k * math.sin(i * 2.1)), zz + (k > .9) * rng.choice([0, .0, .03, -.05, .07, -.02])) for i, (x, y, zz) in enumerate(r)]
+        r = [(x * (1 + .05 * k * math.sin(i * 2.1)), y * (1 + .05 * k * math.sin(i * 2.1)), zz) for i, (x, y, zz) in enumerate(r)]
     rings.append(r)
 p.loft(rings, COAT, mat='Cloth', closed=False, lines=(5, 13, 20), ring_lines=('start',))
+p.loft([[(x * 1.012, y * 1.012, z + .035) for x, y, z in rings[0]], [(x * .993, y * .993, z + .065) for x, y, z in rings[0]]], BRASS, mat='Cloth', closed=False, ring_lines=('start', 'end'))
 inner = [[(x * .955, y * .955, z + .004) for x, y, z in r] for r in rings]
 p.loft(inner, LINING, mat='Cloth', closed=False, flip=True, ring_lines=('start',))
 # ---- short mantle over the shoulders
 p.weight = lambda q: {'chest': 1.0, 'armL': .55 * lerp(.13, .26, q.x), 'armR': .55 * lerp(.13, .26, -q.x)}
 r0 = ell(1.315, .262, .172, 0, .012, 24)
-r0 = [(x, y, z + (abs(x) * .05) + rng.choice([0, .012, -.02, .025])) for x, y, z in r0]
+r0 = [(x, y, z + (abs(x) * .05)) for x, y, z in r0]
 p.loft([r0, ell(1.40, .248, .158, 0, .01, 24), ell(1.475, .205, .128, 0, .005, 24), ell(1.53, .125, .098, 0, 0, 24), ell(1.56, .085, .08, 0, 0, 24)], COAT2, mat='Cloth', ring_lines=('start',), lines=(0, 12, 6, 18))
-# ---- raised collar, open at the front
-p.weight = only('chest')
-c0, c1 = ell(1.535, .092, .086, 0, .004, 16, -math.pi / 2 + .45, 1.5 * math.pi - .45), ell(1.645, .118, .112, 0, .016, 16, -math.pi / 2 + .62, 1.5 * math.pi - .62)
-p.loft([c0, c1], COAT2, mat='Cloth', closed=False, ring_lines=('start', 'end'))
-p.loft([[(x * .93, y * .93, z) for x, y, z in c0], [(x * .93, y * .93, z) for x, y, z in c1]], LINING, mat='Cloth', closed=False, flip=True, ring_lines=('end',))
 # ---- scarf
 p.loft([ell(1.535, .078, .074, 0, -.008, 14), ell(1.565, .092, .09, 0, -.012, 14), ell(1.605, .088, .088, 0, -.014, 14), ell(1.635, .07, .07, 0, -.012, 14)], SCARF, mat='Cloth', lines=(3, 8, 11), ring_lines=(2,))
 for s, nn, L in ((1, 'L', .40), (-1, 'R', .30)):
@@ -208,65 +205,42 @@ with p.push(at(-.168, -.045, .955) @ rot(-68)):
     for i in range(3):
         p.box((-.05 + i * .05, 0, 0), (.040, .05, .088), LEATHER)
     p.beam((.03, -.035, .11), (.03, -.035, -.06), .016, .012, BRASS)        # a spanner
-# ---- head
+# ---- head: dark cloth, then the mask. Nobody in this game shows a face.
 p.weight = only('head')
-H = [(1.625, .034, .046, -.020), (1.650, .050, .066, -.020), (1.685, .064, .080, -.014), (1.725, .071, .086, -.008), (1.765, .073, .089, -.004), (1.805, .068, .085, 0), (1.838, .050, .064, .004), (1.852, .02, .03, .006)]
-p.loft([ell(z, rx, ry, 0, cy, 16, pw=.92) for z, rx, ry, cy in H], SKIN, cap1=True)
-p.weight = only('head')
-p.poly([(-.011, -.094, 1.703), (.011, -.094, 1.703), (0, -.094, 1.755)], SKIN, mat='Ink') if False else None
-nose = [(-.0125, -.091, 1.700), (.0125, -.091, 1.700), (0, -.117, 1.704), (0, -.093, 1.752)]
-p.poly([nose[0], nose[2], nose[3]], tuple(c * .97 for c in SKIN), sharp=[False, True, False])
-p.poly([nose[2], nose[1], nose[3]], tuple(c * .88 for c in SKIN), sharp=[False] * 3)
-p.poly([nose[1], nose[2], nose[0]], tuple(c * .5 for c in SKIN), sharp=[False] * 3)
-for s in (1, -1):
-    q = [(s * .012, -.0955, 1.744), (s * .044, -.0830, 1.746), (s * .040, -.0850, 1.736), (s * .017, -.0960, 1.735)]
-    e = [(s * .020, -.0965, 1.7435), (s * .034, -.0905, 1.7445), (s * .032, -.0915, 1.737), (s * .022, -.0965, 1.7365)]
-    b = [(s * .010, -.0975, 1.759), (s * .050, -.0815, 1.768), (s * .048, -.0825, 1.760), (s * .012, -.0980, 1.752)]
-    for quad, tone, mat in ((q, .05, 'Ink'), (e, (.85, .62, .28), 'Ink'), (b, HAIR, 'Ink')):
-        quad = quad if s < 0 else quad[::-1]
-        quad = [(x, y - (.0012 if tone == (.85, .62, .28) else 0), z) for x, y, z in quad]
-        p.poly(quad, tone, sharp=[False] * 4, mat=mat)
-    with p.push(at(s * .073, .004, 1.733)):
-        p.box((0, 0, -.022), (.014, .032, .046), SKIN)
-p.beam((-.018, -.0885, 1.672), (.016, -.0890, 1.673), .0035, .004, (.10, .06, .05), up=(0, 1, 0))      # mouth
-# hair: a cap with swept blades over it
-cap = [(1.735, .078, .070, .030), (1.775, .083, .090, .010), (1.815, .080, .094, .004), (1.850, .062, .074, .006), (1.874, .03, .036, .010)]
-R = []
-for z, rx, ry, cy in cap:
-    R.append(ell(z, rx, ry, 0, cy, 16))
-for i in (0, 1, 2, 14, 15):        # lift the hairline off the face
-    x, y, z = R[0][i]
-    R[0][i] = (x * .9, max(y, -.060) if i not in (0,) else -.060, 1.792)
-    x, y, z = R[1][i]
-    R[1][i] = (x, y, 1.802)
-for i in range(4, 13):              # down to the nape behind
-    x, y, z = R[0][i]
-    R[0][i] = (x * .93, y * .96 + .012, 1.735 - .062 * math.sin((i - 4) / 8 * math.pi))
-p.loft(R, HAIR, cap1=True)
-for i in range(46):
-    top = i >= 30
-    a = rng.uniform(-.15, math.pi + .15) if not top else rng.uniform(-math.pi, math.pi)
-    z = rng.uniform(1.70, 1.84) if not top else 1.848
-    r = .080 if z < 1.82 else .050
-    b = Vector((math.cos(a) * r, math.sin(a) * r * 1.12 + .008, z))
-    L = rng.uniform(.045, .085)
-    d = Vector((math.cos(a) * .42 + .10, math.sin(a) * .42 + (.45 if top else .05), -.9 if not top else rng.uniform(-.05, .3))).normalized()
-    t = d.cross(Vector((math.cos(a), math.sin(a), .2))).normalized() * rng.uniform(.014, .024)
-    o = Vector((math.cos(a), math.sin(a), .5)).normalized() * .012
-    white = i in (31, 32)
-    tone = (.62, .60, .58) if white else HAIR
-    tip, mid = b + d * L + o * .4, b + d * L * .5 + o * 1.2
-    p.poly([b - t, mid, tip], tone, mat='Cloth', sharp=[False, False, True])
-    p.poly([mid, b + t, tip], tuple(c * 1.4 for c in tone), mat='Cloth', sharp=[False, True, False])
-for i in range(7):                  # a fringe falling to one side
-    x = -.055 + i * .018
-    b = Vector((x, -.072 - .018 * math.cos(x * 20), 1.822))
-    tip = b + Vector((.022, -.014, -.040 - .016 * (i % 3)))
-    p.poly([b + Vector((-.013, 0, .004)), tip, b + Vector((.015, .002, .004))], HAIR if i != 1 else (.62, .60, .58), mat='Cloth', sharp=[True, True, False])
-# the loupe he forgot he was wearing
-with p.push(at(-.050, -.084, 1.828) @ rot(-20) @ rot(-22, 'X')):
-    p.ring(.016, .025, -.026, .006, 12, BRASS)
-    p.disc(.017, -.018, 12, .16, 'Ink')
+H = [(1.60, .046, .050, -.006), (1.650, .056, .066, -.006), (1.70, .068, .080, -.002), (1.765, .073, .087, 0), (1.805, .068, .083, 0), (1.845, .045, .058, .004)]
+p.loft([ell(z, rx, ry, 0, cy, 12) for z, rx, ry, cy in H], CLOTH_IN, mat='Cloth', cap1=True)
+# The mask is the dial of a watch: enamel, blued steel, one hand stopped at eight minutes to twelve.
+with p.push(at(0, -.092, 1.728) @ rot(-4, 'X') @ Matrix.Diagonal((.90, 1, 1.20, 1))):
+    M = 20
+    circ = lambda k, y: [(math.cos(math.tau * i / M) * k, y, math.sin(math.tau * i / M) * k) for i in range(M)]
+    dome = [(.082, .030), (.080, .006), (.066, -.008), (.044, -.018), (.020, -.023)]
+    p.loft([circ(k, y) for k, y in dome], ENAMEL, mat='Cloth', cap1=True)
+    p.ring(.077, .087, -.004, .016, M, BRASS)
+    for i in range(12):
+        with p.push(rot(30 * i, 'Y')):
+            p.box((0, -.0115, .0655), (.0075 if i % 3 == 0 else .0035, .0045, .013 if i % 3 == 0 else .008), BLUED)
+    with p.push(rot(-48, 'Y')):
+        p.extrude([(-.0045, -.016), (.0045, -.016), (.0015, .058), (-.0015, .058)], -.0285, -.0245, BLUED)
+    with p.push(at(0, -.022, 0)):
+        p.disc(.0095, -.008, 8, BRASS, 'Ink')
+    # An old crack, mended with gold: the same crack is on the Architect's mask.
+    for q0, q1 in (((.030, .066), (.021, .038)), ((.021, .038), (.033, .016)), ((.033, .016), (.024, -.014)), ((.024, -.014), (.040, -.045)), ((.033, .016), (.058, .008))):
+        dep = lambda q: -.0245 + 2.9 * (q[0] ** 2 + q[1] ** 2)
+        p.beam((q0[0], dep(q0), q0[1]), (q1[0], dep(q1), q1[1]), .0042, .003, (.86, .60, .16), up=(0, 1, 0))
+# ---- the hood: deep, cut in panels, peaked at the back
+def w_hood(q):
+    k = lerp(1.54, 1.64, q.z)
+    return {'chest': 1 - k + .001, 'head': k}
+p.weight = w_hood
+HOOD = [(1.49, .160, .122, .004, .24), (1.535, .128, .118, .002, .30), (1.59, .118, .124, -.006, .42), (1.66, .128, .138, -.010, .62), (1.74, .132, .146, -.010, .66), (1.80, .122, .144, -.008, .54), (1.848, .092, .122, .000, .30), (1.876, .046, .076, .026, .05)]
+def hood(k, dz=0):
+    return [[(x, y + .030 * lerp(1.80, 1.92, z) * (y > 0), zz + dz + .018 * max(0, y / .13) * lerp(1.7, 1.9, z)) for x, y, zz in ell(z, rx * k, ry * k, 0, cy, 18, -math.pi / 2 + g, 1.5 * math.pi - g)] for z, rx, ry, cy, g in HOOD]
+outer = hood(1)
+p.loft(outer, COAT2, mat='Cloth', closed=False, ring_lines=('start',), lines=(0, 4, 9, 13, 17), cap1=True)
+p.loft(hood(.94, -.006), LINING, mat='Cloth', closed=False, flip=True)
+for side in (0, -1):                 # woven border round the opening
+    for u, v in zip(outer[1:], outer[2:]):
+        p.beam(u[side], v[side], .012, .010, BRASS)
 # ---- the Chronos Core, carried on his back
 p.weight = only('core')
 with p.push(at(0, .165, 1.34) @ rot(180)):
