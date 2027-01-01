@@ -183,7 +183,127 @@ move('lantern', 'flash', 'FLASH', (850, 200, 650), 0, 0, reach=9.0, arc=100.0)
 move('whistle', 'whistle', 'CALL', (1000, 300, 600), 0, 0, reach=26.0)
 M_ = lambda n: 'resources/moves/%s.tres' % n
 resource('resources/enemies/watchman.tres', 'EnemyDefinition', 'enemies/enemy_definition', [(k, M_(v)) for k, v in dict(combo='truncheon_1', greeting='salute', special='lantern', call='whistle').items()],
-         id='&"watchman"', title='"THE BROKEN WATCHMAN"', health=170.0, poise=80.0, rest_min=.8, rest_max=1.6, hurry=4.0, **{k: 'ExtResource("%s")' % k for k in ('combo', 'greeting', 'special', 'call')})
+         id='&"watchman"', title='"THE BROKEN WATCHMAN"', health=170.0, poise=110.0, rest_min=.8, rest_max=1.6, hurry=4.0, **{k: 'ExtResource("%s")' % k for k in ('combo', 'greeting', 'special', 'call')})
+
+# ------------------------------------------------- helpers for other places
+def puzzle(name, title, steps, hints, done, after='', done_hint=''):
+    resource('resources/puzzles/%s.tres' % name, 'PuzzleDefinition', 'puzzles/puzzle_definition', id='&"%s"' % name, title='"%s"' % title, after_fact='&"%s"' % after,
+             steps='Array[StringName]([%s])' % ', '.join('&"%s"' % v for v in steps), hints='PackedStringArray(%s)' % ', '.join('"%s"' % v for v in hints), completion_fact='&"%s"' % done, done_hint='"%s"' % done_hint)
+def puzzles(*names):
+    for nm in names: q.node('Puzzle_' + nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % nm, 'Resource'))
+def wall_text(name, parent, tr, text, size, colour):
+    q.node(name, parent, 'Label3D', transform=tr, text='"%s"' % text, font=q.res('res://assets/fonts/paradox_scratch.ttf', 'FontFile'), font_size=size, pixel_size=.005, outline_size=5, modulate='Color(%s, 1)' % colour, outline_modulate='Color(%s, 1)' % colour, shaded='false')
+WEAPON = 'res://assets/weapons/escapement.glb'
+
+# --------------------------------------------------- the awakening chamber
+q = Scene()
+q.node('AwakeningChamber', None, 'Node3D', paths=('cradle', 'door', 'door_use'), script=SC(q, 'core/chamber'), id='&"chamber"', title='"THE AWAKENING CHAMBER"', fall_limit=-6.0,
+       cradle='NodePath("Core/TakeCore")', door='NodePath("Hinge")', door_use='NodePath("DoorPresent/OpenDoor")')
+TO = SC(q, 'timeline/temporal_object'); ball = q.subres('SphereShape3D', radius=.5)
+q.node('Spawns', '.', 'Node3D'); q.node('start', 'Spawns', 'Marker3D', transform=T(-1.4, .03, -.9, -60))
+pair('Room', E_ % 'chamber_%s', T())
+light('Window', '.', T(2.7, 2.3, -2.2), '0.62, 0.74, 1', 1.3, 6.5)
+light('Lamp', era('LampPast', PAST), T(.2, 2.6, -.4), '1, 0.70, 0.36', .55, 7.5)
+light('Ember', era('LampPresent', PRESENT), T(-2.6, 2.4, 1.6), '1, 0.55, 0.28', 1.5, 7.0)
+q.node('Hinge', '.', 'Node3D', transform=T(2.84, 0, 3.62)); q.node('Model', 'Hinge', inst=P_ % 'chamber_door', transform=T(-.64, 0, 0))
+c = era('Core', PRESENT, unless='core_taken', tr=T(2.6, 1.18, -.9))
+h = q.node('Floating', c, 'Node3D', script=SC(q, 'core/adrift'), height=.025, turn=2.0); q.node('Model', h, inst=P_ % 'core')
+light('Glow', c, T(0, .1, .3), '1, 0.74, 0.36', 1.6, 3.2)
+use('TakeCore', c, T(0, 0, .1), prompt='REACH FOR IT', says="YOU KNOW ME. THAT MAKES ONE OF US.", sets_fact='core_taken', unless_fact='core_taken')
+dn = era('DoorPresent', PRESENT); use('OpenDoor', dn, T(2.2, 1.1, 3.35), prompt='OPEN THE DOOR', needs_fact='chamber_unlocked', refusal="RUSTED SHUT. IT HAS BEEN LOCKED A VERY LONG TIME. NOT ALWAYS.", sets_fact='chamber_left')
+dp = era('DoorPast', PAST)
+use('TurnKey', dp, T(2.2, 1.1, 3.35), prompt='TURN THE KEY', says="UNLOCKED. LET US SEE WHETHER IT REMEMBERS.", sets_fact='chamber_unlocked', unless_fact='chamber_unlocked')
+dq = era('DoorPastOpen', PAST, needs='chamber_unlocked'); use('Listen', dq, T(2.2, 1.1, 3.35), prompt='OPEN THE DOOR', says="THERE IS SOMEONE WALKING ON THE OTHER SIDE. THEY WALK THE WAY I DO.")
+n = era('LooksPresent', PRESENT)
+wall_text('Message', n, T(-.72, 2.35, -3.40), 'NOT THE\\nCENTRE', 78, '0.30, 0.62, 0.42')
+use('Marks', n, T(-3.1, 1.3, -2.1), prompt='COUNT THE MARKS', says="FORTY. MY HAND KNOWS HOW LONG EACH ONE TAKES.")
+use('Clock', n, T(.6, 1.3, -2.55), prompt='LOOK AT THE CLOCK', says="ELEVEN FIFTY-TWO. IT DOES NOT FEEL LIKE ELEVEN FIFTY-TWO.")
+n = era('LooksPast', PAST)
+use('Desk', n, T(.35, 1.0, -2.5), prompt='READ THE DESK', says="TWO PEOPLE HAVE WRITTEN ON THIS PAGE. ONE OF THEM HAS MY HAND.")
+use('Cot', n, T(-3.1, .7, -2.0), prompt='LOOK AT THE COT', says="A BOOK UNDER THE PILLOW. THE SAME PAGE TURNED DOWN TWICE.")
+use('Sun', era('SunBoth', 3), T(4.1, .98, 1.6), prompt='LOOK AT THE DRAWING', says="A SUN, IN CHALK. WHOEVER DREW IT CAME UP TO MY BELT.")
+puzzle('first_hour', 'THE SAME ROOM', ['core_taken', 'chamber_unlocked', 'chamber_left'], ['LOOK AROUND', 'THE DOOR WAS NOT ALWAYS RUSTED SHUT', 'GO OUT'], 'first_hour_solved')
+puzzles('first_hour')
+q.save('scenes/environments/awakening_chamber.tscn')
+
+# ------------------------------------------------------------ the pendulum
+d = Scene()
+d.node('Pendulum', None, 'Node3D', paths=('step', 'rods'), script=SC(d, 'puzzles/pendulum'), step='NodePath("Step")', rods='NodePath("Rods")')
+d.node('Rods', '.', 'Node3D'); d.node('Model', 'Rods', inst=P_ % 'pendulum_rods')
+d.node('Step', '.', 'AnimatableBody3D', collision_layer=1, collision_mask=0, transform=T(0, -12.85, 0)); d.node('Model', 'Step', inst=P_ % 'pendulum_step')
+d.node('Shape', 'Step', 'CollisionShape3D', transform=T(0, -.1, 0), shape=d.subres('BoxShape3D', size='Vector3(2.1, 0.2, 1.9)'))
+d.save('scenes/objects/pendulum.tscn')
+
+# ------------------------------------------------------- inside the tower
+F1, F2, F3, F4 = 4.5, 9.0, 13.5, 18.0
+q = Scene()
+q.node('TowerInterior', None, 'Node3D', paths=('exit', 'pendulum', 'wheel', 'dial_light'), script=SC(q, 'core/tower'), id='&"tower"', title='"THE CLOCK TOWER"', fall_limit=-9.0, ambient=2.2,
+       exit='NodePath("Exit")', pendulum='NodePath("Pendulum")', wheel='NodePath("Drive/Wheel")', dial_light='NodePath("DialLight")')
+TO = SC(q, 'timeline/temporal_object'); ball = q.subres('SphereShape3D', radius=.5); SPIN = SC(q, 'core/spin')
+q.node('Spawns', '.', 'Node3D')
+q.node('door', 'Spawns', 'Marker3D', transform=T(0, .05, 9.3)); q.node('floor1', 'Spawns', 'Marker3D', transform=T(6.8, F1 + .05, -3, 90))
+q.node('floor2', 'Spawns', 'Marker3D', transform=T(-7, F2 + .05, -5.2, -90)); q.node('floor3', 'Spawns', 'Marker3D', transform=T(4, F3 + .05, -5, -90)); q.node('floor4', 'Spawns', 'Marker3D', transform=T(0, F4 + .05, 2, 180))
+pair('Walls', E_ % 'tower_in_%s', T())
+pd = era('DoorPast', PAST); q.node('Model', pd, inst=P_ % 'tower_door_past', transform=T(0, 0, 11.35, 180))
+q.node('Stop', pd, 'StaticBody3D', transform=T(0, 2, 11.4)); q.node('Shape', pd + '/Stop', 'CollisionShape3D', shape=q.subres('BoxShape3D', size='Vector3(4, 4, 0.4)'))
+use('TryDoor', pd, T(0, 1.3, 10.6), prompt='TRY THE DOOR', says="BARRED. I REMEMBER THE OTHER SIDE OF THIS.")
+q.node('Exit', '.', 'Area3D', transform=T(0, 1.8, 11.5), collision_layer=0, collision_mask=4); q.node('Shape', 'Exit', 'CollisionShape3D', shape=q.subres('BoxShape3D', size='Vector3(3.8, 3.4, 1.0)'))
+WARM, COLD = '1, 0.62, 0.28', '0.62, 0.72, 1'
+for i, (x, y, z) in enumerate([(5.6, 3.1, 6.6), (-5.6, 3.1, 6.6), (6.9, 7.3, -2.5), (-7.4, 7.3, 4.6), (5.6, 11.8, 3.6), (-5.6, 11.8, 3.2), (5.6, 16.3, -3.4)]):
+    for nm, f in (('Past', PAST), ('Present', PRESENT)):
+        if nm == 'Present' and i in (4, 5): continue
+        n = era('Lamp%d%s' % (i, nm), f, tr=T(x, y, z)); q.node('Model', n, inst=P_ % 'corona', transform=T(s=.55))
+        light('Light', n, T(0, -.1, 0), WARM, 3.2 if nm == 'Past' else 2.8, 10.0)
+light('SkyLight', era('SkyIn', PRESENT), T(-6.5, 14, -6), COLD, 2.4, 11)
+light('SkyLight3', era('SkyIn3', PRESENT), T(-3.5, 16.2, -3.6), COLD, 2.6, 12)
+q.node('DialLight', '.', 'OmniLight3D', transform=T(0, 21, 7.6), light_color='Color(1, 0.72, 0.34, 1)', light_energy=2.5, omni_range=12.0, omni_attenuation=1.2)
+for i, (sz, x, y, z, ry, v) in enumerate([('large', -7.3, 2.6, -7.3, 45, 14), ('medium', 7.5, 7.3, -7.5, -45, -24), ('large', 7.3, 11.4, -7.3, -45, 12), ('large', 7.3, 16.0, 7.3, -135, 12)]):
+    for nm, f in (('Past', PAST), ('Present', PRESENT)):
+        g = q.node('Turning', era('Gear%d%s' % (i, nm), f, tr=T(x, y, z, ry)), 'Node3D', script=SPIN, degrees_per_second=v, stall='true' if nm == 'Present' else 'false')
+        q.node('Model', g, inst=P_ % 'gear_%s' % sz)
+# ---- the Escapement, standing in the floor, and the Watchman on the stair
+n = era('Fallen', PRESENT, unless='escapement_taken', tr=T(0, 0, 5.6))
+q.node('Hand', n, inst=WEAPON, transform=T(0, .62, 0, 20, 7, 170, 1.25)); light('Glow', n, T(0, 1.2, .5), '1, 0.8, 0.45', 1.5, 3.5)
+use('Take', n, T(0, 1.1, 0), prompt='TAKE HOLD OF IT', says="A CLOCK'S HAND, FROM SOMEWHERE ABOVE. IT DOES NOT WANT HOLDING. IT FOLLOWS.", sets_fact='escapement_taken', unless_fact='escapement_taken')
+q.node('Wound', era('WoundPresent', PRESENT, tr=T(0, 0, 5.6)), inst=P_ % 'wound')
+MAN = 'res://scenes/enemies/watchman.tscn'
+n = era('Watch', PAST)
+q.node('OnTheStair', n, inst=MAN, transform=T(6.9, .05, 4.6, 110), fact='&"watchman_1_fallen"', greets='true')
+q.node('OnHisRound', n, inst=MAN, transform=T(5.6, F2 + .05, 4.4, 0), fact='&"watchman_2_fallen"', beat_points='PackedVector3Array(0, 0, 0, 0, 0, -8.4, -1.4, 0, -9.6, -1.4, 0, 0)')
+gs = era('StairGate', PAST, tr=T(9.73, 0, 3.78)); g = q.node('Lift', gs, 'Node3D', script=SC(q, 'core/riser'), fact='&"watchman_1_fallen"'); q.node('Model', g, inst=P_ % 'grille')
+# ---- the pendulum and its brake
+q.node('Pendulum', '.', inst='res://scenes/objects/pendulum.tscn', transform=T(0, 17, 0), needs_fact='&"pendulum_started"')
+def console(name, x, y, z, ry, flags=3):
+    for nm, f in (('Past', PAST), ('Present', PRESENT)):
+        if flags & f: 
+            n = era(name + nm, f, tr=T(x, y, z, ry)); q.node('Model', n, inst=P_ % ('console_' + nm.lower())); q.node('Lever', n, inst=P_ % 'lever', transform=T(0, .84, 0, 0, 0, -24))
+console('Brake', 6.4, F1, -4.4, 90)
+use('Release', 'BrakePast', T(0, 1.0, .5), prompt='RELEASE THE BRAKE', says="IT HAS A RHYTHM. SO HAS THIS THING ON MY CHEST.", sets_fact='pendulum_started', unless_fact='pendulum_started', animation='pull', acts_at=1.0)
+use('Stuck', 'BrakePresent', T(0, 1.0, .5), prompt='RELEASE THE BRAKE', says="ONE LUMP OF RUST. IT LAST MOVED WHEN SOMEBODY CARED.", unless_fact='pendulum_started')
+# ---- the lift
+q.node('LiftWorks', '.', 'Node3D', paths=('cage', 'wreck', 'lever'), script=SC(q, 'puzzles/lift'), cage='NodePath("Past/Cage")', wreck='NodePath("Present/Wreck")', lever='NodePath("../WinchPast/Pull")')
+n = era('Past', PAST, 'LiftWorks')
+q.node('Cage', n, 'AnimatableBody3D', transform=T(0, F2, -8), collision_layer=1, collision_mask=0); q.node('Model', n + '/Cage', inst=P_ % 'lift'); q.node('Cable', n + '/Cage', inst=P_ % 'cable', transform=T(0, 2.9, 0))
+q.node('LandingGate', n, inst=P_ % 'grille', transform=T(0, F3, -6.35, 0, 0, 0))
+n = era('Present', PRESENT, 'LiftWorks')
+q.node('Wreck', n, 'Node3D', transform=T(0, F2, -8)); q.node('Model', n + '/Wreck', inst=P_ % 'lift_wreck'); q.node('Cable', n + '/Wreck', inst=P_ % 'cable', transform=T(.2, .1, .1, 0, 0, 2))
+console('Winch', 3.0, F2, -4.6, 180)
+use('Pull', 'WinchPast', T(0, 1.0, .5), prompt='PULL THE LIFT LEVER', animation='pull', acts_at=1.0)
+use('Stuck', 'WinchPresent', T(0, 1.0, .5), prompt='PULL THE LIFT LEVER', says="RUSTED WHERE IT STOOD. SO IS THE LIFT.")
+# ---- the drive of the great clock
+dv = q.node('Drive', '.', 'Node3D', transform=T(0, F4, 6.6, 180)); q.node('Model', dv, inst=P_ % 'drive')
+q.node('Wheel', dv, 'Node3D', transform=T(0, 1.35, 1.0)); q.node('Model', dv + '/Wheel', inst=P_ % 'winding_wheel')
+use('Wind', dv, T(0, 1.2, 1.3), prompt='WIND THE CLOCK', sets_fact='clock_restored', unless_fact='clock_restored', animation='pull', acts_at=1.0)
+for i, (sz, x, y, z, v) in enumerate([('large', -4.6, 20.6, 8.9, 14), ('medium', -2.0, 19.3, 8.9, -24), ('large', 4.9, 20.2, 8.9, -14)]):
+    for nm in ('Past', 'Present'):
+        g = q.node('Turning', era('Movement%d%s' % (i, nm), PAST if nm == 'Past' else PRESENT, tr=T(x, y, z, 180)), 'Node3D', script=SPIN, degrees_per_second=v, **({} if nm == 'Past' else dict(needs_fact='&"clock_restored"')))
+        q.node('Model', g, inst=P_ % 'gear_%s' % sz)
+puzzle('watchman_stair', 'THE STAIR', ['escapement_taken', 'watchman_1_fallen'], ['SOMETHING IS STANDING IN THE FLOOR', 'THERE WAS A STAIR HERE ONCE'], 'stair_solved')
+puzzle('frozen_pendulum', 'THE FROZEN PENDULUM', ['pendulum_started', 'pendulum_crossed'], ['GO UP. FIND WHAT HOLDS THE PENDULUM', 'HOLD THE PENDULUM STILL, AND CROSS'], 'pendulum_solved', after='stair_solved')
+puzzle('suspended_lift', 'THE SUSPENDED LIFT', ['lift_solved'], ['THE LIFT HANGS WHERE IT WAS LEFT'], 'lift_done', after='pendulum_solved')
+puzzle('wind_clock', 'THE GREAT CLOCK', ['clock_restored'], ['WIND THE CLOCK'], 'clock_done', after='lift_done')
+puzzles('watchman_stair', 'frozen_pendulum', 'suspended_lift', 'wind_clock')
+q.save('scenes/environments/tower_interior.tscn')
 
 # ---------------------------------------------------------------- player
 p = Scene()
@@ -244,7 +364,7 @@ u.node('Dial', '.', 'Control', **full, script=SC(u, 'ui/core_dial'))
 u.node('Hint', '.', 'Label', anchors_preset=1, anchor_left=1.0, anchor_right=1.0, offset_left=-760.0, offset_top=34.0, offset_right=-40.0, offset_bottom=64.0, theme=theme, theme_override_font_sizes__font_size=24, horizontal_alignment=2)
 u.node('Controls', '.', 'Label', anchors_preset=7, anchor_left=.5, anchor_top=1.0, anchor_right=.5, anchor_bottom=1.0, offset_left=-600.0, offset_top=-58.0, offset_right=600.0, offset_bottom=-28.0, theme=theme, theme_override_font_sizes__font_size=22, text='"W A S D  WALK     SHIFT  RUN     SPACE  JUMP     E  USE     Q  CHRONOS CORE"', horizontal_alignment=1)
 u.node('Prompt', '.', 'Control', **full, script=SC(u, 'ui/prompt'))
-u.node('Words', '.', 'Control', anchors_preset=12, anchor_top=1.0, anchor_right=1.0, anchor_bottom=1.0, offset_top=-215.0, offset_bottom=-140.0, mouse_filter=2, script=SC(u, 'ui/word_strip'))
+u.node('Words', '.', 'Control', anchors_preset=12, anchor_top=1.0, anchor_right=1.0, anchor_bottom=1.0, offset_top=-262.0, offset_bottom=-187.0, mouse_filter=2, script=SC(u, 'ui/word_strip'))
 u.node('Veil', '.', 'ColorRect', **full, color='Color(0.02, 0.016, 0.02, 1)')
 def centred(par, name, y, size, text):
     u.node(name, par, 'Label', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-800.0, offset_top=y, offset_right=800.0, offset_bottom=y + size * 1.3, theme=theme, theme_override_font_sizes__font_size=size, text='"%s"' % text, horizontal_alignment=1)

@@ -190,6 +190,7 @@ func _on_hint(text: String) -> void:
 
 func _on_unlocked(ability: StringName) -> void:
 	controls.text = {
+		&"escapement": "LEFT MOUSE  STRIKE     RIGHT MOUSE  THE HOUR STROKE     SPACE  SKIP A SECOND",
 		ChronosManager.REWIND: "R  REWIND.  STAND NEAR WHAT MOVED, AND CALL IT BACK",
 		ChronosManager.TIMELINE_SHIFT: "Q  SHIFT.  THE SAME PLACE, IN ANOTHER TIME",
 		ChronosManager.FREEZE: "C  FREEZE.  HOLDS ONE MOVING THING STILL.  C AGAIN LETS IT GO",

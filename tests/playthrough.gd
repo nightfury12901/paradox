@@ -1,9 +1,10 @@
 extends Node
 ## Plays the slice start to finish through the real controls, checking each step.
-## -- --part=1 (gear and winch), 2 (crossing the bridge) or 3 (gate and ending); run them all at once.
+## -- --part=1 (gear and winch), 2 (crossing the bridge), 3 (the gate),
+## 4 (the chamber), 5 (the stair and the pendulum) or 6 (the lift and the clock); run them all at once.
 ## -- --film=folder also saves pictures at the important moments.
 
-var main: Node
+var main: World
 var player: Player
 var cam: CameraRig
 var film := ""
@@ -19,7 +20,10 @@ func _ready() -> void:
 		if arg.begins_with("--part="): part = int(arg)
 	if film: DirAccess.make_dir_recursive_absolute("res://" + film)
 	GameManager.message.connect(func(t: String, _s: float) -> void: said = t)
-	GameManager.start_place = &"square"
+	GameManager.start_place = {4: &"chamber", 5: &"tower", 6: &"tower"}.get(part, &"square")
+	GameManager.start_spawn = {5: &"door", 6: &"floor2"}.get(part, &"start")
+	if part == 6:
+		for fact: StringName in [&"escapement_taken", &"watchman_1_fallen", &"watchman_2_fallen", &"stair_solved", &"pendulum_started", &"pendulum_crossed", &"pendulum_solved"]: TimelineManager.set_fact(fact)
 	main = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	player = main.get_node("Player")
@@ -28,6 +32,10 @@ func _ready() -> void:
 	if part < 2: await shot("01_title")
 	await wait(3.3)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	match part:
+		4: await chamber()
+		5: await stair_and_pendulum()
+		6: await lift_and_clock()
 	if part < 2: await gear_and_winch()
 	if part == 0 or part == 2: await crossing()
 	if part == 0 or part == 3: await two_of_you()
@@ -53,6 +61,23 @@ func gear_and_winch() -> void:
 		await get_tree().physics_frame
 	await wait(0.4)
 	check("is rewound to firm ground", player.is_on_floor() and player.global_position.z > -2.0 and player.global_position.y > -0.5)
+	# Nor can it be jumped.
+	await walk(Vector3(0, 0, 2.5))
+	cam.yaw = 0.0
+	Input.action_press("run")
+	guard = 0
+	while player.global_position.z > -1.5 and guard < 300:
+		steer(Vector3(0, 0, -14)); guard += 1
+		await get_tree().physics_frame
+	await press("leap", 0.0)
+	guard = 0
+	while not player.rewinding and guard < 240:
+		steer(Vector3(0, 0, -14)); guard += 1
+		await get_tree().physics_frame
+	release()
+	check("nor can he jump it", player.rewinding)
+	while player.rewinding: await get_tree().physics_frame
+	await wait(0.4)
 	# The gear.
 	await walk(Vector3(6.9, 0, 5.7))
 	cam.yaw = 0.35
@@ -125,7 +150,7 @@ func crossing() -> void:
 	check("bridge carries him in the past", player.global_position.z < -14.0 and player.global_position.y > -0.5)
 	await walk(Vector3(0, 0, -18.6))
 	await walk(Vector3(0, 0, -24), false, 1.5)
-	check("door is barred in the past", player.global_position.z < -18.9 and player.global_position.z > -20.2 and player.global_position.y > 0.7 and not main.get("_ending"))
+	check("door is barred in the past", player.global_position.z < -18.9 and player.global_position.z > -20.2 and player.global_position.y > 0.7 and main.place.id == &"square")
 	await shot("10_barred")
 	await walk(Vector3(0, 0, -15.6))
 	# Home, standing on ground that must still be there.
@@ -141,7 +166,7 @@ func crossing() -> void:
 	await walk(Vector3(0, 0, -15.5), true)
 	await shot("12_open_door")
 	await walk(Vector3(0, 0, -24), false, 3.0)
-	check("gate bars the tower", player.global_position.z > -20.0 and player.global_position.y > 0.7 and not main.get("_ending"))
+	check("gate bars the tower", player.global_position.z > -20.0 and player.global_position.y > 0.7 and main.place.id == &"square")
 
 
 func two_of_you() -> void:
@@ -190,12 +215,189 @@ func two_of_you() -> void:
 	await walk(Vector3(0, 0, -16.2), true)
 	await shot("18_gate_up")
 	await walk(Vector3(0, 0, -20.9), false, 5.0)
-	check("entering the tower ends the chapter", main.get("_ending"))
-	await wait(7.0)
-	await shot("13_clock")
-	await wait(4.5)
+	await wait(2.5)
+	check("the doorway leads into the tower", main.place.id == &"tower" and player.global_position.z > 3.0 and player.is_on_floor())
+
+
+## ---- the first room
+
+func chamber() -> void:
+	check("he wakes held, with no Core", GameManager.scene_held and not ChronosManager.has(ChronosManager.TIMELINE_SHIFT) and not main.hud.dial.visible)
+	await shot("20_wake")
+	while player.busy: await get_tree().process_frame
+	check("and is given back", not GameManager.scene_held and player.is_on_floor())
+	await press("chronos", 0.5)
+	check("no shift without the Core", TimelineManager.era == TimelineManager.Era.PRESENT and not TimelineManager.shifting)
+	await walk(Vector3(2.2, 0, 2.2))
+	check("the door is offered", player.focus != null and player.focus.prompt == "OPEN THE DOOR")
+	await press("interact", 1.4)
+	check("and refuses", said.begins_with("RUSTED SHUT") and main.place.id == &"chamber")
+	await walk(Vector3(2.2, 0, 0.2))
+	cam.yaw = -0.3
+	check("the Core is offered", player.focus != null and player.focus.prompt == "REACH FOR IT")
+	await shot("21_core")
+	await press("interact", 4.0)
+	check("it is his, and he can shift", TimelineManager.has_fact(&"core_taken") and ChronosManager.has(ChronosManager.TIMELINE_SHIFT) and main.hud.dial.visible)
+	await press("chronos", 0.9)
+	await settle()
+	check("the same room, before", TimelineManager.era == TimelineManager.Era.PAST)
+	await shot("22_before")
+	await walk(Vector3(2.2, 0, 2.2))
+	check("there is a key", player.focus != null and player.focus.prompt == "TURN THE KEY")
+	await press("interact", 1.4)
+	check("it turns", TimelineManager.has_fact(&"chamber_unlocked"))
+	await press("interact", 1.4)
+	check("but he cannot go out into the past", said.begins_with("THERE IS SOMEONE") and main.place.id == &"chamber")
+	await press("chronos", 0.9)
+	await settle()
+	check("the way is open now", player.focus != null and player.focus.prompt == "OPEN THE DOOR")
+	await press("interact", 1.0)
+	await shot("23_door")
+	await wait(3.0)
+	check("he stands in the square", main.place.id == &"square" and player.global_position.z > 20.0 and not player.busy)
+	await shot("24_square")
+
+
+## ---- inside the tower
+
+func stair_and_pendulum() -> void:
+	check("he cannot fight yet", not player.spells.armed())
+	await shot("30_tower")
+	await walk(Vector3(0, 0, 7.0))
+	check("the hand stands in the floor", player.focus != null and player.focus.prompt == "TAKE HOLD OF IT")
+	await shot("31_escapement")
+	await press("interact", 1.4)
+	check("it follows him", player.spells.armed())
+	await press("chronos", 0.9)
+	await settle()
+	var gate: Node3D = main.get_node("Tower/StairGate/Lift")
+	check("the stair is shut", gate.position.y < 0.1)
+	await duel(main.get_node("Tower/Watch/OnTheStair"))
+	await wait(3.0)
+	check("the stair is open", gate.position.y > 3.0 and not CombatManager.in_fight)
+	await walk(Vector3(7.4, 0, 5.6), true)
+	await walk(Vector3(9.7, 0, 4.7))
+	await shot("33_stair")
+	await walk(Vector3(9.7, 0, -4.6), true)
+	check("he climbs to the first floor", player.global_position.y > 4.4)
+	await walk(Vector3(7.5, 0, -5.2), true)
+	await walk(Vector3(7.1, 0, -4.4))
+	check("the brake is offered", player.focus != null and player.focus.prompt == "RELEASE THE BRAKE")
+	check("freeze is not known yet", not ChronosManager.has(ChronosManager.FREEZE))
+	await press("interact", 2.6)
+	check("the pendulum runs, and freeze is learned", main.place.pendulum.running and ChronosManager.has(ChronosManager.FREEZE))
+	await wait(6.0)
+	await walk(Vector3(6.6, 0, 0))
+	cam.yaw = PI / 2
+	await shot("34_pendulum")
+	var p: Pendulum = main.place.pendulum
+	while p.swing() < 0.985: await get_tree().physics_frame
+	await press("freeze", 0.5)
+	check("it is held at the near side", ChronosManager.frozen == p)
+	await shot("35_held")
+	steer(Vector3(-10, 0, 0))
+	while player.global_position.x > 5.6: await get_tree().physics_frame
+	await press("leap", 0.0)
+	while player.global_position.x > p.step.global_position.x + 0.3: await get_tree().physics_frame
+	release()
+	await wait(0.6)
+	check("he stands on it", player.is_on_floor() and player.global_position.y < 5.0 and player.global_position.y > 3.5)
+	await press("freeze", 0.0)
+	while p.swing() > -0.96: await get_tree().physics_frame
+	await shot("36_far_side")
+	steer(Vector3(-10, 0, 0))
+	await press("leap", 0.9)
+	release()
+	await wait(1.4)
+	check("he steps off on the west side", TimelineManager.has_fact(&"pendulum_crossed") and player.global_position.x < -5.2)
+	await walk(Vector3(-7.4, 0, 5.2), true)
+	await walk(Vector3(-9.7, 0, 4.6))
+	await walk(Vector3(-9.7, 0, -4.7), true)
+	await wait(0.8)
+	check("and up to the second floor", player.global_position.y > 8.9 and player.is_on_floor() and player._anim.current_animation == "idle")
+	await shot("37_second_floor")
+
+
+## A quarter of a second's notice, like a person. Darts from range, the blow sent back when it glints.
+func duel(w: Enemy) -> void:
+	var seen: Array[float] = []
+	var on_glint := func(_e: Enemy) -> void: seen.append(0.0)
+	CombatManager.glint.connect(on_glint)
+	var t := 0.0
+	var rest := 0.0
+	var lowest := 5
+	var pictured := false
+	while t < 45.0 and w.state != Enemy.State.DEAD and not player.rewinding:
+		await get_tree().physics_frame
+		t += 1.0 / 60.0
+		rest -= 1.0 / 60.0
+		lowest = mini(lowest, CombatManager.numerals)
+		for i in seen.size(): seen[i] += 1.0 / 60.0
+		if not seen.is_empty() and seen[0] > 0.22:
+			seen.pop_front()
+			player.spells.ask(&"strike")
+			rest = 0.3
+			if not pictured:
+				pictured = true
+				await shot("32_duel")
+		elif rest <= 0.0 and CombatManager.in_fight and not player.spells.acting():
+			player.spells.ask(&"finish" if player.spells.open_enemy() else &"strike")
+			rest = 0.45
+	CombatManager.glint.disconnect(on_glint)
+	check("the Watchman on the stair falls (%.0f s, %d numerals at worst)" % [t, lowest], w.state == Enemy.State.DEAD)
+
+
+func lift_and_clock() -> void:
+	check("the stair to the third floor is gone: the lift hangs low", main.place.get_node("LiftWorks/Present/Wreck").position.y < 9.1)
+	await press("chronos", 0.9)
+	await settle()
+	await walk(Vector3(3.0, 0, -3.9), true)
+	check("the lever is offered", player.focus != null and player.focus.prompt == "PULL THE LIFT LEVER")
+	cam.yaw = 0.6
+	await press("interact", 2.6)
+	for i in 2: await press("interact", 2.6)
+	check("three pulls bring it round again", not TimelineManager.has_fact(&"lift_mid") and not TimelineManager.has_fact(&"lift_high"))
+	await press("interact", 4.6)
+	await shot("40_lift")
+	check("one more leaves it between floors", TimelineManager.has_fact(&"lift_mid") and absf(main.place.get_node("LiftWorks/Past/Cage").position.y - 11.1) < 0.05)
+	await press("chronos", 0.9)
+	await settle()
+	await walk(Vector3(0, 0, -4.6))
+	cam.yaw = 0.0
+	await shot("41_wreck")
+	await climb(Vector3(0, 0, -12), 11.0)
+	check("he climbs on to the wreck", player.global_position.y > 11.0 and player.is_on_floor())
+	await walk(Vector3(0, 0, -7.9))
+	cam.yaw = PI
+	await climb(Vector3(0, 0, 0), 13.4)
+	check("and from it to the third floor", player.global_position.y > 13.4 and TimelineManager.has_fact(&"lift_solved"))
+	await shot("42_third_floor")
+	await walk(Vector3(1.5, 0, -5.4))
+	await walk(Vector3(7.6, 0, -5.4), true)
+	await walk(Vector3(9.5, 0, -5.0))
+	await walk(Vector3(9.7, 0, 4.0), true)
+	check("up the last stair", player.global_position.y > 17.9)
+	await walk(Vector3(6, 0, 3.0), true)
+	await walk(Vector3(0, 0, 4.4), true)
+	cam.yaw = PI
+	check("the wheel is offered", player.focus != null and player.focus.prompt == "WIND THE CLOCK")
+	await shot("43_drive")
+	await press("interact", 5.0)
+	check("the clock is wound", TimelineManager.has_fact(&"clock_restored"))
+	await shot("44_dial")
+	await wait(6.5)
 	check("end page appears", main.get_node("HUD/End").visible)
-	await shot("14_end")
+	await shot("45_end")
+
+
+func climb(towards: Vector3, height: float) -> void:
+	for tries in 3:
+		steer(towards)
+		await wait(0.35)
+		steer(towards)
+		await press("leap", 1.9)
+		release()
+		if player.global_position.y > height and player.is_on_floor(): return
 
 
 func check(what: String, ok: bool) -> void:

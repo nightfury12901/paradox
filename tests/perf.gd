@@ -1,18 +1,22 @@
 extends Node
-## Frame rate with the limiter off, at the heaviest views. Run alone.
+## Frame rate with the limiter off, at the heaviest views. Run alone. -- --place=tower for the rooms
 
 func _ready() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	GameManager.start_place = &"square"
+	var views: Array = [["start, present", Vector3(1, 0.05, 21), 0.05, 1], ["start, past", Vector3(1, 0.05, 21), 0.05, 0], ["whole square from the bridge", Vector3(1, 0.05, 1), PI, 1], ["during a shift", Vector3(1, 0.05, 21), 0.05, 1]]
+	if "--place=tower" in OS.get_cmdline_user_args():
+		GameManager.start_place = &"tower"
+		views = [["tower door, present", Vector3(0, 0.05, 9), 0.0, 1], ["tower door, past", Vector3(0, 0.05, 9), 0.0, 0], ["second floor, present", Vector3(-7, 9.05, -5), -1.6, 1], ["during a shift", Vector3(0, 0.05, 9), 0.0, 1]]
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	var cam: CameraRig = main.get_node("CameraRig")
 	var player: Player = main.get_node("Player")
 	await get_tree().create_timer(5.0).timeout
 	print("GPU ", RenderingServer.get_video_adapter_name(), "  ", get_viewport().get_visible_rect().size, " window ", DisplayServer.window_get_size())
-	for v: Array in [["start, present", 21.0, 0.05, 1], ["start, past", 21.0, 0.05, 0], ["whole square from the bridge", 1.0, PI, 1], ["during a shift", 21.0, 0.05, 1]]:
+	for v: Array in views:
 		tm_set(v[3])
-		player.global_position = Vector3(1, 0.05, v[1])
+		player.global_position = v[1]
 		cam.yaw = v[2]
 		await get_tree().create_timer(0.6).timeout
 		if v[0] == "during a shift": TimelineManager.shift_to(TimelineManager.Era.PAST, player.global_position)

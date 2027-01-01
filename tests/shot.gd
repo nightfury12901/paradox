@@ -1,5 +1,5 @@
 extends Node
-## Takes pictures of the real game. -- --shots=name:x,y,z,yaw,pitch[,era];...  --out=folder
+## Takes pictures of the real game. -- --shots=name:x,y,z,yaw,pitch[,era];...  --out=folder --place=tower --facts=a,b
 
 func _ready() -> void:
 	var out := "_captures"
@@ -9,6 +9,10 @@ func _ready() -> void:
 		if arg.begins_with("--out="): out = arg.trim_prefix("--out=")
 	DirAccess.make_dir_recursive_absolute("res://" + out)
 	GameManager.start_place = &"square"
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("--place="): GameManager.start_place = StringName(arg.trim_prefix("--place="))
+		if arg.begins_with("--facts="):
+			for f in arg.trim_prefix("--facts=").split(","): TimelineManager.set_fact(StringName(f))
 	var main: Node = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	await get_tree().create_timer(0.5).timeout

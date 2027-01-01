@@ -20,6 +20,8 @@ func _ready() -> void:
 
 
 func _on_history(fact: StringName) -> void:
+	if not GameManager.player:
+		return
 	var camera := GameManager.camera()
 	if fact == &"lever_pulled":
 		camera.look_at_point(Vector3(0, 1.5, -7), 4.4)
@@ -33,6 +35,8 @@ func _on_history(fact: StringName) -> void:
 
 
 func _on_shifted(era: int) -> void:
+	if not GameManager.player:
+		return
 	if not _shifted_once:
 		_shifted_once = true
 		GameManager.say("THE SAME SQUARE. THE SAME STONES. BEFORE.", 4.5)
