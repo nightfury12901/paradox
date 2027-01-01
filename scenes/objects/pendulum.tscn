@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/pendulum.gd" id="1"]
+[ext_resource type="PackedScene" path="res://assets/props/pendulum_rods.glb" id="2"]
+[ext_resource type="PackedScene" path="res://assets/props/pendulum_step.glb" id="3"]
+
+[sub_resource type="BoxShape3D" id="s1"]
+size = Vector3(2.1, 0.2, 1.9)
+
+[node name="Pendulum" type="Node3D" node_paths=PackedStringArray("step", "rods")]
+script = ExtResource("1")
+step = NodePath("Step")
+rods = NodePath("Rods")
+
+[node name="Rods" type="Node3D" parent="."]
+
+[node name="Model" parent="Rods" instance=ExtResource("2")]
+
+[node name="Step" type="AnimatableBody3D" parent="."]
+collision_layer = 1
+collision_mask = 0
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -12.85, 0)
+
+[node name="Model" parent="Step" instance=ExtResource("3")]
+
+[node name="Shape" type="CollisionShape3D" parent="Step"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+shape = SubResource("s1")

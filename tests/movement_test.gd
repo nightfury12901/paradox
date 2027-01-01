@@ -112,7 +112,7 @@ func ledges() -> void:
 	release()
 	check("and on to 2.2 m", player.global_position.y > O.y + 2.1 and player.is_on_floor())
 	box(Vector3(36, -0.5, 4), Vector3(6, 1, 12))
-	box(Vector3(36, 1.1, -4), Vector3(6, 2.2, 4))
+	box(Vector3(36, 1.5, -4), Vector3(6, 3.0, 4))
 	await put(Vector3(36, 0, -1.2))
 	Input.action_press("move_forward")
 	await frames(6)
@@ -124,7 +124,7 @@ func ledges() -> void:
 			hung = true
 			Input.action_release("move_forward")
 			break
-	check("from the ground he catches the edge of a 2.2 m wall", hung)
+	check("from the ground he catches the edge of a 3 m wall", hung)
 	cam.yaw = 0.9
 	await wait(0.6)
 	await shot("hang")
@@ -142,7 +142,7 @@ func ledges() -> void:
 	release()
 	cam.yaw = 0.0
 	await wait(1.4)
-	check("and pulls himself up", player.is_on_floor() and player.global_position.y > O.y + 2.1)
+	check("and pulls himself up", player.is_on_floor() and player.global_position.y > O.y + 2.9)
 	await put(Vector3(24, 0, 0))
 	Input.action_press("move_forward")
 	await wait(1.2)

@@ -44,7 +44,7 @@ def lancet(p, w, spring, rise, y, glow=.8, frame=.18, bars=2, mat='Glow'):
             p.box((0, -.06, k * .9), (w, .05, .05), DARK)
 
 
-def paving(p, x0, x1, y0, y1, size=1.0, hole=None, broken=0.0, tone=.25):
+def paving(p, x0, x1, y0, y1, size=1.0, hole=None, broken=0.0, tone=.25, under=True):
     rng = p.rng
     y = y0
     while y < y1:
@@ -74,7 +74,8 @@ def paving(p, x0, x1, y0, y1, size=1.0, hole=None, broken=0.0, tone=.25):
                     p.poly([(a[0], a[1], -.14), (b[0], b[1], -.14), b, a], v * .5, sharp=[False, False, True, False])
             x += w
         y += h
-    p.poly([(x0, y0, -.09), (x1, y0, -.09), (x1, y1, -.09), (x0, y1, -.09)], .07, sharp=[False] * 4)
+    if under:
+        p.poly([(x0, y0, -.09), (x1, y0, -.09), (x1, y1, -.09), (x0, y1, -.09)], .07, sharp=[False] * 4)
 
 
 def cliff(p, pts, depth=24, tone=.3, seed=3):
