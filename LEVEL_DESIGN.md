@@ -19,8 +19,8 @@ Legend: ⌚ restored clock (checkpoint) · ◆ hidden memory · ✎ research pag
 | Place | Size | Era difference | Main beats | Secrets |
 |---|---|---|---|---|
 | **A Awakening Chamber** | 9 × 7 | past: tidy, a cot in the corner | broken clock, desk, overturned chair, cradle with the Core, locked door, message in green: *NOT THE CENTRE* | forty marks; chalk sun at knee height ◆ |
-| **E Broken Bridge, C Clock Plaza** ⌚ *(square built)* | 60 × 70 | bridge, houses, sky | The Lost Gear, Broken Bridge, Two of You, Missing Clock Hand; ☠ 2 Ambush; ◐1 | lamplighter Tam; roof route ✎ |
-| **B Tower Interior** ⌚ | 5 floors, 22 across | present: floors missing; past: watched by Watchmen | ☠ 1 Watchman; Frozen Pendulum; Suspended Elevator; hub for all later returns | behind the second dial ◆ |
+| **E Broken Bridge, C Central Clock Plaza** ⌚ *(square built)* | 60 × 70 | bridge, houses, sky | The Lost Gear, Broken Bridge, Two of You, Missing Clock Hand; ☠ 2 Ambush; ◐1 | lamplighter Tam; roof route ✎ |
+| **B Clock Tower Interior** ⌚ | 5 floors, 22 across | present: floors missing; past: watched by Watchmen | ☠ 1 Watchman; Frozen Pendulum; Suspended Elevator; hub for all later returns | behind the second dial ◆ |
 | **D Clockmaker's Workshop** ⌚ | 12 × 9 + cellar | past: full of pupils | Quill; compass; Clockmaker's Door; ◐3 | hidden workshop under the floor; artefact shelf |
 | **F Observatory** | dome 18 | past sky whole | Alignment; history of the research; Architect on the balcony | star table drawer ✎ |
 | **G Underground Engine** ⌚ | 40 × 30, 3 levels | past: running, deafening | ☠ 3 Running Bridge, ☠ 4 Engine Floor; Three Gears; freeze learned; ◐2 | drain route ◆ |
@@ -61,7 +61,7 @@ Legend: ⌚ restored clock (checkpoint) · ◆ hidden memory · ✎ research pag
 | **C Water Clock** ⌚ | tower 30 tall | | accelerate; controls three levels for the region | inside the twelfth bowl |
 | **D Flooded Library** | 2 floors | | Sunken Library; ◐6 | the cut-out name ✎ |
 | **E Old Observatory** | ruin | past: first experiments | first rewound object; three preserved memories | ◆ |
-| **F Research Facility** ⌚ | 9 rooms | lit, flooded | Pressure Chamber; Elevator; ☠ 7; ◐7 **first chase**; recording | his unsent letter ✎ |
+| **F Sunken Research Facility** ⌚ | 9 rooms | lit, flooded | Pressure Chamber; Elevator; ☠ 7; ◐7 **first chase**; recording | his unsent letter ✎ |
 | **G Ferryman's Crossing** | open water 120 | there is no other bank in the past | the Ferryman | the third landing |
 | **H Abyssal Chamber** | cylinder 30 | | Three Water Levels; **Drowned Warden** | ◆ |
 
@@ -101,7 +101,7 @@ Pieces of all four regions, hung about the tower's shaft, which is now a drop wi
 | **F Original Temporal Anchor** ⌚ | Anchor; Two Elias Paradox | |
 | **G Heart of the Fracture** | final confrontation; Last Mechanism; the choice | |
 
-Counts: clocks 4 · 4 · 4 · 4 · 4 = 20 (extra ⌚ above are plain checkpoints) · memories ◆ 15 · research ✎ 12. Exact positions live in scenes; `tests/` counts them.
+Counts: clocks 4 · 4 · 4 · 4 · 4 = 20 · memories ◆ 15 · research ✎ 12. Exact positions live in scenes; `tests/` counts them.
 
 ## Building a place
 Greybox, walk it, place puzzle and fight, film it, then model; never the reverse. Each place is one scene with children `Past`, `Present`, `Future`, `Shared`, `Play`, `Light`.

@@ -14,5 +14,5 @@ Narrative time-manipulation puzzle adventure. Godot 4.8, GDScript, Blender 5.3.
 | F | B | Echo: start recording yourself, press again to send the echo out (learned in play) |
 | Esc | Start | pause |
 
-Documents are in `documentation/`. `GAME_DESIGN.md` is the original design document, unchanged.
-`ART_DIRECTION.md` records the one decision that overrides it.
+Start with `PROGRESS.md` for what really exists, and `GAME_DESIGN.md` for what it will be; that file says where everything else is written.
+`documentation/` has the technical notes, tests, credits, and the owner's briefs word for word.

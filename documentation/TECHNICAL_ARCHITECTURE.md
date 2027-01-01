@@ -42,3 +42,13 @@ object's origin. A second shift is refused until the first ends.
 - `tools/build_models.sh [names]` rebuilds models from Blender, in parallel. Editable copies: `tools/blender/scenes/`.
 - `tools/build_scenes.py` wrote the first scenes. **Rerunning it overwrites edits made in Godot.**
 - `tools/make_font.py`, `tools/make_noise.py` make the lettering and the ink texture.
+
+## The look
+`ink_common.gdshaderinc` holds the sky and fog colours (`sky_base`), so that walls fade into the same sheet the sky is painted on. An era's fog **alpha** is
+how whole its heavens are. `ink.gdshader` is for architecture, `ink_cloth.gdshader` (the same, both sides, fine line) for people and small things;
+change one, change the other. The whitest wash on cloth glows a little, which is what keeps masks readable.
+
+## Systems still to be written
+SaveManager, CombatManager, EnemyManager, BossManager, QuestManager, DialogueManager, JournalManager, GadgetManager, InventoryManager, ProgressionManager,
+AudioManager, SceneManager, UIManager. Present managers keep their names. New ones are autoloads only if they must outlive a scene; they talk by signals and facts.
+Each gets a headless test before it gets a user.
