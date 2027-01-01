@@ -4,3 +4,4 @@ _captures/
 assets/private/
 *.keystore
 .env*
+__pycache__/
