@@ -1,0 +1,230 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/chamber.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/timeline/temporal_object.gd" id="2"]
+[ext_resource type="PackedScene" path="res://assets/environments/chamber_past.glb" id="3"]
+[ext_resource type="PackedScene" path="res://assets/environments/chamber_present.glb" id="4"]
+[ext_resource type="PackedScene" path="res://assets/props/chamber_door.glb" id="5"]
+[ext_resource type="Script" path="res://scripts/core/adrift.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/props/core.glb" id="7"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="8"]
+[ext_resource type="FontFile" path="res://assets/fonts/paradox_scratch.ttf" id="9"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="10"]
+[ext_resource type="Resource" path="res://resources/puzzles/first_hour.tres" id="11"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.5
+
+[node name="AwakeningChamber" type="Node3D" node_paths=PackedStringArray("cradle", "door", "door_use")]
+script = ExtResource("1")
+id = &"chamber"
+title = "THE AWAKENING CHAMBER"
+fall_limit = -6.0
+cradle = NodePath("Core/TakeCore")
+door = NodePath("Hinge")
+door_use = NodePath("DoorPresent/OpenDoor")
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="start" type="Marker3D" parent="Spawns"]
+transform = Transform3D(0.5, 0, -0.86603, 0, 1, 0, 0.86603, 0, 0.5, -1.4, 0.03, -0.9)
+
+[node name="RoomPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="RoomPast" instance=ExtResource("3")]
+
+[node name="RoomPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="RoomPresent" instance=ExtResource("4")]
+
+[node name="Window" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.7, 2.3, -2.2)
+light_color = Color(0.62, 0.74, 1, 1)
+light_energy = 1.3
+omni_range = 6.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="LampPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Lamp" type="OmniLight3D" parent="LampPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.2, 2.6, -0.4)
+light_color = Color(1, 0.70, 0.36, 1)
+light_energy = 0.55
+omni_range = 7.5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="LampPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Ember" type="OmniLight3D" parent="LampPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.6, 2.4, 1.6)
+light_color = Color(1, 0.55, 0.28, 1)
+light_energy = 1.5
+omni_range = 7.0
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Hinge" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.84, 0, 3.62)
+
+[node name="Model" parent="Hinge" instance=ExtResource("5")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.64, 0, 0)
+
+[node name="Core" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.6, 1.18, -0.9)
+unless_fact = &"core_taken"
+
+[node name="Floating" type="Node3D" parent="Core"]
+script = ExtResource("6")
+height = 0.025
+turn = 2.0
+
+[node name="Model" parent="Core/Floating" instance=ExtResource("7")]
+
+[node name="Glow" type="OmniLight3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.3)
+light_color = Color(1, 0.74, 0.36, 1)
+light_energy = 1.6
+omni_range = 3.2
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="TakeCore" type="Area3D" parent="Core"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0.1)
+script = ExtResource("8")
+prompt = "REACH FOR IT"
+says = "YOU KNOW ME. THAT MAKES ONE OF US."
+sets_fact = &"core_taken"
+unless_fact = &"core_taken"
+
+[node name="Shape" type="CollisionShape3D" parent="Core/TakeCore"]
+shape = SubResource("s1")
+
+[node name="DoorPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="OpenDoor" type="Area3D" parent="DoorPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.1, 3.35)
+script = ExtResource("8")
+prompt = "OPEN THE DOOR"
+needs_fact = &"chamber_unlocked"
+refusal = "RUSTED SHUT. IT HAS BEEN LOCKED A VERY LONG TIME. NOT ALWAYS."
+sets_fact = &"chamber_left"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPresent/OpenDoor"]
+shape = SubResource("s1")
+
+[node name="DoorPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="TurnKey" type="Area3D" parent="DoorPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.1, 3.35)
+script = ExtResource("8")
+prompt = "TURN THE KEY"
+says = "UNLOCKED. LET US SEE WHETHER IT REMEMBERS."
+sets_fact = &"chamber_unlocked"
+unless_fact = &"chamber_unlocked"
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPast/TurnKey"]
+shape = SubResource("s1")
+
+[node name="DoorPastOpen" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+needs_fact = &"chamber_unlocked"
+
+[node name="Listen" type="Area3D" parent="DoorPastOpen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.2, 1.1, 3.35)
+script = ExtResource("8")
+prompt = "OPEN THE DOOR"
+says = "THERE IS SOMEONE WALKING ON THE OTHER SIDE. THEY WALK THE WAY I DO."
+
+[node name="Shape" type="CollisionShape3D" parent="DoorPastOpen/Listen"]
+shape = SubResource("s1")
+
+[node name="LooksPresent" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+
+[node name="Message" type="Label3D" parent="LooksPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.72, 2.35, -3.4)
+text = "NOT THE\nCENTRE"
+font = ExtResource("9")
+font_size = 78
+pixel_size = 0.005
+outline_size = 5
+modulate = Color(0.30, 0.62, 0.42, 1)
+outline_modulate = Color(0.30, 0.62, 0.42, 1)
+shaded = false
+
+[node name="Marks" type="Area3D" parent="LooksPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 1.3, -2.1)
+script = ExtResource("8")
+prompt = "COUNT THE MARKS"
+says = "FORTY. MY HAND KNOWS HOW LONG EACH ONE TAKES."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPresent/Marks"]
+shape = SubResource("s1")
+
+[node name="Clock" type="Area3D" parent="LooksPresent"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.6, 1.3, -2.55)
+script = ExtResource("8")
+prompt = "LOOK AT THE CLOCK"
+says = "ELEVEN FIFTY-TWO. IT DOES NOT FEEL LIKE ELEVEN FIFTY-TWO."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPresent/Clock"]
+shape = SubResource("s1")
+
+[node name="LooksPast" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 1
+
+[node name="Desk" type="Area3D" parent="LooksPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 1, -2.5)
+script = ExtResource("8")
+prompt = "READ THE DESK"
+says = "TWO PEOPLE HAVE WRITTEN ON THIS PAGE. ONE OF THEM HAS MY HAND."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPast/Desk"]
+shape = SubResource("s1")
+
+[node name="Cot" type="Area3D" parent="LooksPast"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.1, 0.7, -2)
+script = ExtResource("8")
+prompt = "LOOK AT THE COT"
+says = "A BOOK UNDER THE PILLOW. THE SAME PAGE TURNED DOWN TWICE."
+
+[node name="Shape" type="CollisionShape3D" parent="LooksPast/Cot"]
+shape = SubResource("s1")
+
+[node name="SunBoth" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 3
+
+[node name="Sun" type="Area3D" parent="SunBoth"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.1, 0.98, 1.6)
+script = ExtResource("8")
+prompt = "LOOK AT THE DRAWING"
+says = "A SUN, IN CHALK. WHOEVER DREW IT CAME UP TO MY BELT."
+
+[node name="Shape" type="CollisionShape3D" parent="SunBoth/Sun"]
+shape = SubResource("s1")
+
+[node name="Puzzle_first_hour" type="Node" parent="."]
+script = ExtResource("10")
+definition = ExtResource("11")

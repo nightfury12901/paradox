@@ -36,6 +36,7 @@ var _core_ring := -1
 var _core_hand := -1
 var _core_angle := 0.0
 var _core_speed := 0.4
+var _wears_core := true
 var _clip_speed := 1.0
 var _trail: Array[Transform3D] = []
 var _trail_safe: Array[bool] = []
@@ -80,6 +81,25 @@ func _ready() -> void:
 static func prepare_clips(anim: AnimationPlayer) -> void:
 	for clip in LOOPS:
 		anim.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
+
+
+## Before he finds the Core there is only an empty harness.
+func wear_core(on: bool) -> void:
+	_wears_core = on
+	$Model/CoreLight.visible = on
+
+
+## Plays one clip to its end; the caller holds his hands meanwhile.
+func act(clip: StringName, blend := 0.15) -> void:
+	_anim.play(clip, blend)
+	await _anim.animation_finished
+
+
+## Holds the first picture of a clip.
+func pose(clip: StringName) -> void:
+	_anim.play(clip, 0.0)
+	_anim.seek(0.0, true)
+	_anim.pause()
 
 
 func _on_carried(item: StringName) -> void:
@@ -427,6 +447,9 @@ func _process(delta: float) -> void:
 	_core_angle += _core_speed * delta
 	_skeleton.set_bone_pose_rotation(_core_ring, _skeleton.get_bone_rest(_core_ring).basis.get_rotation_quaternion() * Quaternion(Vector3.UP, _core_angle))
 	_skeleton.set_bone_pose_rotation(_core_hand, _skeleton.get_bone_rest(_core_hand).basis.get_rotation_quaternion() * Quaternion(Vector3.UP, -_core_angle * 0.37))
+	var size := Vector3.ONE if _wears_core else Vector3.ONE * 0.001
+	_skeleton.set_bone_pose_scale(_core_ring, size)
+	_skeleton.set_bone_pose_scale(_core_hand, size)
 
 
 func _find_focus() -> void:

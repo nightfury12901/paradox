@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"first_hour"
+title = "THE SAME ROOM"
+after_fact = &""
+steps = Array[StringName]([&"core_taken", &"chamber_unlocked", &"chamber_left"])
+hints = PackedStringArray("LOOK AROUND", "THE DOOR WAS NOT ALWAYS RUSTED SHUT", "GO OUT")
+completion_fact = &"first_hour_solved"
+done_hint = ""

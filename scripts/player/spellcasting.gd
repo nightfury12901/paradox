@@ -207,6 +207,8 @@ func _blink() -> void:
 
 ## What he was a moment ago stays where it stood, in gold line.
 func _ghost() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	var ghost := Node3D.new()
 	get_tree().current_scene.add_child(ghost)
 	var copies: Array[MeshInstance3D] = []

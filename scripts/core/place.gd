@@ -6,6 +6,8 @@ extends Node3D
 @export var title := ""
 ## Falling below this calls him back.
 @export var fall_limit := -11.0
+## Rooms have no sky to light them: multiplies the era's ambient light.
+@export var ambient := 1.0
 
 
 func spawn(named: StringName) -> Transform3D:
