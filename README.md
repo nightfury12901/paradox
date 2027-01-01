@@ -8,7 +8,13 @@ Narrative time-manipulation puzzle adventure. Godot 4.8, GDScript, Blender 5.3.
 |---|---|---|
 | W A S D, mouse | sticks | walk, look |
 | Shift | left stick click | run |
-| E | A | use |
+| Space | A | jump, catch an edge; in a fight, skip a second (dodge) |
+| Left mouse | RT | cast; as an enemy's blow glints, send it back |
+| Right mouse | RB | the hour stroke |
+| Ctrl | LT | dodge at any time |
+| Tab or middle mouse | right stick click | lock on |
+| C | LB | Freeze: hold one moving thing still (learned in play) |
+| E | A | use; finish an enemy who has lost his balance |
 | Q | Y | Chronos Core: shift between present and past |
 | R | X | Rewind: call back something that moved (learned in play) |
 | F | B | Echo: start recording yourself, press again to send the echo out (learned in play) |

@@ -3,7 +3,7 @@
 Last updated 1 January 2027. **Complete** here means: works in the game *and* a test has shown it.
 
 ## In one line
-One outdoor place of thirty-nine is playable from start to a gate, with three of the five time abilities and three puzzles. There is no combat, no enemy, no sound, no saving and no phone build.
+Three places of thirty-nine are playable in one line: the Awakening Chamber, the square and the clock tower, with four of the five time abilities, six puzzles, one enemy and saving. There is no sound, nobody to talk to and no phone build.
 
 ## Complete and tested
 | Feature | Proof |
@@ -13,26 +13,31 @@ One outdoor place of thirty-nine is playable from start to a gate, with three of
 | Shift, past and present, facts that change the present | timeline test, 11 checks |
 | Rewind of objects | abilities test |
 | Echo: repeats, presses plates, pulls levers, rules | abilities test, 25 checks in all |
-| Puzzles: The Lost Gear, The Broken Bridge, Two of You | playthrough, 33 checks |
+| Puzzles: The Same Room, The Lost Gear, The Broken Bridge, Two of You, The Frozen Pendulum, The Suspended Elevator | playthrough, six parts, 70 checks |
+| Jump, ledges, hanging, climbing; freeze | movement test, 21 checks |
+| Combat: darts, hour stroke, returned blow, blink, timed evade, midnight, numerals, tension | combat test, 42 rule checks and three duels |
+| Enemy: the Broken Watchman. Two stand in the tower's past | the same, and playthrough part 5 |
+| Places, doors, three save slots, damaged files, title page, continue | save test 17 checks, menu test 9 |
 | Title, pause, objective, captions, dial | seen in films of the playthrough |
 | New look; Elias hooded and masked | photographed in both eras; suites rerun afterwards |
-| Speed on a laptop RTX 4050: 390–480 fps at 1080p | `tests/perf.tscn` |
+| Speed on a laptop RTX 4050 at 1080p: square 349–436 fps; tower 214–252, measured while the laptop was running slow | `tests/perf.tscn` |
 
 ## Written but not played by a person
-Difficulty and length of the three puzzles; feel of the camera. Only bots have played since the change of look.
+Everything since the change of look: only bots have played. Least certain: how hard the Watchman is (bots with a 220 ms reaction beat him in 4 to 18 s without losing a numeral; standing still loses four in ten seconds), the pendulum's timing, and the camera in small rooms.
+The second Watchman, on the tower's second floor, has not been fought by a test.
 
 ## Not started
 | Area | State |
 |---|---|
-| Freeze, accelerate, future era | – |
-| Jump, ledge, ladder, crouch, dodge | – |
-| Combat, enemies (0 of 25), bosses (0 of 6) | designed only |
+| Accelerate, future era | – |
+| Ladder, crouch | – |
+| Enemies 24 of 25, bosses (0 of 6) | designed only |
 | Gadgets other than the Core | designed only |
-| Regions: 1 partly (the square); 2–5 | designed only |
+| Regions: 1 partly (three places of eight); 2–5 | designed only |
 | People other than Elias | designed only |
 | Quests, journal, collectables, progression | designed only |
-| Saving, settings, remapping | – |
-| Scenes (0 of 18), endings (0 of 4) | written only. The gate leads to an "end of chapter" card that is a placeholder |
+| Settings page (only difficulty exists), remapping | – |
+| Scenes (0 of 18), endings (0 of 4) | written only. Winding the clock leads to an "as far as the page is drawn" card that is a placeholder |
 | Sound and music | none |
 | Touch, Android build, Windows export | none |
 
@@ -55,7 +60,8 @@ Difficulty and length of the three puzzles; feel of the camera. Only bots have p
 3. What Elias tried to undo: his daughter Imogen's death on the bridge whose gear he took.
 4. What the Hollow Man is, and that standing still is the answer.
 5. Forty-first cycle; the Architect is the ninth.
-6. The weapon is the tower clock's own minute hand.
+6. The weapon is a clock's hand from the tower, which floats and is never held (the owner asked for a mage, not a swordsman).
+6b. It is found standing in the tower floor; The Missing Clock Hand is put aside for now. Freeze is learned at the pendulum, not in the engine.
 7. Bridge before tower mechanism in chapter 1's quest order.
 
 ## Checkpoints

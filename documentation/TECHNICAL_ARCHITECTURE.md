@@ -48,7 +48,15 @@ object's origin. A second shift is refused until the first ends.
 how whole its heavens are. `ink.gdshader` is for architecture, `ink_cloth.gdshader` (the same, both sides, fine line) for people and small things;
 change one, change the other. The whitest wash on cloth glows a little, which is what keeps masks readable.
 
+## Places and saving
+`World` (the main scene's script) loads one `Place` at a time; `go_to(place, spawn)` fades through a door. `SaveManager` (autoload) writes JSON
+to `user://saves/slot_N.json` through a second file, keeping the last good copy; call `SaveManager.reached()` at doors and clocks.
+
+## Fights
+`CombatManager` (autoload) keeps turns, tension, numerals, lock-on and the enemies' clock. `Fighter` runs a `MoveDefinition`; `Spellcasting` is Elias's side,
+`Enemy` and its `EnemyDefinition` the other. Things the Core can hold join the group `freezable`. Details in `COMBAT_DESIGN.md`.
+
 ## Systems still to be written
-SaveManager, CombatManager, EnemyManager, BossManager, QuestManager, DialogueManager, JournalManager, GadgetManager, InventoryManager, ProgressionManager,
-AudioManager, SceneManager, UIManager. Present managers keep their names. New ones are autoloads only if they must outlive a scene; they talk by signals and facts.
+BossManager, QuestManager, DialogueManager, JournalManager, GadgetManager, InventoryManager, ProgressionManager,
+AudioManager, UIManager. Present managers keep their names. New ones are autoloads only if they must outlive a scene; they talk by signals and facts.
 Each gets a headless test before it gets a user.

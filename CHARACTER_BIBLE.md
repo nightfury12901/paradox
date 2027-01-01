@@ -11,6 +11,8 @@ hands and no history. About forty by his body.
 tool belt, the Chronos Core on his back. White enamel dial for a face. **Silhouette:** pointed hood, flared coat,
 round Core between the shoulders. **Hands:** turns small objects over before putting them down.
 
+**How he fights:** as a mage, not a swordsman. He casts; the Escapement hangs in the air beside him and he never grips it.
+
 **Voice:** dry, exact, unwilling to guess. Jokes when frightened. Never makes a speech.
 
 | Chapter | He feels | He says things like |

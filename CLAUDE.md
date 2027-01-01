@@ -28,6 +28,7 @@ If two bibles disagree, fix the one that is wrong in the same commit.
   `assets/private/` (git-ignored), and the game must run without them.
 
 ## The owner's standing wishes
+- **Elias is a mage, not a swordsman** (1 January 2027). He never holds a weapon.
 - **No face is ever shown.** Everybody is masked or hooded.
 - The look must be our own. The owner's reference video is another studio's game: see the "Not ours" list in `ART_DIRECTION.md`.
 - No synthesised sound. Recordings only, and the owner judges them by ear.
@@ -44,6 +45,8 @@ If two bibles disagree, fix the one that is wrong in the same commit.
 | All of the playthrough | `tests/run_playthrough.sh` |
 | Ability rules | `tools/godot.sh 75 --headless res://tests/abilities_test.tscn` |
 | Era shift | `tools/godot.sh 55 --headless res://tests/timeline_test.tscn` |
+| Fights | `tests/run_combat.sh` |
+| Jumping, freeze · saves · title page | `tools/godot.sh 100 --headless res://tests/movement_test.tscn` · `save_test` · `menu_test` |
 | Speed (run alone) | `tools/godot.sh 50 --resolution 1920x1080 res://tests/perf.tscn` |
 
 Run the three suites together; they do not disturb each other. Look at pictures of anything visual before calling it finished.

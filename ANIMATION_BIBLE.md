@@ -24,10 +24,10 @@ Exported game files contain retargeted motion. Any made from Mixamo also stay ou
 | crouch idle and walk, hide | to do | `Crouch_Idle_Loop`, `Crouch_Fwd_Loop` |
 | inspect, kneel and mend | to do | `PickUp_Table`, `Fixing_Kneeling` |
 | dodge in four directions | roll to do; **side and back steps** | `Roll`, `KxSideA–D`, `KxAbout` (private) |
-| light 1–4 | to do | `Sword_Regular_A, B, C` + recoveries; 4th from `Sword_Dash` |
-| heavy, charged, plunge | to do | `Sword_Attack`, `Sword_Heavy_Combo`, `Jump_Loop` + keyed |
-| counter | to do | `Sword_Block` into `Sword_Regular_B` |
-| twin blades (ch. 4) | to do | keyed from the single-blade set |
+| casting 1–3 | built | keyed (`tools/blender/fight_clips.py`) |
+| heavy, finisher, cast, blink | built | keyed; held stroke and fall from above in chapter 2 |
+| counter, hit, knockdown, rise, jump, climb, hang, wake | built | keyed, and CC0 motion turned on to our rig |
+| two hands in the air (ch. 4) | to do | keyed from the casting set |
 | flinch, stagger, knock-down, get up | to do | `Hit_Chest`, `Hit_Head`, `Hit_Knockback`, `LayToIdle` |
 | death | to do | `Death01` |
 | core: freeze, rewind, accelerate, echo | to do | `Spell_Simple_*`, additive upper body |

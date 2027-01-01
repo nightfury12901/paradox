@@ -7,13 +7,13 @@ Objective text is what Elias would say, one line.
 | Ch | # | Quest | Done when | Opens |
 |---|---|---|---|---|
 | 1 | 1 | Awakening | he stands | |
-| | 2 | Find the Chronos Core | worn | |
-| | 3 | Escape the chamber | door open | plaza |
+| | 2 | Find the Chronos Core | `core_taken` *(built)* | shift |
+| | 3 | Escape the chamber | `chamber_left` *(built)* | plaza |
 | | 4 | Cross the broken bridge | `bridge_solved` *(built)* | tower door |
-| | 5 | Restore the tower mechanism | `gate_raised`, Clock Hand, Elevator | Escapement; upper floors |
+| | 5 | Restore the tower mechanism | `gate_raised`, `watchman_1_fallen`, `pendulum_crossed`, `lift_solved`, `clock_restored` *(built)* | Escapement; freeze; upper floors |
 | | 6 | Find the Clockmaker | spoken to | compass |
 | | 7 | Investigate the observatory | rings aligned | engine key |
-| | 8 | Enter the underground engine | three gears | freeze |
+| | 8 | Enter the underground engine | three gears | |
 | | 9 | Activate the tower heart | Sentinel done | viaduct |
 | | 10 | Discover Seraphine's warning | seen | chapter 2 |
 | 2 | 1 | Reach the Forgotten City | | |

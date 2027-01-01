@@ -33,13 +33,14 @@ No puzzle may need something from a later row.
 | **The Lost Gear** *(built)* | The gear seized on the winch breaks off and rolls into the chasm | Stand by its path and rewind; take it while it is held | rewind |
 | **1 The Broken Bridge** *(built)* | Broken now; in the past raised, its winch missing a gear | Carry the present's gear to the past, fit it, lower the bridge, come back | shift |
 | **Two of You** *(built)* | A portcullis on two plates 18 m apart | Record standing on one; stand on the other | echo |
-| **2 The Missing Clock Hand** | The plaza dial has no minute hand, so its door cannot open at 11:52 | The hand's *shadow* still falls in the past: follow it to where it was buried. It becomes the Escapement | shift, looking |
-| **3 The Frozen Pendulum** | A pendulum is stopped across a gap; running, it is too quick to ride | Start it, freeze it at the top of its swing, climb across | freeze |
+| **The Same Room** *(built)* | The chamber door is rusted shut | In the past the key is still in it. Unlocked then is unlocked now | shift |
+| **2 The Missing Clock Hand** *(put aside: the Escapement is found in the tower floor for now)* | The plaza dial has no minute hand, so its door cannot open at 11:52 | The hand's *shadow* still falls in the past: follow it to where it was buried. It becomes the Escapement | shift, looking |
+| **3 The Frozen Pendulum** *(built)* | A pendulum is stopped across a gap; running, it is too quick to ride | Start it, freeze it at the top of its swing, ride it across | freeze, jump |
 | **4 The Clockmaker's Door** | Three dials: bread, lamp, bell. No numbers | Each hour is found in the workshop's past: when the bread was stamped, the lamp lit, the bell rung | observation |
 | **5 The Three Gear Sequence** | Three shafts must turn together; each gear falls out after 7 s | Rewind the slowest first, echo the second, hold the third by hand | rewind + echo |
 | **6 The Observatory Alignment** | Star rings, whole in the past sky and broken in the present | Turn the rings in the present to match the sky seen in the past | shift, memory |
 | **7 The Tower Heart** | Four drive trains, one power | Route the shafts; freeze the brake while an echo holds the clutch | all |
-| **8 The Suspended Elevator** | A lift stuck between floors, cable cut in the present | Raise it in the past to where the present's wreck makes a stair | shift |
+| **8 The Suspended Elevator** *(built; comes straight after the pendulum)* | A lift stuck between floors, cable cut in the present | Raise it in the past to where the present's wreck makes a stair | shift |
 
 ## Chapter 2: the Forgotten City
 | Puzzle | Set-up | Solution | Uses |
