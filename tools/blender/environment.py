@@ -713,29 +713,61 @@ def tree(p, leaves):
                     p.poly([(-s, 0, 0), (-s * .2, -s * .7, .05), (s, -s * .2, 0), (s * .5, s * .7, .08), (-s * .4, s * .6, 0)], (.34, .29, .17), mat='Cloth')
 
 
+def lamp_post(p, ruin):
+    with p.push(rot(7, 'Y') if ruin else Matrix()):
+        p.box((0, 0, 0), (.62, .62, .35), .34, taper=.85)
+        with p.push(at(0, 0, .35)):
+            p.cyl(.15, .08, 3.3, 8, .13, smooth=False)
+        pts = [(0, 3.6), (.1, 4.1), (.42, 4.45), (.85, 4.5), (1.15, 4.3)]
+        for a, b in zip(pts, pts[1:]):
+            p.beam((a[0], 0, a[1]), (b[0], 0, b[1]), .1, .1, .13)
+
+
+def lamp_head(p):
+    p.box((0, 0, .9), (.05, .05, .12), .13)
+    p.box((0, 0, .68), (.52, .52, .22), .13, taper=.25)
+    p.box((0, 0, .08), (.3, .3, .6), .95, taper=1.3, mat='Glow')
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            p.beam((sx * .16, sy * .16, .05), (sx * .21, sy * .21, .7), .045, .045, .1)
+    p.box((0, 0, 0), (.4, .4, .08), .13)
+
+
 def props():
     for era in ('past', 'present'):
         ruin = era == 'present'
         reset()
         p = Part('Lamp', .01, 2)
-        with p.push(rot(7, 'Y') if ruin else Matrix()):
-            p.box((0, 0, 0), (.62, .62, .35), .34, taper=.85)
-            with p.push(at(0, 0, .35)):
-                p.cyl(.15, .08, 3.3, 8, .13, smooth=False)
-            pts = [(0, 3.6), (.1, 4.1), (.42, 4.45), (.85, 4.5), (1.15, 4.3)]
-            for a, b in zip(pts, pts[1:]):
-                p.beam((a[0], 0, a[1]), (b[0], 0, b[1]), .1, .1, .13)
-            with p.push(at(1.15, 0, 3.35)):
-                p.box((0, 0, .9), (.05, .05, .12), .13)
-                p.box((0, 0, .68), (.52, .52, .22), .13, taper=.25)
-                p.box((0, 0, .08), (.3, .3, .6), .95, taper=1.3, mat='Glow')
-                for sx in (-1, 1):
-                    for sy in (-1, 1):
-                        p.beam((sx * .16, sy * .16, .05), (sx * .21, sy * .21, .7), .045, .045, .1)
-                p.box((0, 0, 0), (.4, .4, .08), .13)
+        lamp_post(p, ruin)
+        with p.push((rot(7, 'Y') if ruin else Matrix()) @ at(1.15, 0, 3.35)):
+            lamp_head(p)
         p.build()
         col_box((0, 0, 0), (.45, .45, 4))
         export('props/lamp_' + era)
+        if ruin:                    # the same lamp in two pieces, for the ones that can be let fall
+            reset()
+            p = Part('Post', .01, 2)
+            lamp_post(p, True)
+            p.build()
+            col_box((0, 0, 0), (.45, .45, 4))
+            export('props/lamp_post')
+            reset()
+            p = Part('Head', 0, 3)
+            lamp_head(p)
+            p.build()
+            export('props/lamp_head')
+            reset()
+            p = Part('Drain', 0, 4)         # a grate in the paving, for what lives below it
+            with p.push(rot(-90, 'X')):
+                p.ring(.50, .66, -.045, .05, 24, BRONZE, joints=3)
+                p.disc(.50, .02, 24, .03, 'Ink')
+            for i in range(5):
+                x = -.36 + i * .18
+                L = 2 * math.sqrt(.50 ** 2 - x * x)
+                p.box((x, 0, -.01), (.055, L, .045), tuple(c * .8 for c in BRONZE))
+            p.box((0, 0, -.015), (.98, .05, .045), tuple(c * .8 for c in BRONZE))
+            p.build()
+            export('props/drain')
         reset()
         p = Part('Tree', .03, 14)
         tree(p, not ruin)
