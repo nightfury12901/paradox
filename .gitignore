@@ -1,3 +1,6 @@
 .godot/
 *.blend1
 _captures/
+assets/private/
+*.keystore
+.env*
