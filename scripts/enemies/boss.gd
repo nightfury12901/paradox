@@ -53,6 +53,11 @@ func take_hit(from: Vector3, move: MoveDefinition, share: float) -> void:
 	super(from, move, share)
 	if state == State.DEAD:
 		return
+	if state == State.OPEN and move.kind == MoveDefinition.Kind.DROP:		# midnight strikes once; then it gets up
+		fighter.poise = 0.0
+		_rest = 1.1
+		_enter(State.STALK)
+		return
 	if _phase < turns.size() and fighter.health <= fighter.max_health * turns[_phase] and state != State.OPEN:
 		_turn()
 

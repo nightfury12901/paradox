@@ -22,11 +22,15 @@ func _ready() -> void:
 	main = load("res://scenes/main/main.tscn").instantiate()
 	add_child(main)
 	player = main.get_node("Player")
-	CombatManager.level = int(args.get("level", "1"))
+	CombatManager.difficulty = int(args.get("level", "1")) as CombatManager.Difficulty
+	await get_tree().create_timer(0.3).timeout
+	for e: Node in main.place.find_children("*", "Enemy", true, false):
+		if not e is Boss: e.queue_free()
 	await get_tree().create_timer(6.0).timeout
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	var p := String(args.at).split(",")
 	player.global_position = Vector3(float(p[0]), float(p[1]), float(p[2]))
+	while main.camera.held: await get_tree().process_frame
 	main.camera.snap(0.0)
 	player.rotation.y = 0.0
 	await fight()
@@ -41,7 +45,7 @@ func fight() -> void:
 		await get_tree().physics_frame
 	Input.action_release("move_forward")
 	if CombatManager.boss == null:
-		print("BOSS %s: FAIL it never began" % args.place)
+		print("BOSS %s: FAIL it never began, he is at %s busy %s rewinding %s in play %s" % [args.place, player.global_position, player.busy, player.rewinding, main.place.find_children("*", "Arena", true, false)[0].boss.in_play()])
 		return
 	var b: Boss = CombatManager.boss
 	while player.busy: await get_tree().physics_frame
@@ -62,6 +66,7 @@ func fight() -> void:
 		if CombatManager.numerals < last: hit[1] += last - CombatManager.numerals
 		last = CombatManager.numerals
 		lowest = mini(lowest, last)
+		if args.has("log") and int(clock * 2.0) != int((clock - 1.0 / 60.0) * 2.0): print("%5.1f  health %4.0f  poise %3.0f  state %s  phase %d" % [clock, b.fighter.health, b.fighter.poise, Enemy.State.keys()[b.state], b.phase()])
 		if b.fighter.move: moves[b.fighter.move.id] = true
 		if args.has("film") and int(clock / 0.5) != frame:
 			frame = int(clock / 0.5)

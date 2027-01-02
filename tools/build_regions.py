@@ -112,15 +112,15 @@ def body(name, script, rig, size, weapon, tip, girth=0.0, lamp=None, hand_tr=Non
     w.save('scenes/enemies/%s.tscn' % name)
 
 
-enemy_kind('sentinel', 'THE CLOCKWORK SENTINEL', ['sent_1', 'sent_slam', 'sent_thrust', 'sent_spin', 'sent_brood', 'sent_rain'], health=820.0, poise=260.0, small='false', steady='true', girth=.55, sight=40.0, leash=99.0, stalk=2.2, hurry=4.2, keep_distance=3.6, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(1, 0.52, 0.16, 1)', crowd='&"boss"')
+enemy_kind('sentinel', 'THE CLOCKWORK SENTINEL', ['sent_1', 'sent_slam', 'sent_thrust', 'sent_spin', 'sent_brood', 'sent_rain'], health=1000.0, poise=260.0, small='false', steady='true', girth=.55, sight=40.0, leash=99.0, stalk=2.2, hurry=4.2, keep_distance=3.6, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(1, 0.52, 0.16, 1)', crowd='&"boss"')
 body('sentinel', 'enemies/boss', 'Sentinel', 1.7, 'pendulum_staff', 1.2, lamp=('1, 0.7, 0.32', 2.6, 7.0), roar='roar', turn_lines='PackedStringArray("IT IS STRIKING THE HALF HOUR.", "IT IS STRIKING TWELVE.")')
 enemy_kind('archivist', 'THE ARCHIVIST', ['page_throw', 'page_step', 'page_jab'], health=150.0, poise=80.0, sight=18.0, sight_angle=170.0, leash=30.0, stalk=1.9, hurry=3.4, keep_distance=6.5, rest_min=.9, rest_max=1.8, colour='Color(0.86, 0.16, 0.2, 1)', crowd='&"pages"', at_once=1)
 body('archivist', 'enemies/enemy', 'Archivist', 1.04, 'long_pen', 1.1)
-enemy_kind('keeper', 'THE MEMORY KEEPER', ['keep_1', 'keep_pages', 'keep_rain', 'keep_step', 'keep_ring', 'keep_storm'], health=940.0, poise=270.0, small='false', steady='true', girth=.5, sight=40.0, leash=99.0, stalk=2.0, hurry=4.0, keep_distance=4.2, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(0.9, 0.14, 0.2, 1)', crowd='&"boss"')
+enemy_kind('keeper', 'THE MEMORY KEEPER', ['keep_1', 'keep_pages', 'keep_rain', 'keep_step', 'keep_ring', 'keep_storm'], health=1150.0, poise=270.0, small='false', steady='true', girth=.5, sight=40.0, leash=99.0, stalk=2.0, hurry=4.0, keep_distance=4.2, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(0.9, 0.14, 0.2, 1)', crowd='&"boss"')
 body('keeper', 'enemies/boss', 'Keeper', 1.75, 'feather_scythe', 1.05, lamp=('1, 0.7, 0.5', 2.0, 7.0), roar='roar', turn_lines='PackedStringArray("SHE IS READING MY NAME. IT IS A LONG ENTRY.", "EVERY DRAWER HAS COME OPEN.")')
 enemy_kind('diver', 'THE BRONZE DIVER', ['dive_thrust', 'dive_1', 'dive_slam'], health=300.0, poise=170.0, sight=14.0, stalk=1.6, hurry=3.0, keep_distance=2.8, rest_min=.9, rest_max=1.7, colour='Color(0.3, 0.95, 0.85, 1)')
 body('diver', 'enemies/enemy', 'Diver', 1.10, 'harpoon', 1.15, lamp=('0.5, 1, 0.85', 1.2, 4.5))
-enemy_kind('warden', 'THE DEEPWATER WARDEN', ['ward_1', 'ward_slam', 'ward_thrust', 'ward_rain', 'ward_spin', 'ward_shot'], health=1080.0, poise=300.0, small='false', steady='true', girth=.65, sight=40.0, leash=99.0, stalk=2.0, hurry=4.0, keep_distance=3.9, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(0.3, 0.95, 0.85, 1)', crowd='&"boss"')
+enemy_kind('warden', 'THE DEEPWATER WARDEN', ['ward_1', 'ward_slam', 'ward_thrust', 'ward_rain', 'ward_spin', 'ward_shot'], health=1350.0, poise=300.0, small='false', steady='true', girth=.65, sight=40.0, leash=99.0, stalk=2.0, hurry=4.0, keep_distance=3.9, rest_min=.7, rest_max=1.5, open_seconds=4.5, colour='Color(0.3, 0.95, 0.85, 1)', crowd='&"boss"')
 body('warden', 'enemies/boss', 'Warden', 1.85, 'anchor', .9, lamp=('0.5, 1, 0.8', 3.0, 9.0), roar='roar', turn_lines='PackedStringArray("THE WATER REMEMBERS HIM BETTER THAN I DO.", "HE IS STILL TRYING TO BRING THEM UP.")')
 enemy_kind('enforcer', 'THE ENFORCER', ['enf_1', 'enf_step'], health=210.0, poise=120.0, sight=18.0, leash=30.0, stalk=2.6, hurry=5.0, keep_distance=3.0, rest_min=.7, rest_max=1.4, colour='Color(1, 0.5, 0.85, 1)')
 body('enforcer', 'enemies/enemy', 'Enforcer', 1.06, 'splinter', .9)
@@ -132,7 +132,7 @@ def halo(w):        # the hands he gathered in his own cycle
         w.node('Halo%d' % i, 'Model/Chest', inst='res://assets/weapons/hand_%s.glb' % h, transform=T(0, .05, -.42, 0, 0, a, .78))
 
 
-enemy_kind('architect', 'THE ARCHITECT', ['arch_1', 'arch_step', 'arch_away', 'arch_darts', 'arch_ring', 'arch_sweep', 'arch_rain', 'arch_fan'], health=1150.0, poise=280.0, small='false', steady='true', girth=.1, sight=40.0, leash=99.0, stalk=2.8, hurry=5.0, keep_distance=3.6, rest_min=.45, rest_max=1.1, open_seconds=4.0, colour='Color(0.95, 0.8, 1, 1)', crowd='&"boss"')
+enemy_kind('architect', 'THE ARCHITECT', ['arch_1', 'arch_step', 'arch_away', 'arch_darts', 'arch_ring', 'arch_sweep', 'arch_rain', 'arch_fan'], health=1500.0, poise=280.0, small='false', steady='true', girth=.1, sight=40.0, leash=99.0, stalk=2.8, hurry=5.0, keep_distance=3.6, rest_min=.45, rest_max=1.1, open_seconds=4.0, colour='Color(0.95, 0.8, 1, 1)', crowd='&"boss"')
 body('architect', 'enemies/boss', 'Architect', 1.12, 'escapement', 1.1, lamp=('1, 0.85, 0.6', 1.6, 6.0), extra=halo, roar='roar', turn_lines='PackedStringArray("YOU ALWAYS LEAD WITH THAT HAND. SO DID I.", "I HAVE DONE THIS THIRTY-TWO TIMES, ELIAS.")')
 
 
