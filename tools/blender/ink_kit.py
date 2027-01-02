@@ -27,6 +27,44 @@ def at(x=0, y=0, z=0):
 
 class Part:
     """One exported object, built from polygons."""
+    ROUND = False           # living things set this: boxes lose their corners and every skin is smoothed
+
+    @staticmethod
+    def _between(rows, closed):
+        """Twice as many rows, along a curve that passes through the ones given."""
+        m, out = len(rows), []
+        P = [[Vector(p) for p in r] for r in rows]
+        idx = (lambda i: i % m) if closed else (lambda i: max(0, min(m - 1, i)))
+        for i in range(m if closed else m - 1):
+            a, b, c, d = P[idx(i - 1)], P[i], P[idx(i + 1)], P[idx(i + 2)]
+            out.append(b)
+            row = []
+            for A, B, C, D in zip(a, b, c, d):
+                L = max((C - B).length, 1e-6)
+                l0, l1 = max((B - A).length, 1e-6), max((D - C).length, 1e-6)
+                v = (C - B) / L
+                t0 = ((B - A) / l0 * L + v * l0) / (l0 + L) if l0 > 1e-5 else v
+                t1 = (v * l1 + (D - C) / l1 * L) / (l1 + L) if l1 > 1e-5 else v
+                row.append((B + C) / 2 + (t0 - t1) * L / 8)
+            out.append(row)
+        if not closed:
+            out.append(P[-1])
+        return out
+
+    def _pebble(self, b, t, h, tone, pat, mat):
+        """A box that has been handled for a hundred years."""
+        w, d = b[1][0] - b[0][0], b[2][1] - b[1][1]
+        k = .36 * min(w, d)
+        v = min(k, h * .3)
+        def outline(W, D, z, inset):
+            x, y, r = W / 2 - inset, D / 2 - inset, max(k - inset, k * .3)
+            return [(sx * (x - r) + math.cos(a) * r, sy * (y - r) + math.sin(a) * r, z) for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))) for a in (math.pi / 2 * q + math.pi / 4 * i for i in range(3))]
+        W1, D1 = t[1][0] - t[0][0], t[2][1] - t[1][1]
+        if min(W1, D1) < k * 1.2:
+            return False
+        f = lambda u: (w + (W1 - w) * u, d + (D1 - d) * u)
+        self.loft([outline(*f(0), 0, v * .55), outline(*f(v / h), v, 0), outline(*f(1 - v / h), h - v, 0), outline(*f(1), h, v * .55)], tone, pat, mat, cap0=True, cap1=True, ring_lines=(2,) if min(w, d) > .05 else (), fine=False)
+        return True
 
     def __init__(self, name, wobble=0.0, seed=1):
         self.name, self.wobble = name, wobble
@@ -137,6 +175,8 @@ class Part:
         with self.push(at(*c) @ (r or Matrix())):
             b = [(-x, -y, 0), (x, -y, 0), (x, y, 0), (-x, y, 0)]
             t = [(p[0] * taper, p[1] * taper, z) for p in b]
+            if Part.ROUND and mat != 'Glow' and min(s[0], s[1]) >= .016 and z >= .02 and self._pebble(b, t, z, tone, pat, mat):
+                return
             self.hexa(b, t, tone, pat, mat, bottom)
 
     def beam(self, a, b, w, d=None, tone=.2, pat=PLAIN, mat='Ink', up=(0, 0, 1)):
@@ -167,6 +207,8 @@ class Part:
                       sharp=[True, not smooth, True, not smooth])
 
     def cyl(self, r0, r1, h, n=12, tone=.4, pat=PLAIN, smooth=True, mat='Ink', caps=True, top=True):
+        if Part.ROUND:
+            n, smooth = max(n, 20 if max(r0, r1) > .05 else 12), True
         a = [(math.cos(i * math.tau / n), math.sin(i * math.tau / n)) for i in range(n)]
         sl = (r0 - r1) / max(h, 1e-5)
         for i in range(n):
@@ -234,8 +276,15 @@ class Part:
                              -t2 * .7, t2 * .7, tone)
         self.ring(R * hub * .4, R * hub, -t2 * 1.25, t2 * 1.25, n=16, tone=tuple(c * 1.15 for c in tone))
 
-    def loft(self, rings, tone=.3, pat=PLAIN, mat='Hull', closed=True, cap0=False, cap1=False, lines=(), ring_lines=(), flip=False):
+    def loft(self, rings, tone=.3, pat=PLAIN, mat='Hull', closed=True, cap0=False, cap1=False, lines=(), ring_lines=(), flip=False, fine=True):
         """Smooth skin through rings of equal point count; `lines` are seam columns drawn in ink."""
+        if Part.ROUND and fine:
+            if len(rings[0]) <= 18 and closed:
+                rings = [list(r) for r in zip(*self._between([list(c) for c in zip(*rings)], True))]
+                lines = [j * 2 for j in lines]
+            if len(rings) > 2:
+                ring_lines = [i * 2 if isinstance(i, int) else i for i in ring_lines]
+                rings = self._between(rings, False)
         m, n = len(rings), len(rings[0])
         R = [[Vector(p) for p in r] for r in rings]
         cols = n if closed else n - 1

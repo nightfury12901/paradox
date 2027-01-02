@@ -2,6 +2,7 @@
 import sys, os, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ink_kit import *
+Part.ROUND = True
 BRASS, IRON, ENAMEL, RED = (.66, .47, .19), (.13, .13, .16), (.86, .82, .70), (.42, .12, .09)
 
 reset()                                             # body: origin at its middle
@@ -15,6 +16,10 @@ with p.push(at(0, -.118, 0)):                       # one dial, no numbers left 
         with p.push(rot(a, 'Y')):
             p.box((0, -.007, 0), (.010, .005, L), RED, mat='Cloth')
 for s in (-1, 1):                                   # pincers, cut like a pair of clock hands
+    for y in (.10, .02, -.06):                      # a beetle's back: two wing cases, ribbed
+        p.loft([[(s * (.012 + .118 * math.sin(a)) * k, y - .05 + .035 * j, .010 + .122 * math.cos(a) * k) for a in [math.pi * .5 * i / 6 for i in range(7)]] for j, k in enumerate((1.02, 1.10, 1.02))], RED, mat='Cloth', closed=False, ring_lines=('start', 'end'), flip=s > 0)
+    with p.push(at(s * .046, -.122, .052)):
+        p.disc(.016, -.006, 12, .95)
     p.beam((s * .045, -.115, -.070), (s * .075, -.195, -.085), .018, .014, IRON, mat='Cloth')
     p.beam((s * .075, -.195, -.085), (s * .012, -.255, -.080), .016, .012, IRON, mat='Cloth')
 with p.push(at(0, .02, .09)):
@@ -32,8 +37,13 @@ p.build()
 export('enemies/mite_key')
 reset()                                             # one leg along +X from the hip
 p = Part('Leg', 0, 5)
-p.beam((0, 0, 0), (.130, 0, .105), .018, .018, IRON, mat='Cloth')
-p.beam((.130, 0, .105), (.265, 0, -.205), .014, .014, IRON, mat='Cloth')
+def limb(pts):                                      # thick at the joint, a point at the floor
+    rows = []
+    for x, z, r, tilt in pts:
+        rows.append([(x + math.cos(a) * r * math.sin(tilt), math.sin(a) * r, z + math.cos(a) * r * math.cos(tilt)) for a in [math.tau * i / 8 for i in range(8)]])
+    p.loft(rows, IRON, mat='Cloth', cap0=True, cap1=True)
+limb([(0, 0, .016, -.68), (.05, .045, .021, -.68), (.130, .105, .012, -.68)])
+limb([(.122, .108, .012, 1.2), (.170, .030, .019, 1.2), (.225, -.110, .010, 1.2), (.265, -.205, .003, 1.2)])
 with p.push(at(.130, 0, .105)):
     p.ring(0, .019, -.013, .013, 8, BRASS, mat='Cloth')
 p.build()

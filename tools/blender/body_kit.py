@@ -1,5 +1,6 @@
 """Parts of the body that every dressed human shape shares: weights, legs and boots, sleeves and hands, the walk."""
 from rig_kit import *
+Part.ROUND = True
 
 
 def ell(z, rx, ry, cx=0, cy=0, n=18, a0=-math.pi / 2, a1=None, pw=1.0):
@@ -61,7 +62,7 @@ def legs(p, TROUSER, BOOT, LEATHER):
             return {'shin' + nn: 1}
         p.weight = wl
         x = s * .092
-        p.loft([ell(.34, .056, .058, x, .005, 10), ell(.46, .062, .066, x, 0, 10), ell(.54, .064, .068, x, -.01, 10), ell(.70, .078, .082, x, 0, 10), ell(.98, .088, .092, x * .95, 0, 10)], TROUSER, lines=(0,))
+        p.loft([ell(.34, .060, .064, x, .010, 10), ell(.44, .057, .060, x, .004, 10), ell(.52, .066, .072, x, -.014, 10), ell(.62, .070, .074, x, -.004, 10), ell(.78, .092, .094, x * 1.02, -.004, 10), ell(.98, .094, .098, x * .95, 0, 10)], TROUSER, lines=(0,))
         p.loft([ell(.09, .047, .056, x * 1.05, .018, 10), ell(.22, .054, .06, x * 1.04, .018, 10), ell(.36, .068, .072, x * 1.02, .008, 10), ell(.405, .074, .079, x * 1.02, .004, 10)], BOOT, ring_lines=('end',), lines=(5,))
         for z in (.15, .24, .33):
             with p.push(at(x * 1.04, .012, z)):
@@ -87,7 +88,7 @@ def arms(p, COAT, COAT2, LEATHER):
                 return {'arm' + nn: 1 - t, 'fore' + nn: t}
             return {'fore' + nn: 1}
         p.weight = wa
-        pts = [(.272, -.032, .93, .056), (.262, -.018, 1.03, .052), (.248, .0, 1.14, .050), (.238, .008, 1.22, .053), (.215, .005, 1.33, .060), (.185, 0, 1.43, .066), (.15, 0, 1.49, .05)]
+        pts = [(.272, -.032, .93, .056), (.262, -.018, 1.03, .052), (.250, .0, 1.12, .060), (.240, .008, 1.20, .052), (.218, .005, 1.32, .068), (.194, 0, 1.43, .080), (.15, 0, 1.505, .052)]
         p.loft([ell(z, r, r * 1.08, s * x, y, 10) for x, y, z, r in pts], COAT, mat='Cloth', lines=(5,), ring_lines=('start',))
         with p.push(at(s * .269, -.029, .935)):        # turned-back cuff
             p.cyl(.066, .061, .075, 10, COAT2, mat='Ink', caps=True)
