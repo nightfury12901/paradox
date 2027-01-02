@@ -45,9 +45,12 @@ size = Vector3(12, 4, 0.4)
 size = Vector3(12, 4, 0.4)
 
 [sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(12, 2.4, 1.2)
+
+[sub_resource type="BoxShape3D" id="s6"]
 size = Vector3(12, 2.4, 2)
 
-[sub_resource type="CapsuleShape3D" id="s6"]
+[sub_resource type="CapsuleShape3D" id="s7"]
 radius = 0.28
 height = 1.8
 
@@ -371,6 +374,15 @@ transform = Transform3D(-1.32, 0, 1.6165e-16, 0, 1.32, 0, -1.6165e-16, 0, -1.32,
 
 [node name="Model" parent="HeWalks/Hollow/Body" instance=ExtResource("17")]
 
+[node name="HallLeft" type="Area3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -2.8)
+script = ExtResource("18")
+fact = &"hall_left"
+says = ""
+
+[node name="Shape" type="CollisionShape3D" parent="HallLeft"]
+shape = SubResource("s5")
+
 [node name="AtTheHeart" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -23.4)
 script = ExtResource("18")
@@ -378,7 +390,7 @@ fact = &"heart_reached"
 says = ""
 
 [node name="Shape" type="CollisionShape3D" parent="AtTheHeart"]
-shape = SubResource("s5")
+shape = SubResource("s6")
 
 [node name="Memory8" type="Node3D" parent="."]
 script = ExtResource("5")
@@ -527,7 +539,7 @@ shape = SubResource("s1")
 
 [node name="Shape" type="CollisionShape3D" parent="TheChoice/Architect/Stop"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
-shape = SubResource("s6")
+shape = SubResource("s7")
 
 [node name="Puzzle_hall" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("27")

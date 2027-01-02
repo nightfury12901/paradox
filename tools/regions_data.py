@@ -128,7 +128,7 @@ def forgotten():
     use('Shut', n, T(0, 1.2, -23.3), prompt='TRY THE DOORS', says="'CLOSED BY ORDER, WHILE THE KING IS CORRECTED.'")
     prop('Young', era('Planted', PAST, needs='seed_planted', tr=T(0, .6, -17.6)), 'sapling', T())
     use('Dust', era('EarthNow', PRESENT, unless='seed_planted'), T(0, .9, -16.2), prompt='LOOK AT THE PLANTER', says='DUST. ANYTHING PUT IN HERE NOW WOULD ONLY GET DUSTY.')
-    prop('Tree', era('Grown', PRESENT, needs='seed_planted', tr=T(0, .5, -17.6)), 'page_tree', T())
+    prop('Tree', era('Grown', PRESENT, needs='seed_planted', tr=T(0, 0, -17.6)), 'page_tree', T())
     crossing(h, 'Up', T(0, Y + 1, -26), '17, 2.4, 2', 'gallery_reached')
     # ---- two people to open a door
     s = h.s
@@ -333,6 +333,7 @@ def core():
     # ---- who has been following
     hm = s.node('Hollow', era('HeWalks', PRESENT, needs='name_known'), 'Node3D', transform=T(0, .6, -18.5, 180), script=SC(s, 'core/hollow_man'), wakes_at=12.5)
     m = s.node('Body', hm, 'Node3D', transform=T(0, 0, 0, 180, s=1.32)); s.node('Model', m, inst='res://assets/characters/hollow.glb')
+    crossing(h, 'HallLeft', T(0, 1.6, -2.8), '12, 2.4, 1.2', 'hall_left')
     crossing(h, 'AtTheHeart', T(0, 1.6, -23.4), '12, 2.4, 2', 'heart_reached')
     memory(h, 8, -4.6, .6, -18.6, "SMALL FEET ON A BRIDGE. 'FATHER! I BROUGHT IT, AND I DIDN'T SPILL!'")
     h.clock('Clock0', T(-2.8, 0, 43.5, 60)); h.clock('Clock1', T(-4.6, .6, -4.6, 60))

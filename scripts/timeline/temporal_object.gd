@@ -45,7 +45,15 @@ func exists(era: int) -> bool:
 	return unless_fact.is_empty() or not TimelineManager.has_fact(unless_fact)
 
 
+## Things underneath may have been broken or carried off since they were counted.
+func _forget_lost() -> void:
+	_geometry = _geometry.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	_bodies = _bodies.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+	_lights = _lights.filter(func(x: Variant) -> bool: return is_instance_valid(x))
+
+
 func settle(era: int) -> void:
+	_forget_lost()
 	waiting = false
 	active = exists(era)
 	visible = active
@@ -56,6 +64,7 @@ func settle(era: int) -> void:
 
 
 func begin_shift(from: int, to: int) -> void:
+	_forget_lost()
 	var was := exists(from)
 	var will := exists(to)
 	if was == will:
@@ -68,6 +77,7 @@ func begin_shift(from: int, to: int) -> void:
 
 
 func wave_arrived(to: int) -> void:
+	_forget_lost()
 	waiting = false
 	active = exists(to)
 	_set_solid(active)

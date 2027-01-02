@@ -67,13 +67,27 @@ func may_shift(to: int, at: Vector3) -> bool:
 			var s := (shape.shape as BoxShape3D).size
 			if AABB(-s * 0.5, s).intersects(local):
 				return false
-		elif shape.shape is ConvexPolygonShape3D:
-			var box := AABB((shape.shape as ConvexPolygonShape3D).points[0], Vector3.ZERO)
-			for p in (shape.shape as ConvexPolygonShape3D).points:
-				box = box.expand(p)
-			if box.grow(-0.02).intersects(local):
-				return false
+		elif shape.shape is ConvexPolygonShape3D and _stands_in(shape, at):
+			return false
 	return true
+
+
+## Everything solid here is an outline pulled upward, so its plan and its height are enough.
+func _stands_in(shape: CollisionShape3D, at: Vector3) -> bool:
+	var plan := PackedVector2Array()
+	var low := INF
+	var high := -INF
+	for p in (shape.shape as ConvexPolygonShape3D).points:
+		var w := shape.global_transform * p
+		plan.append(Vector2(w.x, w.z))
+		low = minf(low, w.y)
+		high = maxf(high, w.y)
+	if high < at.y + 0.35 or low > at.y + 1.65:
+		return false
+	var him := PackedVector2Array()
+	for i in 8:
+		him.append(Vector2(at.x, at.z) + Vector2.from_angle(TAU * i / 8.0) * 0.26)
+	return not Geometry2D.intersect_polygons(Geometry2D.convex_hull(plan), him).is_empty()
 
 
 func _era_of(node: Node) -> TemporalObject:
