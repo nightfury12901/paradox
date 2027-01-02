@@ -563,115 +563,122 @@ def winch():
 
 # ------------------------------------------------------------------ houses
 def house(p, w, d, floors, seed, ruin, roof=1.25):
-    """Timber-framed house facing -Y, standing on the origin."""
+    """A clockmakers' terrace house facing -Y, standing on the origin: dressed stone, tall arched windows under hoods,
+    iron bands at each floor, and a barrel roof with a dial in its gable."""
     rng = random.Random(seed)
-    z, over = 0, 0
-    plaster = .46
+    z = 0
+    wall, trim, iron = .40, .52, .15
     for f in range(floors):
         h = 3.3 if f == 0 else 2.9
-        W, D = w + over, d + over
+        out = .35 * min(f, 1)
+        W, D = w + out, d + out
         x0, y0 = W / 2, D / 2
-        p.box((0, 0, z), (W, D, h), .36 if f == 0 else plaster, STONE if f == 0 else PLAIN)
-        if f:
-            for i in range(int(W / .8)):
-                p.box((-x0 + .4 + i * .8, -y0 + .1, z - .24), (.2, .7, .24), .13)
+        p.box((0, 0, z), (W, D, h), .34 if f == 0 else wall, STONE)
+        p.box((0, 0, z + h - .22), (W + .34, D + .34, .22), trim if f else iron)
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                with p.push(at(sx * x0, sy * y0, z)):
+                    p.cyl(.30 if f else .36, .27 if f else .32, h - .2, 8, trim, smooth=True, caps=False)
         for s in range(4):
             LW, off = (W, y0) if s % 2 == 0 else (D, x0)
             with p.push(rot(90 * s) @ at(0, -off, z)):
                 if f:
-                    t = .14
-                    p.box((0, -.05, 0), (LW + .1, .16, .28), t, PLANK)
-                    p.box((0, -.05, h - .26), (LW + .1, .16, .26), t, PLANK)
-                    n = max(2, round(LW / 2.3))
-                    for i in range(n + 1):
-                        x = -LW / 2 + LW * i / n
-                        p.box((x, -.05, .2), (.24, .15, h - .4), t, PLANK)
-                        if i < n:
-                            a, b = x + .12, x + LW / n - .12
-                            if s != 2 and (i + f + s) % 2 == 0:
-                                cx, ww = (a + b) / 2, min(1.25, b - a - .35)
+                    n = max(2, round(LW / 2.5))
+                    for i in range(n):
+                        cx = -LW / 2 + LW * (i + .5) / n
+                        with p.push(at(cx, 0, .55)):
+                            if s != 2 and (i + f + s) % 3 != 2:
                                 lit = (not ruin and rng.random() < .85) or (ruin and rng.random() < .3)
-                                p.poly([(cx - ww / 2, -.06, .85), (cx + ww / 2, -.06, .85), (cx + ww / 2, -.06, 2.25), (cx - ww / 2, -.06, 2.25)], rng.uniform(.7, 1) if lit else .03, mat='Glow' if lit else 'Ink')
-                                for xx in (-ww / 2, 0, ww / 2):
-                                    p.box((cx + xx, -.1, .8), (.09, .1, 1.5), .11)
-                                for zz in (.78, 1.5, 2.2):
-                                    p.box((cx, -.1, zz), (ww + .15, .11, .09), .11)
+                                p.poly([(x, -.06, zz) for x, zz in arch(1.0, 1.15, .5, 6)], rng.uniform(.7, 1) if lit else .03, mat='Glow' if lit else 'Ink')
+                                arch_frame(p, 1.0, 1.15, .5, .17, -.16, .05, trim, 6)
+                                for xx in (-.17, .17):
+                                    p.box((xx, -.1, 0), (.06, .08, 1.45), iron)
+                                p.box((0, -.1, 1.12), (1.0, .08, .07), iron)
+                                p.box((0, -.2, -.16), (1.5, .42, .16), trim)
                                 if ruin and not lit:
-                                    p.beam((cx - ww / 2, -.2, 1.0), (cx + ww / 2, -.2, 1.9), .2, .06, .2)
+                                    p.beam((-.5, -.2, .2), (.5, -.2, 1.1), .2, .06, .2)
+                            elif rng.random() < .6:
+                                with p.push(at(0, 0, .85)):
+                                    p.ring(.34, .50, -.14, .05, 16, trim)
+                                    p.gear(.33, 10, .10, (.34, .26, .16), 4, missing=(2, 3) if ruin else ())
                             else:
-                                p.beam((a, -.05, .25), (b, -.05, h - .25), .17, .1, t, up=(0, 1, 0))
-                                if rng.random() < .5:
-                                    p.beam((b, -.04, .25), (a, -.04, h - .25), .17, .1, t, up=(0, 1, 0))
+                                arch_frame(p, .9, 1.1, .45, .14, -.10, .05, trim, 5)
                 elif s == 0:
                     with p.push(at(-LW * .22, 0, 0)):
-                        p.extrude(arch(1.35, 1.8, .7, 4), -.08, .05, .12, PLANK)
-                        arch_frame(p, 1.35, 1.8, .7, .25, -.2, .05, .42, 4)
+                        p.extrude(arch(1.35, 1.8, .7, 6), -.08, .05, .12, PLANK)
+                        arch_frame(p, 1.35, 1.8, .7, .28, -.26, .05, trim, 6)
                         p.box((0, -.5, 0), (2.0, .9, .18), .4)
-                    with p.push(at(LW * .22, 0, 0)):
+                    with p.push(at(LW * .22, 0, .75)):
                         lit = not ruin
-                        p.poly([(-.9, -.05, 1.0), (.9, -.05, 1.0), (.9, -.05, 2.5), (-.9, -.05, 2.5)], .85 if lit else .03, mat='Glow' if lit else 'Ink')
-                        for xx in (-.9, -.3, .3, .9):
-                            p.box((xx, -.1, .95), (.1, .12, 1.6), .12)
-                        for zz in (.92, 1.75, 2.5):
-                            p.box((0, -.1, zz), (2.0, .12, .1), .12)
-                        p.box((0, -.3, .78), (2.1, .5, .12), .2, PLANK)
+                        p.poly([(x, -.06, zz) for x, zz in arch(1.9, 1.0, .8, 8)], .85 if lit else .03, mat='Glow' if lit else 'Ink')
+                        arch_frame(p, 1.9, 1.0, .8, .2, -.2, .05, trim, 8)
+                        for xx in (-.5, 0, .5):
+                            p.box((xx, -.11, 0), (.07, .09, 1.55), iron)
+                        p.box((0, -.11, .95), (1.9, .09, .07), iron)
+                        p.box((0, -.3, -.14), (2.3, .5, .14), .2)
         z += h
-        over += .7
-    W, D = w + over - .7, d + over - .7
-    rh = W * .5 * roof
-    # gable walls
+    W, D = w + .35, d + .35
+    rh = W * .40 * roof
+    up = lambda t: rh * (1 - min(t, 1.0) ** 2.3) - max(0, t - 1) * rh * .9      # a barrel, a little pointed
+    steps = [1.1, .92, .72, .48, .24, 0.0]
     for s in (0, 1):
         with p.push(rot(180 * s) @ at(0, -D / 2, z)):
-            p.extrude([(-W / 2, 0), (W / 2, 0), (0, rh)], 0, .3, plaster)
-            p.box((0, -.05, 0), (W, .16, .26), .13, PLANK)
-            for x in (-W * .22, 0, W * .22):
-                p.box((x, -.05, .1), (.22, .15, rh * (1 - abs(x) / (W / 2)) - .2), .13, PLANK)
-            p.box((0, -.06, rh * .44), (W * .56, .15, .2), .13, PLANK)
-            p.beam((-W * .2, -.05, .2), (-W * .02, -.05, rh * .44), .16, .1, .13, up=(0, 1, 0))
-            p.beam((W * .2, -.05, .2), (W * .02, -.05, rh * .44), .16, .1, .13, up=(0, 1, 0))
-            if s == 0:
+            half = [(W / 2 * t, up(t)) for t in (1.0, .92, .8, .66, .48, .28, 0.0)]
+            p.extrude(half + [(-x, zz) for x, zz in half[-2::-1]], 0, .3, wall)
+            for (x1, z1), (x2, z2) in zip(half, half[1:]):
+                for q in (-1, 1):
+                    p.beam((q * x1, -.06, z1), (q * x2, -.06, z2), .24, .22, trim, up=(0, 1, 0))
+            r = min(W * .17, rh * .30)
+            with p.push(at(0, -.08, rh * .46)):
                 lit = not ruin or seed % 2
-                p.poly([(-.5, -.14, rh * .5), (.5, -.14, rh * .5), (.5, -.14, rh * .5 + 1.1), (-.5, -.14, rh * .5 + 1.1)], .9 if lit else .03, mat='Glow' if lit else 'Ink')
-                p.box((0, -.17, rh * .5), (.08, .06, 1.1), .11)
-                p.box((0, -.17, rh * .5 + .5), (1.0, .06, .08), .11)
-    # roof slabs, in strips so they can be stripped away
-    sl = math.hypot(W / 2, rh)
+                p.disc(r, 0, 20, .9 if lit else .05, 'Glow' if lit else 'Ink')
+                p.ring(r * .95, r * 1.25, -.12, .1, 20, trim)
+                for a, L in ((20 + seed * 47, .8), (200 + seed * 29, .55)):
+                    with p.push(rot(a, 'Y')):
+                        p.box((0, -.05, 0), (.10, .04, r * L), .08)
     strips = max(4, int(D / 1.3))
     for side in (-1, 1):
         for i in range(strips):
-            ya, yb = -D / 2 - .7 + (D + 1.4) * i / strips, -D / 2 - .7 + (D + 1.4) * (i + 1) / strips
-            lo, hi = 1.12, 0.0
+            ya, yb = -D / 2 - .35 + (D + .7) * i / strips, -D / 2 - .35 + (D + .7) * (i + 1) / strips
+            top = 0
             if ruin:
                 r = rng.random()
                 if r < .28:
                     continue
                 if r < .55:
-                    hi = rng.uniform(.15, .55)
-            P = lambda t, y, o: (side * (W / 2 * t + o * rh / sl), y, rh * (1 - t) + z + o * (W / 2) / sl)
-            b = [P(lo, ya, 0), P(lo, yb, 0), P(hi, yb, 0), P(hi, ya, 0)]
-            t = [P(lo, ya, .2), P(lo, yb, .2), P(hi, yb, .2), P(hi, ya, .2)]
-            if side < 0:
-                b, t = b[::-1], t[::-1]
-            tn = .27 * rng.uniform(.9, 1.08)
-            sh = [i == 0 or ruin, True, i == strips - 1 or ruin, True] if side > 0 else [True, i == strips - 1 or ruin, True, i == 0 or ruin]
-            sh = [True] * 4 if ruin else [j in (0, 2) if False else v for j, v in enumerate(sh)]
-            p.poly(t, tn, SHINGLE, sharp=[True, i == strips - 1, True, i == 0] if not ruin and side > 0 else ([True] * 4 if ruin else None))
-            p.poly(b[::-1], .1)
-            for k in range(4):
-                m = (k + 1) % 4
-                p.poly([b[k], b[m], t[m], t[k]], tn * .8)
+                    top = rng.choice((1, 2))
+            tn = .25 * rng.uniform(.9, 1.08)
+            for k in range(len(steps) - 1 - top):
+                lo, hi = steps[k], steps[k + 1]
+                dx, dz = W / 2 * (lo - hi), up(hi) - up(lo)
+                L = math.hypot(dx, dz)
+                P = lambda t, y, o: (side * (W / 2 * t + o * dz / L), y, up(t) + z + o * dx / L)
+                b_ = [P(lo, ya, 0), P(lo, yb, 0), P(hi, yb, 0), P(hi, ya, 0)]
+                t_ = [P(lo, ya, .2), P(lo, yb, .2), P(hi, yb, .2), P(hi, ya, .2)]
+                if side < 0:
+                    b_, t_ = b_[::-1], t_[::-1]
+                p.poly(t_, tn, SHINGLE, sharp=None if ruin else [k == 0 and side > 0, (i == strips - 1) == (side > 0) and i in (0, strips - 1), k == 0 and side < 0, (i == 0) == (side > 0) and i in (0, strips - 1)])
+                if ruin or k == 0 or i in (0, strips - 1):
+                    p.poly(b_[::-1], .1)
+                    for e in range(4):
+                        m = (e + 1) % 4
+                        p.poly([b_[e], b_[m], t_[m], t_[e]], tn * .8)
         if ruin:
             for i in range(int(D / 1.1)):
                 y = -D / 2 + .4 + i * 1.1
-                p.beam((side * W / 2, y, z), (0, y, z + rh), .14, .14, .12)
+                for k in range(1, len(steps) - 1):
+                    p.beam((side * W / 2 * steps[k], y, z + up(steps[k])), (side * W / 2 * steps[k + 1], y, z + up(steps[k + 1])), .14, .14, .12)
     if not ruin:
-        p.box((0, 0, z + rh + .08), (.35, D + 1.5, .2), .2)
-    cx, cy = W * .24, D * .12
+        p.box((0, 0, z + rh + .1), (.35, D + .8, .2), iron)
+        for i in range(-1, 2):
+            with p.push(at(0, i * D * .4, z + rh + .3)):
+                p.cyl(.09, .01, .7, 6, iron)
+    cx, cy = W * .27, D * .12
     ch = rh * (.75 if not ruin else .5)
-    p.box((cx, cy, z), (1.1, 1.1, ch + 1.9), .33, STONE)
-    p.box((cx, cy, z + ch + 1.9), (1.35, 1.35, .28), .42)
-    for s in (-.28, .28):
-        p.box((cx + s, cy, z + ch + 2.18), (.34, .34, .6), .25, taper=.85)
+    with p.push(at(cx, cy, z)):
+        p.cyl(.52, .44, ch + 1.9, 10, .33, STONE)
+        with p.push(at(0, 0, ch + 1.9)):
+            p.cyl(.58, .58, .25, 10, iron)
 
 
 HOUSES = {'a': (8.5, 9.0, 2, 3, 1.3), 'b': (7.0, 9.5, 3, 6, 1.45), 'c': (10.5, 8.5, 2, 9, 1.05)}
