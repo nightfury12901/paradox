@@ -3,7 +3,7 @@ extends RefCounted
 ## Gold leaf struck off something. What leaves an enemy is springs, paper or light; never blood.
 
 
-static func at(parent: Node, point: Vector3, count := 12, speed := 4.0, size := 1.0) -> void:
+static func at(parent: Node, point: Vector3, count := 12, speed := 4.0, size := 1.0, colour := Color(0, 0, 0, 0)) -> void:
 	var p := CPUParticles3D.new()
 	p.mesh = preload("res://resources/abilities/spark.tres")
 	p.amount = count
@@ -18,6 +18,7 @@ static func at(parent: Node, point: Vector3, count := 12, speed := 4.0, size := 
 	p.scale_amount_min = 0.4 * size
 	p.scale_amount_max = 1.3 * size
 	p.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	p.set_instance_shader_parameter("dye", colour)
 	parent.add_child(p)
 	p.global_position = point
 	p.emitting = true

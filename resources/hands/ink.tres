@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hand_definition.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/weapons/hand_ink.glb" id="model"]
+
+[resource]
+script = ExtResource("s")
+id = &"ink"
+title = "THE INK HAND"
+about = "WHAT IT WRITES HAPPENS TWICE"
+power = 2
+colour = Color(0.80, 0.18, 0.26, 1)
+fact = &"hand_ink"
+model = ExtResource("model")

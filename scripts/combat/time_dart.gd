@@ -11,6 +11,8 @@ var move: MoveDefinition
 var share := 1.0
 var target: Enemy
 var reach := 15.0
+## The colour of the hand that threw it.
+var colour := Color(0, 0, 0, 0)
 
 var _dir := Vector3.FORWARD
 var _gone := 0.0
@@ -26,7 +28,23 @@ func _ready() -> void:
 	_ribbon = Ribbon.new()
 	_ribbon.width = 0.07
 	_ribbon.life = 0.16
+	_ribbon.colour = colour
+	if colour.a > 0.0:
+		mesh.material_override = _paint(colour)
 	get_parent().add_child(_ribbon)
+
+
+static var _paints: Dictionary[Color, StandardMaterial3D] = {}
+
+
+static func _paint(with: Color) -> StandardMaterial3D:
+	if not _paints.has(with):
+		var m := StandardMaterial3D.new()
+		m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		m.albedo_color = with.lerp(Color.WHITE, 0.35)
+		m.disable_fog = true
+		_paints[with] = m
+	return _paints[with]
 
 
 func aim(dir: Vector3) -> void:
@@ -62,6 +80,6 @@ func _physics_process(delta: float) -> void:
 
 
 func _end(at: Vector3) -> void:
-	Burst.at(get_parent(), at, 7, 2.6)
+	Burst.at(get_parent(), at, 9, 3.4, 1.1, colour)
 	_ribbon.finish()
 	queue_free()

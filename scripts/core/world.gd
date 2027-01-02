@@ -55,6 +55,8 @@ func open(id: StringName, spawn: StringName, at := Transform3D.IDENTITY) -> void
 		place.queue_free()
 	place = (load(PLACES[id][0]) as PackedScene).instantiate()
 	place.name = PLACES[id][2]
+	TimelineManager.looks = place.looks
+	RenderingServer.global_shader_parameter_set("sky_kind", float(place.sky))
 	add_child(place)
 	move_child(place, 0)
 	TimelineManager.settle_in(TimelineManager.era)
@@ -62,6 +64,7 @@ func open(id: StringName, spawn: StringName, at := Transform3D.IDENTITY) -> void
 	player.fall_limit = place.fall_limit
 	player.place_at(where)
 	camera.snap(where.basis.get_euler().y)
+	CombatManager.forget_boss()
 	CombatManager.reset()
 	SaveManager.reached(id, where)
 	place.arrive(player, at == Transform3D.IDENTITY)

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hand_definition.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/weapons/escapement.glb" id="model"]
+
+[resource]
+script = ExtResource("s")
+id = &"minute"
+title = "THE MINUTE HAND"
+about = "TIME COMES BACK TO YOU WITH EVERY BLOW"
+power = 0
+colour = Color(1, 0.72, 0.3, 1)
+fact = &"escapement_taken"
+model = ExtResource("model")

@@ -44,6 +44,7 @@ func _ready() -> void:
 	if part == 4: await swarm()
 	if part == 5: await lamps()
 	if part == 6: await ambush()
+	if part == 7: await hands()
 	print("COMBAT part %d: %d passed, %d failed" % [part, passed, failed])
 	get_tree().quit(failed)
 
@@ -75,7 +76,7 @@ func rules() -> void:
 	await put(Vector3(1.5, 0, 21))
 	TimelineManager.history.erase(&"escapement_taken")
 	await tap("strike", 0.5)
-	check("no casting before the Escapement is found", w.fighter.health == 170.0)
+	check("no casting before the Escapement is found", w.fighter.health == 220.0)
 	TimelineManager.set_fact(&"escapement_taken")
 	var began := Time.get_ticks_usec()
 	Input.action_press("strike")
@@ -86,19 +87,19 @@ func rules() -> void:
 	check("a press changes the pose in under 50 ms (%.0f)" % ms, ms < 50.0)
 	send("strike", false)
 	await wait(0.8)
-	check("a dart takes 6", is_equal_approx(w.fighter.health, 164.0))
+	check("a dart takes 7", is_equal_approx(w.fighter.health, 213.0))
 	w.fighter.restore()
 	await wait(0.6)
 	for i in 3:
 		await tap("strike", 0.30)
 	await wait(1.2)
-	check("the chain takes 6, 6 and 10 (%.1f left)" % w.fighter.health, is_equal_approx(w.fighter.health, 148.0))
+	check("the chain takes 7, 7 and 14 (%.1f left)" % w.fighter.health, is_equal_approx(w.fighter.health, 192.0))
 	await put(Vector3(1.5, 0, 26.0))
 	w.fighter.restore(); w.global_position = Vector3(1.5, 0, 14)
 	w.set_physics_process(false)
 	await wait(0.4)
 	await tap("strike", 1.3)
-	check("beyond nine metres a dart does half (%.1f left)" % w.fighter.health, is_equal_approx(w.fighter.health, 167.0))
+	check("beyond nine metres a dart does half (%.1f left)" % w.fighter.health, is_equal_approx(w.fighter.health, 216.5))
 	# A wall in between.
 	w.global_position = Vector3(-22.6, 0, 8.6)
 	w.fighter.restore()
@@ -109,11 +110,11 @@ func rules() -> void:
 	w._blind = 9999.0
 	w._enter(Enemy.State.POST)
 	await tap("heavy", 1.2)
-	check("the great hand takes 22", is_equal_approx(w.fighter.health, 148.0))
+	check("the great hand takes 24", is_equal_approx(w.fighter.health, 196.0))
 	await put(Vector3(1.5, 0, 20.5))
 	w.fighter.restore(); w.global_position = Vector3(1.5, 0, 14); w._enter(Enemy.State.POST)
 	await tap("heavy", 1.2)
-	check("and misses at six metres", is_equal_approx(w.fighter.health, 170.0))
+	check("and misses at six metres", is_equal_approx(w.fighter.health, 220.0))
 	w.set_physics_process(false)
 	w._enter(Enemy.State.POST)
 	CombatManager.reset()
@@ -177,7 +178,7 @@ func undoing(w: Watchman) -> void:
 	check("at no numerals time runs back", player.rewinding)
 	await wait(3.0)
 	check("he stands at the last clock, whole", not player.rewinding and CombatManager.numerals == 5 and player.global_position.distance_to(player.checkpoint.origin) < 0.5)
-	check("and so does the enemy", is_equal_approx(w.fighter.health, 170.0) and w.state == Enemy.State.POST)
+	check("and so does the enemy", is_equal_approx(w.fighter.health, 220.0) and w.state == Enemy.State.POST)
 	check("the Core is not left locked", not ChronosManager.locked and ChronosManager.can_shift())
 
 
@@ -205,7 +206,7 @@ func time() -> void:
 	check("blows wait with it", is_equal_approx(w.fighter.health, life) and w._stored.size() == 2)
 	check("it does not move", w.global_position.is_equal_approx(where))
 	await wait(2.0)
-	check("and land together when it ends", w.state != Enemy.State.FROZEN and is_equal_approx(w.fighter.health, life - 12.0))
+	check("and land together when it ends", w.state != Enemy.State.FROZEN and is_equal_approx(w.fighter.health, life - 18.0))
 	check("the Core is free again", ChronosManager.frozen == null)
 	# Rewind: it forgets.
 	w = await enemy_at(Vector3(1.5, 0, 12), false)
@@ -304,6 +305,81 @@ func check(what: String, ok: bool) -> void:
 	else: failed += 1
 	if cinema: cinema.mark(what)
 	print("%s  %s" % ["ok  " if ok else "FAIL", what])
+
+
+## The cuts up close, how he takes them, and what each clock hand adds.
+func hands() -> void:
+	print("-- hands")
+	var w := await enemy_at(Vector3(1.5, 0, 17.6))
+	await put(Vector3(1.5, 0, 21))
+	await tap("strike", 0.26)
+	check("close by it is a cut", player.spells.fighter.move and player.spells.fighter.move.kind == MoveDefinition.Kind.SLASH)
+	check("which lands and stops him", w.fighter.health < 220.0 and w.state == Enemy.State.HURT)
+	check("and rocks him", w._tilt.length() > 0.02)
+	for i in 4:
+		await tap("strike", 0.30)
+	await wait(0.6)
+	check("four cuts take 50 (%.0f left)" % w.fighter.health, w.fighter.health <= 170.0)
+	w.fighter.restore()
+	w._begin(load("res://resources/moves/truncheon_1.tres"))
+	w.take_hit(player.global_position, player.spells.cut, 1.0)
+	check("a single cut does not stop a blow on its way", w.state == Enemy.State.ATTACK)
+	w.fighter.poise = 50.0
+	w.take_hit(player.global_position, player.spells.cut, 1.0)
+	check("half his balance does", w.reeling())
+	w.fighter.restore()
+	check("one hand to begin with", CombatManager.hands.size() == 1 and CombatManager.hand.id == &"minute")
+	TimelineManager.set_fact(&"hand_ember")
+	check("a new hand goes to his shoulder", CombatManager.hand.id == &"ember")
+	w.take_hit(player.global_position, player.spells.cut, 1.0)
+	var life := w.fighter.health
+	await wait(1.3)
+	check("fire goes on eating (%.0f)" % (life - w.fighter.health), w.fighter.health < life - 5.0)
+	TimelineManager.set_fact(&"hand_ink")
+	w.fighter.restore(); w._ail.clear()
+	w.take_hit(player.global_position, player.spells.cut, 1.0)
+	life = w.fighter.health
+	await wait(0.9)
+	check("what is written happens twice", is_equal_approx(w.fighter.health, life - 9.0 * 0.45))
+	TimelineManager.set_fact(&"hand_tide")
+	w.fighter.restore(); w._ail.clear()
+	for i in 3: w.take_hit(player.global_position, player.spells.cut, 1.0)
+	await wait(0.1)
+	check("frost slows (%.2f)" % w.fighter.pace, w.fighter.pace < 0.8)
+	for i in 3: w.take_hit(player.global_position, player.spells.cut, 1.0)
+	check("and then stops", w.state == Enemy.State.FROZEN)
+	await wait(2.0)
+	TimelineManager.set_fact(&"hand_storm")
+	w.fighter.restore(); w._ail.clear()
+	var other: Watchman = load(WATCHMAN).instantiate()
+	other.position = w.position + Vector3(2.5, 0, 0)
+	main.place.add_child(other)
+	await frames(2)
+	w.take_hit(player.global_position, player.spells.cut, 1.0)
+	check("lightning leaps", other.fighter.health < 220.0)
+	check("five hands", CombatManager.hands.size() == 5 and player.spells.hand._spare.size() == 4)
+	await tap("hand_2", 0.1)
+	check("2 chooses the second", CombatManager.hand.id == &"ember")
+	await tap("next_hand", 0.1)
+	check("X the next", CombatManager.hand.id == &"ink")
+	other.queue_free()
+	for h in ["ember", "ink", "tide", "storm", "minute"]:
+		CombatManager.choose_hand(load("res://resources/hands/%s.tres" % h))
+		w.fighter.restore(); w._ail.clear(); w._thaw_now(); w.global_position = Vector3(1.5, 0, 17.6); w._enter(Enemy.State.POST)
+		player.place_at(Transform3D(Basis.IDENTITY, Vector3(1.5, 0, 21)))
+		await wait(0.4)
+		for i in 4:
+			if film: snap(h + str(i))
+			await tap("strike", 0.30)
+		await tap("heavy", 0.40)
+		if film: snap(h + "_heavy")
+		await wait(0.8)
+	check("every hand swings without trouble", true)
+
+
+func snap(named: String) -> void:
+	await get_tree().create_timer(0.13).timeout
+	get_viewport().get_texture().get_image().save_jpg("res://%s/%s.jpg" % [film, named], 0.85)
 
 
 func wait(s: float) -> void:

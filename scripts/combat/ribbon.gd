@@ -4,6 +4,8 @@ extends MeshInstance3D
 
 var width := 0.08
 var life := 0.2
+## Alpha 0 leaves it gold.
+var colour := Color(0, 0, 0, 0)
 
 var _points: PackedVector3Array = []
 var _ages: PackedFloat32Array = []
@@ -17,12 +19,18 @@ func _ready() -> void:
 	global_transform = Transform3D.IDENTITY
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	material_override = preload("res://shaders/materials/ribbon.tres")
+	set_instance_shader_parameter("dye", colour)
 	custom_aabb = AABB(Vector3.ONE * -500, Vector3.ONE * 1000)
 
 
 func add(point: Vector3) -> void:
 	_points.append(point)
 	_ages.append(0.0)
+
+
+func dye(with: Color) -> void:
+	colour = with
+	set_instance_shader_parameter("dye", with)
 
 
 func finish() -> void:

@@ -19,6 +19,6 @@ void fragment() {
 	float ink = 1.0 - smoothstep(0.018, 0.045, UV2.x + (n - 0.5) * 0.02);
 	vec3 c = glow * COLOR.r * power * flicker * mix(0.72, 1.18, n);
 	ALBEDO = mix(c, vec3(0.02), ink);
-	vec3 fogc = fog_colour(mix(era_a_fog, era_b_fog, step(edge, 0.0)), mix(era_a_glow.rgb, era_b_glow.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD);
+	vec3 fogc = fog_colour(mix(era_a_fog, era_b_fog, step(edge, 0.0)), mix(era_a_glow.rgb, era_b_glow.rgb, step(edge, 0.0)), mix(era_a_high.rgb, era_b_high.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD);
 	FOG = vec4(fogc, fog_amount(world, CAMERA_POSITION_WORLD) * 0.42);
 }

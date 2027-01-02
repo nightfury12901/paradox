@@ -6,6 +6,11 @@ global uniform vec4 era_a_glow : source_color;
 global uniform vec4 era_b_fog : source_color;
 global uniform vec4 era_b_tint : source_color;
 global uniform vec4 era_b_glow : source_color;
+global uniform vec4 era_a_high : source_color;
+global uniform vec4 era_b_high : source_color;
+// The pen's own colour, and in alpha how far everything is drawn in the one colour of the paper.
+global uniform vec4 era_a_pen : source_color;
+global uniform vec4 era_b_pen : source_color;
 global uniform vec3 shift_origin;
 global uniform float shift_radius;
 
@@ -14,6 +19,10 @@ global uniform float shift_radius;
 instance uniform float era_show = 0.0;
 // 1 while the Core holds this thing still
 instance uniform float held = 0.0;
+// 1 for the instant a blow lands
+instance uniform float struck = 0.0;
+// What clings to it: fire, ink, frost. Alpha is how much.
+instance uniform vec4 stain : source_color = vec4(0.0);
 #endif
 
 // Signed distance to the edge of the shift wave: negative is inside, in the new era.
@@ -33,16 +42,16 @@ float fog_amount(vec3 world, vec3 cam) {
 }
 
 // The era's fog alpha says how whole its heavens are: 1 unbroken (light), 0 shattered (dark).
-vec3 sky_base(vec4 fog, vec3 glow, float up) {
+vec3 sky_base(vec4 fog, vec3 glow, vec3 top, float up) {
 	vec3 low = mix(fog.rgb, glow, mix(0.62, 0.30, fog.a));
-	vec3 high = mix(fog.rgb * 0.30, vec3(0.34, 0.52, 0.53), fog.a);
+	vec3 high = top;
 	vec3 c = mix(low, fog.rgb, smoothstep(-0.06, mix(0.24, 0.16, fog.a), up));
 	return mix(c, high, smoothstep(0.10, 0.72, up));
 }
 
-vec3 fog_colour(vec4 fog, vec3 glow, vec3 world, vec3 cam) {
+vec3 fog_colour(vec4 fog, vec3 glow, vec3 top, vec3 world, vec3 cam) {
 	float up = normalize(world - cam).y;
-	vec3 base = sky_base(fog, glow, up * 0.6);
+	vec3 base = sky_base(fog, glow, top, up * 0.6);
 	// Farther rows of the city are laid in as flat washes, each a step nearer the sky.
 	base *= mix(1.0, mix(0.50, 0.74, fog.a), smoothstep(58.0, 130.0, distance(world, cam)));
 #if CURRENT_RENDERER == RENDERER_COMPATIBILITY

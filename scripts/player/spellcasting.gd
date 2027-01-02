@@ -1,6 +1,7 @@
 class_name Spellcasting
 extends Node
-## How Elias fights: by hand and by clock. Darts, the great hand, the returned blow and the skipped second.
+## How Elias fights: he moves his empty hands and the clock hand cuts where they point. Close by it slashes, from afar it
+## throws seconds; then the great hour stroke, the returned blow and the skipped second.
 ## The player script owns walking; while acting() is true it asks drive() where to go instead.
 
 signal hurt
@@ -10,7 +11,11 @@ const BUFFER := 0.18
 const BLINK := 3.2
 const BLINK_TIME := 0.18
 const SAFE := 0.32
+## Nearer than this the light attack cuts; beyond it, it throws.
+const ARMS_LENGTH := 4.8
 
+## The chain up close, and the one from afar.
+@export var cut: MoveDefinition
 @export var light: MoveDefinition
 @export var heavy: MoveDefinition
 @export var counter: MoveDefinition
@@ -25,18 +30,16 @@ var mercy := 0.0
 var _player: Player
 var _wish := &""
 var _wish_age := 99.0
-var _chain: MoveDefinition
+var _step := 0
 var _chain_left := 0.0
 var _blink_dir := Vector3.ZERO
 var _push := Vector3.ZERO
 var _prey: Enemy
 var _meshes: Array[GeometryInstance3D] = []
-var _hand_mesh: Node3D
 
 
 func _ready() -> void:
 	_player = get_parent()
-	_hand_mesh = hand.get_child(0)
 	fighter.released.connect(_on_released)
 	fighter.finished.connect(func(_m: MoveDefinition) -> void: _prey = null)
 	CombatManager.fight_changed.connect(_on_fight)
@@ -54,7 +57,7 @@ func armed() -> bool:
 
 
 func _arm() -> void:
-	_hand_mesh.visible = armed()
+	hand.show_hand(armed())
 
 
 func _on_fight(on: bool) -> void:
@@ -90,6 +93,14 @@ func handle(event: InputEvent) -> bool:
 		return true
 	if not armed():
 		return false
+	if event.is_action_pressed("next_hand"):
+		CombatManager.next_hand()
+		return true
+	for i in 5:
+		if event.is_action_pressed("hand_%d" % (i + 1)):
+			if i < CombatManager.hands.size():
+				CombatManager.choose_hand(CombatManager.hands[i])
+			return true
 	for what: StringName in [&"strike", &"heavy", &"dodge"]:
 		if event.is_action_pressed(what):
 			ask(what)
@@ -154,11 +165,30 @@ func _try(what: StringName) -> bool:
 		hand.sweep(heavy.startup / 0.52)
 		Sigil.draw(get_tree().current_scene, Transform3D(Basis(Vector3.RIGHT, -PI / 2), _player.global_position + Vector3.UP * 0.06), heavy.reach * 2.0, heavy.startup, 0.5, 0.8)
 		return true
-	var step: MoveDefinition = _chain if _chain and _chain_left > 0.0 else light
+	if _chain_left <= 0.0:
+		_step = 0
+	var step := _next_in_chain()
 	_begin(step)
-	_chain = step.next
+	if step.kind == MoveDefinition.Kind.SLASH:
+		hand.slash(step.way, (step.startup + step.active) / 0.88)
+	_step = _step + 1 if step.next else 0
 	_chain_left = step.length() + 0.35
 	return true
+
+
+func _next_in_chain() -> MoveDefinition:
+	var foe := CombatManager.aim()
+	var close := not foe or _gap(foe) < ARMS_LENGTH or not CombatManager.clinging().is_empty()
+	var step := cut if close else light
+	for i in _step:
+		if step.next:
+			step = step.next
+	return step
+
+
+func _gap(foe: Enemy) -> float:
+	var to := foe.global_position - _player.global_position
+	return Vector2(to.x, to.z).length() - foe.definition.girth
 
 
 func _begin(m: MoveDefinition) -> void:
@@ -195,7 +225,7 @@ func _counter(enemy: Enemy) -> void:
 
 func _blink() -> void:
 	fighter.cancel()
-	_chain = null
+	_step = 0
 	blink_age = 0.0
 	var wish := _player.wish_direction()
 	_blink_dir = wish if wish.length() > 0.1 else _player.global_basis.z
@@ -249,8 +279,12 @@ func drive(delta: float) -> Vector3:
 	if not m:
 		return Vector3.ZERO
 	if fighter.in_startup():
-		_face(_prey if _prey else CombatManager.aim(), 1.0 - exp(-14.0 * delta))
-		return -_player.global_basis.z * m.step / m.startup
+		var foe := _prey if _prey else CombatManager.aim()
+		_face(foe, 1.0 - exp(-14.0 * delta))
+		var go := m.step
+		if m.kind == MoveDefinition.Kind.SLASH and is_instance_valid(foe):		# steps to where the blow will reach, and no nearer
+			go = clampf(_gap(foe) - 1.7, 0.0, m.step * 2.0)
+		return -_player.global_basis.z * go / m.startup
 	return Vector3.ZERO
 
 
@@ -261,6 +295,10 @@ func _on_released(m: MoveDefinition) -> void:
 			_player.echoes.note_cast(m)
 		MoveDefinition.Kind.SWEEP:
 			_player.camera.kick(0.45)
+			Powers.stroke(_player)
+		MoveDefinition.Kind.SLASH:
+			if not m.next:
+				_all_together(m)
 		MoveDefinition.Kind.DROP:
 			if is_instance_valid(_prey):
 				_prey.take_hit(_player.global_position, m, 1.0)
@@ -269,7 +307,24 @@ func _on_released(m: MoveDefinition) -> void:
 			_player.camera.kick(1.0)
 
 
+## The last blow of a chain: every other hand he has gathered strikes too.
+func _all_together(m: MoveDefinition) -> void:
+	var others := CombatManager.hands.size() - 1
+	var foe := CombatManager.aim()
+	if others < 1 or not is_instance_valid(foe) or _gap(foe) > m.reach + 0.5:
+		return
+	hand.join(foe.hurtbox.centre())
+	await get_tree().create_timer(0.13, false).timeout
+	if is_instance_valid(foe) and foe.in_play():
+		foe.take_hit(_player.global_position, Powers.after(&"together", 5.0 * others, 4.0 * others, 0.05), 1.0)
+
+
 func active_hits() -> void:
+	if fighter.in_active() and fighter.move.kind == MoveDefinition.Kind.SLASH:
+		Shot.cut_down(_player.global_position + Vector3.UP * 1.1 - _player.global_basis.z * 1.2, 1.9)
+		if CombatManager.fan(_player, fighter, fighter.move) > 0:
+			fighter.hit_stop(fighter.move.hit_stop)
+			_player.camera.kick(0.16 if fighter.move.next else 0.38)
 	if fighter.in_active() and fighter.move.kind == MoveDefinition.Kind.SWEEP:
 		if CombatManager.fan(_player, fighter, fighter.move) > 0:
 			fighter.hit_stop(fighter.move.hit_stop)
@@ -291,7 +346,7 @@ func receive(from: Vector3, move: MoveDefinition) -> bool:
 		return false
 	_player.echoes.cancel()
 	fighter.cancel()
-	_chain = null
+	_step = 0
 	_prey = null
 	CombatManager.lose(move.numerals)
 	CombatManager.blow.emit(_player.global_position + Vector3.UP * 1.2, move.numerals > 1)

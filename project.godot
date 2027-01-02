@@ -72,6 +72,26 @@ era_b_glow={
 "type": "color",
 "value": Color(1, 0.72, 0.28, 1)
 }
+era_a_high={
+"type": "color",
+"value": Color(0.068, 0.093, 0.196, 1)
+}
+era_b_high={
+"type": "color",
+"value": Color(0.62, 0.75, 0.753, 1)
+}
+era_a_pen={
+"type": "color",
+"value": Color(0.133, 0.138, 0.22, 0)
+}
+era_b_pen={
+"type": "color",
+"value": Color(0.323, 0.22, 0.15, 0)
+}
+sky_kind={
+"type": "float",
+"value": 0.0
+}
 shift_origin={
 "type": "vec3",
 "value": Vector3(0, 0, 0)

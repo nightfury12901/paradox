@@ -7,12 +7,13 @@
 [ext_resource type="PackedScene" path="res://assets/weapons/escapement.glb" id="5"]
 [ext_resource type="Script" path="res://scripts/combat/fighter.gd" id="6"]
 [ext_resource type="Script" path="res://scripts/player/spellcasting.gd" id="7"]
-[ext_resource type="Resource" path="res://resources/moves/second_1.tres" id="8"]
-[ext_resource type="Resource" path="res://resources/moves/hour_stroke.tres" id="9"]
-[ext_resource type="Resource" path="res://resources/moves/returned_blow.tres" id="10"]
-[ext_resource type="Resource" path="res://resources/moves/midnight.tres" id="11"]
-[ext_resource type="Script" path="res://scripts/temporal/echo_recorder.gd" id="12"]
-[ext_resource type="PackedScene" path="res://scenes/player/temporal_echo.tscn" id="13"]
+[ext_resource type="Resource" path="res://resources/moves/cut_1.tres" id="8"]
+[ext_resource type="Resource" path="res://resources/moves/second_1.tres" id="9"]
+[ext_resource type="Resource" path="res://resources/moves/hour_stroke.tres" id="10"]
+[ext_resource type="Resource" path="res://resources/moves/returned_blow.tres" id="11"]
+[ext_resource type="Resource" path="res://resources/moves/midnight.tres" id="12"]
+[ext_resource type="Script" path="res://scripts/temporal/echo_recorder.gd" id="13"]
+[ext_resource type="PackedScene" path="res://scenes/player/temporal_echo.tscn" id="14"]
 
 [sub_resource type="CapsuleShape3D" id="s1"]
 radius = 0.3
@@ -66,14 +67,15 @@ on_combat_clock = false
 script = ExtResource("7")
 hand = NodePath("../Escapement")
 fighter = NodePath("../Fighter")
-light = ExtResource("8")
-heavy = ExtResource("9")
-counter = ExtResource("10")
-finisher = ExtResource("11")
+cut = ExtResource("8")
+light = ExtResource("9")
+heavy = ExtResource("10")
+counter = ExtResource("11")
+finisher = ExtResource("12")
 
 [node name="EchoRecorder" type="Node" parent="."]
-script = ExtResource("12")
-echo_scene = ExtResource("13")
+script = ExtResource("13")
+echo_scene = ExtResource("14")
 
 [node name="Sensor" type="Area3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0)

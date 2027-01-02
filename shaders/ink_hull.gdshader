@@ -16,6 +16,7 @@ void fragment() {
 	if ((era_show > 0.5 && edge > 0.0) || (era_show < -0.5 && edge < 0.0)) {
 		discard;
 	}
-	ALBEDO = vec3(0.020, 0.016, 0.030);
-	FOG = vec4(fog_colour(mix(era_a_fog, era_b_fog, step(edge, 0.0)), mix(era_a_glow.rgb, era_b_glow.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD));
+	vec4 quill = mix(era_a_pen, era_b_pen, step(edge, 0.0));
+	ALBEDO = mix(vec3(0.020, 0.016, 0.030), quill.rgb, quill.a);
+	FOG = vec4(fog_colour(mix(era_a_fog, era_b_fog, step(edge, 0.0)), mix(era_a_glow.rgb, era_b_glow.rgb, step(edge, 0.0)), mix(era_a_high.rgb, era_b_high.rgb, step(edge, 0.0)), world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD));
 }

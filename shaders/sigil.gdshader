@@ -4,6 +4,7 @@ render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabl
 uniform sampler2D ink_noise : repeat_enable, filter_linear_mipmap;
 uniform vec4 gold : source_color = vec4(1.0, 0.66, 0.24, 1.0);
 instance uniform float reveal = 1.0;
+instance uniform vec4 dye : source_color = vec4(0.0);
 float ring(float r, float at, float w) { return 1.0 - smoothstep(w, w * 2.2, abs(r - at)); }
 void fragment() {
 	vec2 p = (UV - 0.5) * 2.0;
@@ -20,5 +21,5 @@ void fragment() {
 	ink = max(ink, (1.0 - smoothstep(0.006, 0.016, abs(r - mix(0.20, 0.57, pow(star, 1.6))))) * step(0.2, r) * step(r, 0.58));
 	float seen = step(a, reveal) * (1.0 - smoothstep(1.0, 1.9, reveal + n * 0.4 * step(1.0, reveal)));
 	float tip = reveal < 1.0 ? exp(-abs(a - reveal) * 26.0) * step(r, 0.95) * 0.5 : 0.0;
-	ALBEDO = gold.rgb * (ink * mix(0.7, 1.5, n) + tip) * max(seen, tip) * 1.6;
+	ALBEDO = mix(gold.rgb, dye.rgb, dye.a) * (ink * mix(0.7, 1.5, n) + tip) * max(seen, tip) * 1.6;
 }

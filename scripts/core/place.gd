@@ -8,6 +8,11 @@ extends Node3D
 @export var fall_limit := -11.0
 ## Rooms have no sky to light them: multiplies the era's ambient light.
 @export var ambient := 1.0
+## Its own two looks, past then present. Empty: the look of the Clockwork City.
+@export var looks: Array[TimelineProfile] = []
+## Which sky is drawn: 0 star chart, 1 drifting pages, 2 rain and tide, 3 a plan on blue paper, 4 nothing but rings.
+@export var sky := 0
+@export var music := &""
 
 
 func spawn(named: StringName) -> Transform3D:

@@ -29,6 +29,11 @@ var _aside := 0.0
 ## Seconds it goes on standing aside.
 var step_aside := 0.0
 
+## A talk: whose face is looked at, over whose shoulder.
+var _face: Node3D
+var _from: Node3D
+var _close := 0.0
+
 @onready var camera: Camera3D = $Camera
 
 
@@ -79,6 +84,17 @@ func look_at_point(point: Vector3, seconds: float) -> void:
 	tween.tween_callback(func() -> void: held = false)
 
 
+func converse(face: Node3D, from: Node3D) -> void:
+	_face = face
+	_from = from
+	held = true
+
+
+func stop_conversing() -> void:
+	_from = null
+	held = false
+
+
 func _process(delta: float) -> void:
 	if not held:
 		var stick := Vector2(Input.get_joy_axis(0, JOY_AXIS_RIGHT_X), Input.get_joy_axis(0, JOY_AXIS_RIGHT_Y))
@@ -120,4 +136,18 @@ func _process(delta: float) -> void:
 		var aimed := free.looking_at(_focus, Vector3.UP)
 		var ahead := Basis(Quaternion(free.basis).slerp(Quaternion(aimed.basis), _focus_weight))
 		free = free.looking_at(free.origin - ahead.z, Vector3.UP)		# level: the blend alone would tip the horizon
+	_close = move_toward(_close, 1.0 if _from else 0.0, delta * 1.3)
+	if _close > 0.0 and is_instance_valid(_face):
+		var at := _face.global_position
+		var mine := target.global_position + Vector3.UP * 1.6
+		var back := (mine - at)
+		back.y = 0.0
+		back = back.normalized()
+		var side := back.cross(Vector3.UP)
+		var eye := mine + back * 1.15 + side * 0.85 + Vector3.UP * 0.18
+		var ray := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(mine, eye + (eye - mine).normalized() * 0.25, 1))
+		if ray:
+			eye = ray.position - (eye - mine).normalized() * 0.25
+		var two := Transform3D(Basis.IDENTITY, eye).looking_at(at.lerp(mine, 0.18) + Vector3.DOWN * 0.12)
+		free = free.interpolate_with(two, smoothstep(0.0, 1.0, _close))
 	camera.global_transform = free

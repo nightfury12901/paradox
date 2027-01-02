@@ -8,11 +8,11 @@ signal hint_changed(text: String)
 const KEYS := {
 	"move_forward": [KEY_W, KEY_UP], "move_back": [KEY_S, KEY_DOWN],
 	"move_left": [KEY_A, KEY_LEFT], "move_right": [KEY_D, KEY_RIGHT],
-	"run": [KEY_SHIFT], "interact": [KEY_E], "chronos": [KEY_Q], "rewind": [KEY_R], "echo": [KEY_F], "freeze": [KEY_C], "leap": [KEY_SPACE], "dodge": [KEY_CTRL], "strike": [], "heavy": [], "lock": [KEY_T], "next_target": [KEY_TAB], "pause": [KEY_ESCAPE],
+	"run": [KEY_SHIFT], "interact": [KEY_E], "chronos": [KEY_Q], "rewind": [KEY_R], "echo": [KEY_F], "freeze": [KEY_C], "leap": [KEY_SPACE], "dodge": [KEY_CTRL], "strike": [], "heavy": [], "lock": [KEY_T], "next_target": [KEY_TAB], "next_hand": [KEY_X], "hint": [KEY_H], "hand_1": [KEY_1], "hand_2": [KEY_2], "hand_3": [KEY_3], "hand_4": [KEY_4], "hand_5": [KEY_5], "pause": [KEY_ESCAPE],
 }
-const MOUSE := {"strike": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE, "next_target": MOUSE_BUTTON_WHEEL_DOWN}
+const MOUSE := {"strike": MOUSE_BUTTON_LEFT, "heavy": MOUSE_BUTTON_RIGHT, "lock": MOUSE_BUTTON_MIDDLE, "next_target": MOUSE_BUTTON_WHEEL_DOWN, "next_hand": MOUSE_BUTTON_WHEEL_UP}
 const PAD := {
-	"interact": JOY_BUTTON_A, "leap": JOY_BUTTON_A, "heavy": JOY_BUTTON_RIGHT_SHOULDER, "freeze": JOY_BUTTON_LEFT_SHOULDER, "lock": JOY_BUTTON_RIGHT_STICK, "next_target": JOY_BUTTON_DPAD_RIGHT, "chronos": JOY_BUTTON_Y, "rewind": JOY_BUTTON_X, "echo": JOY_BUTTON_B, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START,
+	"interact": JOY_BUTTON_A, "leap": JOY_BUTTON_A, "heavy": JOY_BUTTON_RIGHT_SHOULDER, "freeze": JOY_BUTTON_LEFT_SHOULDER, "lock": JOY_BUTTON_RIGHT_STICK, "next_target": JOY_BUTTON_DPAD_RIGHT, "next_hand": JOY_BUTTON_DPAD_UP, "hint": JOY_BUTTON_DPAD_DOWN, "chronos": JOY_BUTTON_Y, "rewind": JOY_BUTTON_X, "echo": JOY_BUTTON_B, "run": JOY_BUTTON_LEFT_STICK, "pause": JOY_BUTTON_START,
 }
 const STICK := {
 	"strike": [JOY_AXIS_TRIGGER_RIGHT, 1.0], "dodge": [JOY_AXIS_TRIGGER_LEFT, 1.0],
@@ -22,6 +22,8 @@ const STICK := {
 
 var player: Player
 var world: World
+## The puzzle whose hint is on the page.
+var puzzle: Puzzle
 ## A scene is being played and keeps his hands.
 var scene_held := false
 ## Where to begin without a title page: set by tests and by restarting.

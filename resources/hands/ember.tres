@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="HandDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/hand_definition.gd" id="s"]
+[ext_resource type="PackedScene" path="res://assets/weapons/hand_ember.glb" id="model"]
+
+[resource]
+script = ExtResource("s")
+id = &"ember"
+title = "THE EMBER HAND"
+about = "IT BURNS. FIVE TOUCHES, AND IT BURSTS"
+power = 1
+colour = Color(1, 0.42, 0.14, 1)
+fact = &"hand_ember"
+model = ExtResource("model")

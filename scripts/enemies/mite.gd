@@ -211,6 +211,7 @@ func take_hit(from: Vector3, move: MoveDefinition, share: float) -> void:
 ## ---- how it looks
 
 func _process(delta: float) -> void:
+	_react(delta)
 	if not body:
 		return
 	var d := delta * fighter.rate() if state != State.FROZEN else 0.0

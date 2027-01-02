@@ -11,6 +11,8 @@ signal evaded
 signal countered(enemy: Enemy)
 ## A Mite has hold of his coat.
 signal grabbed
+signal hand_changed(to: HandDefinition)
+signal boss_changed(boss: Boss)
 
 enum Difficulty { STORY, BALANCED, HARD }
 
@@ -24,6 +26,10 @@ var clock := 1.0
 var tension := 0.0
 var numerals := NUMERALS
 var in_fight := false
+## The clock hand he strikes with, and all those he has.
+var hand: HandDefinition
+var boss: Boss
+var hands: Array[HandDefinition] = []
 var target: Enemy
 var auto_lock := true
 ## Seconds of fighting time, which slows when he evades. Swarms move to it.
@@ -40,9 +46,47 @@ func reset() -> void:
 	_slow_left = 0.0
 	tension = 0.0
 	heal()
+	count_hands()
 	_set_target(null)
 	_set_fight(false)
 	tension_changed.emit(tension)
+
+
+const ALL_HANDS: Array[String] = ["minute", "ember", "ink", "tide", "storm"]
+
+
+func _ready() -> void:
+	TimelineManager.history_changed.connect(func(_f: StringName) -> void: count_hands())
+
+
+## Works out from history which hands he has. A new one goes straight to his shoulder.
+func count_hands() -> void:
+	var had := hands.size()
+	hands.clear()
+	for name in ALL_HANDS:
+		var h: HandDefinition = load("res://resources/hands/%s.tres" % name)
+		if TimelineManager.has_fact(h.fact):
+			hands.append(h)
+	if hands.is_empty():
+		choose_hand(null)
+	elif hands.size() != had or hand not in hands:
+		choose_hand(hands.back())
+
+
+func choose_hand(what: HandDefinition) -> void:
+	if what == hand:
+		return
+	hand = what
+	hand_changed.emit(what)
+
+
+func next_hand(by := 1) -> void:
+	if hands.size() > 1:
+		choose_hand(hands[posmod(hands.find(hand) + by, hands.size())])
+
+
+func hand_colour() -> Color:
+	return hand.colour if hand and hand.power != HandDefinition.Power.NONE else Color(0, 0, 0, 0)
 
 
 func heal(amount := NUMERALS) -> void:
@@ -75,6 +119,11 @@ func pay(cost: float) -> bool:
 	if in_fight and cost > 0.0:
 		add_tension(-cost)
 	return true
+
+
+func forget_boss() -> void:
+	boss = null
+	boss_changed.emit(null)
 
 
 func register(enemy: Enemy) -> void:
@@ -263,6 +312,7 @@ func cast_darts(caster: Node3D, move: MoveDefinition, at: Enemy, share := 1.0) -
 		dart.share = share / move.count
 		dart.target = at
 		dart.reach = move.reach
+		dart.colour = hand_colour() if move.channels else Color(0, 0, 0, 0)
 		get_tree().current_scene.add_child(dart)
 		dart.global_position = caster.global_position + Vector3.UP * 1.38 + fwd * 0.75 + side * lane * 0.28
 		dart.aim(fwd.rotated(Vector3.UP, -lane * 0.22))
@@ -272,7 +322,7 @@ func cast_darts(caster: Node3D, move: MoveDefinition, at: Enemy, share := 1.0) -
 func fan(caster: Node3D, fighter: Fighter, move: MoveDefinition) -> int:
 	var count := 0
 	for enemy in standing():
-		if inside(caster, enemy.global_position, move) and fighter.may_hit(enemy.fighter):
+		if inside(caster, enemy.global_position, move, 0.4 + enemy.definition.girth) and fighter.may_hit(enemy.fighter):
 			enemy.take_hit(caster.global_position, move, 1.0)
 			count += 1
 	return count

@@ -8,6 +8,8 @@ signal released(move: MoveDefinition)
 signal finished(move: MoveDefinition)
 signal struck(move: MoveDefinition, from: Vector3, amount: float)
 signal opened
+## Half of its balance has gone at once: it staggers, whatever it was doing.
+signal reeled(from: Vector3)
 signal fell
 
 @export var max_health := 100.0
@@ -23,6 +25,8 @@ var move: MoveDefinition
 var time := 0.0
 ## Set by whoever owns the body; 0 while time is held still for it.
 var held := false
+## Below 1 while something has slowed it: frost, mostly.
+var pace := 1.0
 var anim: AnimationPlayer
 
 var _stop := 0.0
@@ -37,7 +41,7 @@ func _ready() -> void:
 func rate() -> float:
 	if held or _stop > 0.0:
 		return 0.0
-	return CombatManager.clock if on_combat_clock else 1.0
+	return CombatManager.clock * pace if on_combat_clock else 1.0
 
 
 ## Advances by one physics step and returns how much time passed for this fighter.
@@ -125,6 +129,8 @@ func take(from: Vector3, by: MoveDefinition, share := 1.0) -> void:
 	elif was < max_poise and poise >= max_poise:
 		cancel()
 		opened.emit()
+	elif was < max_poise * 0.5 and poise >= max_poise * 0.5:
+		reeled.emit(from)
 
 
 func restore() -> void:

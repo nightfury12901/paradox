@@ -35,7 +35,7 @@ void sky() {
 	vec3 glow = mix(era_a_glow.rgb, era_b_glow.rgb, shift_mix);
 	float up = EYEDIR.y;
 	float az = atan(EYEDIR.x, -EYEDIR.z);
-	vec3 col = sky_base(fog, glow, up);
+	vec3 col = sky_base(fog, glow, mix(era_a_high.rgb, era_b_high.rgb, shift_mix), up);
 	float cloud = texture(ink_noise, vec2(az * 0.42 + TIME * 0.0012, up * 1.5)).g;
 	float cloud2 = texture(ink_noise, vec2(az * 0.9 - TIME * 0.002, up * 3.3)).r;
 	col *= mix(1.0, mix(0.62, 1.30, cloud) * mix(0.88, 1.1, cloud2), mix(1.0, 0.55, fog.a));

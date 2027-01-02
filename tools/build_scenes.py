@@ -185,18 +185,23 @@ def resource(path, cls, script, ext=(), **kv):
     out += ['%s = %s' % (k, v) for k, v in kv.items()]
     os.makedirs(os.path.dirname(path), exist_ok=True)
     open(path, 'w', encoding='utf8', newline='\n').write('\n'.join(out) + '\n')
-KIND = dict(MELEE=0, DARTS=1, SWEEP=2, DROP=3, FLASH=4, CALL=5)
+KIND = {k: i for i, k in enumerate('MELEE DARTS SWEEP DROP FLASH CALL SLASH RING VOLLEY RAIN STEP BROOD'.split())}
 def move(name, clip, kind, times, damage=0, poise=0, next=None, **kv):
     a, b_, c_ = (t / 1000 for t in times)
     if next: kv['next'] = 'ExtResource("n")'
     resource('resources/moves/%s.tres' % name, 'MoveDefinition', 'combat/move_definition', [('n', 'resources/moves/%s.tres' % next)] if next else [],
              id='&"%s"' % name, clip='&"%s"' % clip, kind=KIND[kind], startup=a, active=b_, recovery=c_, damage=float(damage), poise=float(poise), **kv)
-move('second_1', 'cast1', 'DARTS', (130, 90, 200), 6, 3, next='second_2', reach=16.0, step=.25)
-move('second_2', 'cast2', 'DARTS', (120, 90, 210), 6, 3, next='second_3', reach=16.0, step=.25)
-move('second_3', 'cast3', 'DARTS', (180, 120, 340), 10, 8, count=3, reach=16.0, step=.3, hit_stop=.03)
-move('hour_stroke', 'heavy', 'SWEEP', (340, 120, 420), 22, 22, reach=4.3, arc=220.0, step=.5, hit_stop=.09, armoured='true')
-move('returned_blow', 'counter', 'DARTS', (70, 90, 380), 18, 45, count=0, hit_stop=.14, armoured='true')
-move('midnight', 'finisher', 'DROP', (740, 120, 560), 120, 0, hit_stop=.14, armoured='true')
+CH = dict(channels='true')
+move('second_1', 'cast1', 'DARTS', (130, 90, 200), 7, 4, next='second_2', reach=16.0, step=.25, **CH)
+move('second_2', 'cast2', 'DARTS', (120, 90, 210), 7, 4, next='second_3', reach=16.0, step=.25, **CH)
+move('second_3', 'cast3', 'DARTS', (180, 120, 340), 14, 10, count=3, reach=16.0, step=.3, hit_stop=.04, **CH)
+move('cut_1', 'cast1', 'SLASH', (120, 100, 170), 9, 7, next='cut_2', reach=3.2, arc=130.0, step=.7, hit_stop=.065, way=-1.0, **CH)
+move('cut_2', 'cast2', 'SLASH', (110, 100, 170), 9, 7, next='cut_3', reach=3.2, arc=130.0, step=.7, hit_stop=.065, way=1.0, **CH)
+move('cut_3', 'cast1', 'SLASH', (130, 100, 190), 12, 10, next='cut_4', reach=4.0, arc=60.0, step=.8, hit_stop=.075, way=0.0, **CH)
+move('cut_4', 'cast3', 'SLASH', (210, 120, 330), 20, 18, reach=3.8, arc=110.0, step=1.0, hit_stop=.11, way=2.0, **CH)
+move('hour_stroke', 'heavy', 'SWEEP', (340, 120, 420), 24, 24, reach=4.6, arc=220.0, step=.5, hit_stop=.11, armoured='true', **CH)
+move('returned_blow', 'counter', 'DARTS', (70, 90, 380), 20, 48, count=0, hit_stop=.16, armoured='true', **CH)
+move('midnight', 'finisher', 'DROP', (740, 120, 560), 130, 0, hit_stop=.16, armoured='true')
 move('truncheon_2', 'swing2', 'MELEE', (520, 110, 870), 10, 0, glint=.34, reach=2.1, arc=130.0, step=2.2)
 move('truncheon_1', 'swing1', 'MELEE', (700, 110, 490), 10, 0, next='truncheon_2', glint=.34, reach=2.1, arc=80.0, step=2.4)
 move('salute', 'salute', 'MELEE', (1740, 120, 840), 10, 0, glint=.34, reach=2.2, arc=80.0, step=2.4)
@@ -205,8 +210,13 @@ move('nip', 'nip', 'MELEE', (620, 200, 480), 0, 0, glint=.34, reach=1.0, step=1.
 move('lamp_fall', 'nip', 'SWEEP', (100, 100, 100), 55, 60, hit_stop=.1)
 move('whistle', 'whistle', 'CALL', (1000, 300, 600), 0, 0, reach=26.0)
 M_ = lambda n: 'resources/moves/%s.tres' % n
+for nm, title, about, pw, col, fact in (('minute', 'THE MINUTE HAND', 'TIME COMES BACK TO YOU WITH EVERY BLOW', 0, '1, 0.72, 0.3', 'escapement_taken'), ('ember', 'THE EMBER HAND', 'IT BURNS. FIVE TOUCHES, AND IT BURSTS', 1, '1, 0.42, 0.14', 'hand_ember'),
+        ('ink', 'THE INK HAND', 'WHAT IT WRITES HAPPENS TWICE', 2, '0.80, 0.18, 0.26', 'hand_ink'), ('tide', 'THE TIDE HAND', 'IT SLOWS THEM, AND THEN IT STOPS THEM', 3, '0.42, 0.86, 1', 'hand_tide'), ('storm', 'THE STORM HAND', 'IT LEAPS FROM ONE TO THE NEXT', 4, '0.78, 0.60, 1', 'hand_storm')):
+    res_path = 'res://assets/weapons/%s.glb' % ('escapement' if nm == 'minute' else 'hand_' + nm)
+    resource('resources/hands/%s.tres' % nm, 'HandDefinition', 'combat/hand_definition', id='&"%s"' % nm, title='"%s"' % title, about='"%s"' % about, power=pw, colour='Color(%s, 1)' % col, fact='&"%s"' % fact, model='ExtResource("model")')
+    f_ = open('resources/hands/%s.tres' % nm, encoding='utf8').read().replace('\n[resource]', '[ext_resource type="PackedScene" path="%s" id="model"]\n\n[resource]' % res_path); open('resources/hands/%s.tres' % nm, 'w', encoding='utf8', newline='\n').write(f_)
 resource('resources/enemies/watchman.tres', 'EnemyDefinition', 'enemies/enemy_definition', [(k, M_(v)) for k, v in dict(combo='truncheon_1', greeting='salute', special='lantern', call='whistle').items()],
-         id='&"watchman"', title='"THE BROKEN WATCHMAN"', health=170.0, poise=110.0, rest_min=.8, rest_max=1.6, hurry=4.0, **{k: 'ExtResource("%s")' % k for k in ('combo', 'greeting', 'special', 'call')})
+         id='&"watchman"', title='"THE BROKEN WATCHMAN"', health=220.0, poise=110.0, rest_min=.8, rest_max=1.6, hurry=4.0, **{k: 'ExtResource("%s")' % k for k in ('combo', 'greeting', 'special', 'call')})
 
 # ------------------------------------------------- helpers for other places
 def puzzle(name, title, steps, hints, done, after='', done_hint=''):
@@ -402,7 +412,7 @@ p.node('Escapement', '.', 'Node3D', paths=('bearer',), script=SC(p, 'combat/cloc
 p.node('Hand', 'Escapement', inst='res://assets/weapons/escapement.glb')
 p.node('Fighter', '.', 'Node', script=SC(p, 'combat/fighter'), on_combat_clock='false')
 p.node('Spells', '.', 'Node', paths=('hand', 'fighter'), script=SC(p, 'player/spellcasting'), hand='NodePath("../Escapement")', fighter='NodePath("../Fighter")',
-       **{k: p.res('res://resources/moves/%s.tres' % v, 'Resource') for k, v in dict(light='second_1', heavy='hour_stroke', counter='returned_blow', finisher='midnight').items()})
+       **{k: p.res('res://resources/moves/%s.tres' % v, 'Resource') for k, v in dict(cut='cut_1', light='second_1', heavy='hour_stroke', counter='returned_blow', finisher='midnight').items()})
 p.node('EchoRecorder', '.', 'Node', script=SC(p, 'temporal/echo_recorder'), echo_scene=p.res('res://scenes/player/temporal_echo.tscn'))
 p.node('Sensor', '.', 'Area3D', transform=T(0, 1, 0), collision_layer=0, collision_mask=2)
 p.node('Shape', 'Sensor', 'CollisionShape3D', shape=p.subres('SphereShape3D', radius=2.2))
@@ -444,6 +454,7 @@ theme = u.subres('Theme', default_font=FONT, default_font_size=26, Button__color
 u.node('HUD', None, 'CanvasLayer', layer=5, script=SC(u, 'ui/hud'))
 u.node('Marks', '.', 'Control', **full, script=SC(u, 'ui/fight_marks'))
 u.node('Dial', '.', 'Control', **full, script=SC(u, 'ui/core_dial'))
+u.node('Hands', '.', 'Control', **full, script=SC(u, 'ui/hands_strip'))
 u.node('Hint', '.', 'Label', anchors_preset=1, anchor_left=1.0, anchor_right=1.0, offset_left=-760.0, offset_top=34.0, offset_right=-40.0, offset_bottom=64.0, theme=theme, theme_override_font_sizes__font_size=24, horizontal_alignment=2)
 u.node('Controls', '.', 'Label', anchors_preset=7, anchor_left=.5, anchor_top=1.0, anchor_right=.5, anchor_bottom=1.0, offset_left=-600.0, offset_top=-58.0, offset_right=600.0, offset_bottom=-28.0, theme=theme, theme_override_font_sizes__font_size=22, text='"W A S D  WALK     SHIFT  RUN     SPACE  JUMP     E  USE     Q  CHRONOS CORE"', horizontal_alignment=1)
 u.node('Prompt', '.', 'Control', **full, script=SC(u, 'ui/prompt'))

@@ -23,6 +23,9 @@ var history: Dictionary[StringName, bool] = {}
 ## Where things were left that somebody moved in the past.
 var places: Dictionary[StringName, Vector3] = {}
 
+## How this part of the world looks, past and present; the city's own two if it has none.
+var looks: Array[TimelineProfile] = []
+
 var _objects: Array[TemporalObject] = []
 var _origin := Vector3.ZERO
 var _radius := 0.0
@@ -38,7 +41,7 @@ func reset() -> void:
 
 
 func profile(which: Era = era) -> TimelineProfile:
-	return PROFILES[which]
+	return looks[which] if looks.size() > which else PROFILES[which]
 
 
 func register(object: TemporalObject) -> void:
@@ -98,6 +101,8 @@ func shift_to(to: Era, origin: Vector3) -> bool:
 	RenderingServer.global_shader_parameter_set("era_b_fog", next.fog)
 	RenderingServer.global_shader_parameter_set("era_b_tint", next.tint)
 	RenderingServer.global_shader_parameter_set("era_b_glow", next.glow)
+	RenderingServer.global_shader_parameter_set("era_b_high", next.high)
+	RenderingServer.global_shader_parameter_set("era_b_pen", next.pen)
 	RenderingServer.global_shader_parameter_set("shift_origin", origin)
 	RenderingServer.global_shader_parameter_set("shift_radius", 0.0)
 	for object in _objects:
@@ -134,5 +139,7 @@ func _apply_settled() -> void:
 	RenderingServer.global_shader_parameter_set("era_a_fog", now.fog)
 	RenderingServer.global_shader_parameter_set("era_a_tint", now.tint)
 	RenderingServer.global_shader_parameter_set("era_a_glow", now.glow)
+	RenderingServer.global_shader_parameter_set("era_a_high", now.high)
+	RenderingServer.global_shader_parameter_set("era_a_pen", now.pen)
 	for object in _objects:
 		object.settle(era)

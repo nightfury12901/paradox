@@ -4,11 +4,13 @@ extends Control
 const SPEED := 42.0
 const GOLD := Color(0.85, 0.63, 0.28)
 var _text := ""
+var _who := ""
 var _shown := 0.0
 var _font: Font = preload("res://assets/fonts/paradox_scratch.ttf")
 
 
-func write(text: String) -> void:
+func write(text: String, who := "") -> void:
+	_who = who
 	_text = text
 	_shown = 0.0
 
@@ -43,4 +45,8 @@ func _draw() -> void:
 	var half := (right - left) * 0.5 * open
 	for y: float in [10.0, 64.0]:
 		draw_line(Vector2(middle - half, y), Vector2(middle + half, y), GOLD, 1.4, true)
+	if not _who.is_empty():
+		var nw := _font.get_string_size(_who, HORIZONTAL_ALIGNMENT_LEFT, -1, 22).x
+		draw_rect(Rect2((size.x - nw) * 0.5 - 16, -22, nw + 32, 30), Color(0.93, 0.90, 0.84))
+		draw_string(_font, Vector2((size.x - nw) * 0.5, 1), _who, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, Color(0.05, 0.04, 0.05))
 	draw_string(_font, Vector2(x, 47), _text.left(int(_shown)), HORIZONTAL_ALIGNMENT_LEFT, -1, fs, Color(0.95, 0.93, 0.88))

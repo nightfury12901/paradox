@@ -3,13 +3,14 @@ extends MeshInstance3D
 ## A clock face drawn in gold in the air, or on the ground, in the time it takes to say it.
 
 
-static func draw(parent: Node, place: Transform3D, size: float, appear: float, stay: float, turn := 0.0) -> Sigil:
+static func draw(parent: Node, place: Transform3D, size: float, appear: float, stay: float, turn := 0.0, colour := Color(0, 0, 0, 0)) -> Sigil:
 	var s := Sigil.new()
 	var quad := QuadMesh.new()
 	quad.size = Vector2.ONE * size
 	s.mesh = quad
 	s.material_override = preload("res://shaders/materials/sigil.tres")
 	s.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	s.set_instance_shader_parameter("dye", colour)
 	parent.add_child(s)
 	s.global_transform = place
 	var t := s.create_tween()

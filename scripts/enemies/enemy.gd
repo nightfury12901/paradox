@@ -53,6 +53,18 @@ var _last_seen := Vector3.ZERO
 var _lit := 1.6
 var _meshes: Array[GeometryInstance3D] = []
 var _ribbon: Ribbon
+var _ail: Ailment
+## It rocks away from a blow on a spring: how far, and how fast it is going.
+var _tilt := Vector3.ZERO
+var _tilting := Vector3.ZERO
+var _stand: Transform3D
+var _struck := 0.0
+var _hurt_for := 0.36
+## Light blows in a row that stopped it. After a few it sets its feet.
+var _flinches := 0
+var _braced := 0.0
+var _waits: Dictionary[MoveDefinition, float] = {}
+var _volley_left := 0
 
 
 func _ready() -> void:
@@ -73,6 +85,8 @@ func _ready() -> void:
 	fighter.finished.connect(_on_finished)
 	fighter.glinted.connect(func(_m: MoveDefinition) -> void: CombatManager.glint.emit(self))
 	fighter.opened.connect(_on_opened)
+	fighter.reeled.connect(_on_reeled)
+	_stand = model.transform
 	fighter.fell.connect(_on_fell)
 	_home = global_transform
 	if light:
@@ -131,6 +145,64 @@ func _shine(v: float) -> void:
 		light.light_energy = _lit * v
 
 
+func ailment() -> Ailment:
+	if not _ail:
+		_ail = Ailment.new(self)
+		add_child(_ail)
+	return _ail
+
+
+func stain(with: Color) -> void:
+	for mesh in _meshes:
+		mesh.set_instance_shader_parameter("stain", with)
+
+
+## Fire: it hurts and does not stop anyone.
+func singe(amount: float) -> void:
+	if state == State.DEAD or state == State.FROZEN:
+		return
+	fighter.health = maxf(fighter.health - amount, 1.0)
+	_jolt(global_position + Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)), 0.25)
+
+
+func shove(by: Vector3) -> void:
+	if state == State.DEAD or definition.steady or state == State.FROZEN:
+		return
+	by.y = 0.0
+	_push = by
+	if state != State.OPEN:
+		fighter.cancel()
+		_drop_ribbon()
+		_hurt_for = 0.45
+		_enter(State.HURT)
+		anim.stop(true)
+		anim.play("hit_b", 0.05)
+
+
+## Rocks the whole figure away from a point.
+func _jolt(from: Vector3, much: float) -> void:
+	var away := global_basis.inverse() * (global_position - from)
+	away.y = 0.0
+	away = away.normalized() if away.length() > 0.01 else Vector3.BACK
+	_tilting += Vector3(away.z, 0, -away.x) * much * (7.0 if not definition.steady else 3.5)
+
+
+func _process(delta: float) -> void:
+	_react(delta)
+
+
+func _react(delta: float) -> void:
+	if _struck > 0.0:
+		_struck = maxf(_struck - delta * 7.5, 0.0)
+		for mesh in _meshes:
+			mesh.set_instance_shader_parameter("struck", _struck)
+	if _tilt.length_squared() + _tilting.length_squared() > 0.00001:
+		var d := minf(delta, 0.033)
+		_tilting += (-_tilt * 260.0 - _tilting * 17.0) * d
+		_tilt = (_tilt + _tilting * d).limit_length(0.5)
+		model.transform = Transform3D(Basis.from_euler(_tilt), Vector3.ZERO) * _stand
+
+
 ## Back to its post, whole, as if nothing had happened.
 func reset() -> void:
 	if state == State.DEAD:
@@ -143,6 +215,10 @@ func reset() -> void:
 	_called = false
 	_blind = 1.5
 	_special_wait = 4.0
+	_waits.clear()
+	_flinches = 0
+	if _ail:
+		_ail.clear()
 	if recorder:
 		recorder.forget()
 	_enter(State.POST)
@@ -151,6 +227,10 @@ func reset() -> void:
 ## ---- thinking
 
 func _physics_process(delta: float) -> void:
+	if state == State.DEAD and _push.length() > 0.1:		# he goes down the way he was hit
+		_push = _push.move_toward(Vector3.ZERO, delta * 8.0)
+		velocity = Vector3(_push.x, -2.0, _push.z)
+		move_and_slide()
 	if state == State.DEAD or dozing:
 		return
 	if state == State.FROZEN:
@@ -173,6 +253,9 @@ func _physics_process(delta: float) -> void:
 	_special_wait -= d
 	_blind -= d
 	_flinch_wait -= d
+	_braced -= d
+	for m in _waits:
+		_waits[m] -= d
 	var go := Vector3.ZERO
 	match state:
 		State.POST: go = _keep_post(d)
@@ -182,7 +265,7 @@ func _physics_process(delta: float) -> void:
 		State.HURT:
 			go = _push
 			_push = _push.move_toward(Vector3.ZERO, d * 12.0)
-			if _timer > 0.36:
+			if _timer > _hurt_for:
 				_enter(State.STALK)
 		State.OPEN:
 			if _timer > definition.open_seconds and not _hold:
@@ -350,7 +433,26 @@ func _on_the_beat() -> bool:
 
 ## What to do now that the range is this. Kinds of enemy override it.
 func choose(far: float) -> MoveDefinition:
-	return definition.combo if far < 3.6 else null
+	if definition.moves.is_empty():
+		return definition.combo if far < 3.6 else null
+	var sum := 0.0
+	var may: Array[MoveDefinition] = []
+	for m in definition.moves:
+		if far >= m.near and far <= m.far and phase() >= m.phase and _waits.get(m, 0.0) <= 0.0:
+			may.append(m)
+			sum += m.weight
+	var pick := randf() * sum
+	for m in may:
+		pick -= m.weight
+		if pick <= 0.0:
+			_waits[m] = m.wait
+			return m
+	return null
+
+
+## Bosses have more than one.
+func phase() -> int:
+	return 0
 
 
 func _begin(move: MoveDefinition) -> void:
@@ -387,9 +489,31 @@ func _attack(d: float) -> Vector3:
 
 
 func _on_released(move: MoveDefinition) -> void:
-	if move.kind == MoveDefinition.Kind.FLASH:
-		flash(move)
-	elif move.kind == MoveDefinition.Kind.CALL:
+	var who := GameManager.player
+	match move.kind:
+		MoveDefinition.Kind.FLASH:
+			flash(move)
+		MoveDefinition.Kind.RING:
+			for i in move.count:
+				if i == 0:
+					Shockwave.spread(global_position, move, definition.colour)
+				else:
+					get_tree().create_timer(0.55 * i, false).timeout.connect(func() -> void:
+						if is_inside_tree() and state != State.DEAD:
+							Shockwave.spread(global_position, move, definition.colour))
+		MoveDefinition.Kind.VOLLEY:
+			_throw(move)
+		MoveDefinition.Kind.RAIN:
+			for i in move.count:
+				var off := Vector3.ZERO if i == 0 else Vector3(randf_range(-1, 1), 0, randf_range(-1, 1)).normalized() * randf_range(2.2, 5.0)
+				var at := who.global_position + off
+				at.y = global_position.y if absf(at.y - global_position.y) > 0.8 else who.global_position.y
+				Rain.mark(at, move, definition.colour, 1.0 + i * 0.13)
+		MoveDefinition.Kind.STEP:
+			_skip_behind(who, move)
+		MoveDefinition.Kind.BROOD:
+			_wind_up(move)
+	if move.kind == MoveDefinition.Kind.CALL:
 		for other in CombatManager.standing():
 			if other != self and other.state == State.POST and other.global_position.distance_to(global_position) < move.reach:
 				other.alert(GameManager.player.global_position)
@@ -397,6 +521,53 @@ func _on_released(move: MoveDefinition) -> void:
 
 func flash(_move: MoveDefinition) -> void:
 	pass
+
+
+## A fan of things in the air, let go one after another.
+func _throw(move: MoveDefinition) -> void:
+	for i in move.count:
+		var s := Shot.new()
+		s.move = move
+		s.colour = definition.colour
+		s.waits = 0.08 * i + (0.25 if move.count > 3 else 0.0)
+		s.size = 1.3 if move.numerals > 1 else 1.0
+		get_tree().current_scene.add_child(s)
+		var lane := i - (move.count - 1) * 0.5
+		s.global_position = hurtbox.centre() + Vector3.UP * (0.45 + 0.28 * cos(lane * 0.5)) + global_basis.x * lane * 0.5 - global_basis.z * 0.6
+		s.throw(GameManager.player.global_position + Vector3.UP * 1.1 - s.global_position)
+
+
+## It lets a second pass without being in it, and stands where he was not looking.
+func _skip_behind(who: Player, move: MoveDefinition) -> void:
+	Burst.at(get_tree().current_scene, hurtbox.centre(), 20, 5.0, 1.3, Color(definition.colour, 1.0))
+	var side := who.global_basis.z.rotated(Vector3.UP, randf_range(-0.9, 0.9)) if move.way >= 0.0 else (global_position - who.global_position).normalized()
+	side.y = 0.0
+	side = side.normalized()
+	var far := move.reach
+	var from := who.global_position + Vector3.UP * 0.9
+	var hit := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(from, from + side * (far + 0.7), 1))
+	if hit:
+		far = maxf(from.distance_to(hit.position) - 0.7, 0.9)
+	var at := from + side * far
+	var ground := get_world_3d().direct_space_state.intersect_ray(PhysicsRayQueryParameters3D.create(at, at + Vector3.DOWN * 3.0, 1))
+	if not ground or absf(ground.position.y - global_position.y) > 1.5:
+		return
+	global_position = ground.position + Vector3.UP * 0.03
+	reset_physics_interpolation()
+	look_at(Vector3(who.global_position.x, global_position.y, who.global_position.z))
+	Burst.at(get_tree().current_scene, hurtbox.centre(), 20, 5.0, 1.3, Color(definition.colour, 1.0))
+
+
+func _wind_up(move: MoveDefinition) -> void:
+	if not definition.brood:
+		return
+	var out := CombatManager.standing().filter(func(e: Enemy) -> bool: return e is Mite).size()
+	for i in mini(move.count, 6 - out):
+		var m: Mite = definition.brood.instantiate()
+		get_parent().add_child(m)
+		var a := TAU * i / move.count
+		m.climb_out(global_position + Vector3(cos(a), 0, sin(a)) * 2.2, i * 0.15)
+		m.add_to_group(&"brood")
 
 
 func alert(_point: Vector3) -> void:
@@ -473,24 +644,55 @@ func take_hit(from: Vector3, move: MoveDefinition, share: float) -> void:
 	if move.kind != MoveDefinition.Kind.DROP and CombatManager.in_fight:
 		CombatManager.add_tension(4.0 * share)
 	var was := state
+	_struck = 1.0
+	_jolt(from, 0.35 + move.damage * 0.045)
 	# Midnight ends anything small outright.
 	fighter.take(from, move, 100.0 if definition.small and move.kind == MoveDefinition.Kind.DROP else share)
-	if state == State.DEAD or state == State.OPEN:
+	if move.channels and state != State.DEAD:
+		Powers.touch(self, move, share)
+	if state == State.DEAD or state == State.OPEN or state == State.FROZEN:
 		return
-	var heavy := move.poise >= 20.0
-	if heavy or (was != State.ATTACK and _flinch_wait <= 0.0 and move.poise >= 8.0):
-		_flinch_wait = 2.0
-		fighter.cancel()
-		_drop_ribbon()
-		var away := global_position - from
-		away.y = 0.0
-		_push = away.normalized() * (3.6 if heavy else 1.6)
-		_enter(State.HURT)
-		anim.stop(true)
-		anim.play("hit" if randf() < 0.5 else "hit_b", 0.04)
+	var heavy := move.poise >= 20.0 and not definition.steady
+	var light_stop := not definition.steady and was != State.ATTACK and _braced <= 0.0 and move.poise >= 5.0 and not reeling()
+	if heavy or light_stop:
+		_flinches += 1
+		if _flinches >= 7:		# enough: he sets his feet, and the next blows will not stop him
+			_flinches = 0
+			_braced = 2.6
+			_rest = 0.0
+		_stagger(from, 4.6 if heavy else 2.0, 0.5 if heavy else 0.30)
 	_last_seen = GameManager.player.global_position
 	if state == State.POST or state == State.SEARCH:		# nobody is shot and goes on looking at the wall
 		alert(_last_seen)
+
+
+func reeling() -> bool:
+	return state == State.HURT and _hurt_for > 0.6
+
+
+## Thrown off its stride: turned to the blow, pushed back, and out of it for a moment.
+func _stagger(from: Vector3, hard: float, seconds: float) -> void:
+	fighter.cancel()
+	_drop_ribbon()
+	_volley_left = 0
+	var away := global_position - from
+	away.y = 0.0
+	away = away.normalized()
+	_push = away * hard
+	if away.length() > 0.1:
+		rotation.y = lerp_angle(rotation.y, atan2(away.x, away.z), 0.7)
+	_hurt_for = seconds
+	_enter(State.HURT)
+	anim.stop(true)
+	anim.play("hit" if randf() < 0.5 else "hit_b", 0.03, clampf(0.42 / seconds, 0.45, 1.5))
+
+
+func _on_reeled(from: Vector3) -> void:
+	if state == State.FROZEN or state == State.DEAD:
+		return
+	Burst.at(get_tree().current_scene, hurtbox.centre(), 20, 6.0, 1.4)
+	_jolt(from, 1.6)
+	_stagger(from, 1.0 if definition.steady else 5.5, 0.85)
 
 
 func hold_for_finish() -> void:
@@ -506,6 +708,11 @@ func _on_opened() -> void:
 func _on_fell() -> void:
 	_drop_ribbon()
 	state = State.DEAD
+	var away := global_position - GameManager.player.global_position
+	away.y = 0.0
+	if not definition.steady and away.length() > 0.1:
+		_push = away.normalized() * 3.4
+		rotation.y = atan2(away.x, away.z)
 	ChronosManager.freeze_ended(self)
 	_clear_held()
 	if recorder:

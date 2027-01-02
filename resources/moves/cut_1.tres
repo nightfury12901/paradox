@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/cut_2.tres" id="n"]
+
+[resource]
+script = ExtResource("s")
+id = &"cut_1"
+clip = &"cast1"
+kind = 6
+startup = 0.12
+active = 0.1
+recovery = 0.17
+damage = 9.0
+poise = 7.0
+reach = 3.2
+arc = 130.0
+step = 0.7
+hit_stop = 0.065
+way = -1.0
+channels = true
+next = ExtResource("n")

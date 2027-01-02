@@ -2,7 +2,9 @@ class_name MoveDefinition
 extends Resource
 ## One spell or blow: which clip, when it bites, what it does. All numbers live here, none in code.
 
-enum Kind { MELEE, DARTS, SWEEP, DROP, FLASH, CALL }
+## SLASH is the floating hand cutting for Elias. RING runs out along the ground, VOLLEY throws, RAIN marks the floor and
+## falls on it, STEP is a skipped second, BROOD winds up Mites.
+enum Kind { MELEE, DARTS, SWEEP, DROP, FLASH, CALL, SLASH, RING, VOLLEY, RAIN, STEP, BROOD }
 
 @export var id: StringName
 @export var clip: StringName
@@ -29,6 +31,17 @@ enum Kind { MELEE, DARTS, SWEEP, DROP, FLASH, CALL }
 ## Small blows cannot interrupt it.
 @export var armoured := false
 @export var tension_cost := 0.0
+## The clock hand in use adds its own power to this.
+@export var channels := false
+## For SLASH: -1 and 1 are the two ways across, 0 is a thrust, 2 comes down from above.
+@export var way := 0.0
+@export_group("When an enemy chooses it")
+@export var near := 0.0
+@export var far := 4.0
+## Only from this phase of a boss onwards.
+@export var phase := 0
+@export var weight := 1.0
+@export var wait := 0.0
 ## What follows if the attack is repeated, or if an enemy goes on.
 @export var next: MoveDefinition
 

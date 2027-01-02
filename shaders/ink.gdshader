@@ -48,6 +48,8 @@ void fragment() {
 	vec4 fog = mix(era_a_fog, era_b_fog, inside);
 	vec3 glow = mix(era_a_glow.rgb, era_b_glow.rgb, inside);
 
+	vec3 top = mix(era_a_high.rgb, era_b_high.rgb, inside);
+	vec4 quill = mix(era_a_pen, era_b_pen, inside);
 	float dist = distance(world, CAMERA_POSITION_WORLD);
 	float code = 1.0 - UV2.y;
 	float pattern = floor(code + 0.02);
@@ -94,9 +96,10 @@ void fragment() {
 	vec3 col = COLOR.rgb * tint * wash * mix(vec3(1.13, 1.0, 0.80), vec3(0.84, 0.98, 1.16), smoothstep(0.35, 0.65, broad.b));
 	col *= mix(0.74, 1.0, smoothstep(0.0, line_width * 9.0, d + (broad.g - 0.5) * line_width * 5.0));
 	// Iron-gall ink: brown by daylight, blue-black at night. Never pure black.
-	vec3 pen = mix(vec3(0.016, 0.017, 0.040), vec3(0.085, 0.040, 0.020), fog.a);
+	vec3 pen = quill.rgb;
+	col = mix(col, fog.rgb * (0.55 + 0.9 * dot(col, vec3(0.3, 0.6, 0.1))), quill.a);
 	col *= mix(vec3(1.0), vec3(0.58, 0.60, 0.72), shade);
-	col = mix(col, mix(col * 0.25, pen, 0.5), hatch * hatch_strength);
+	col = mix(col, mix(col * 0.25, pen, 0.5 + 0.5 * quill.a), hatch * hatch_strength);
 	col = mix(col, pen, ink);
 	// Gold leaf runs beside some of the lines, and glints as you pass.
 	float leaf = line(abs(d - w * 2.4), w * 0.34, px * 0.6) * smoothstep(0.58, 0.68, broad.r) * (1.0 - smoothstep(10.0, 34.0, dist));
@@ -109,6 +112,8 @@ void fragment() {
 		vec3 leafed = mix(vec3(0.16, 0.10, 0.07), vec3(1.0, 0.70, 0.28), clamp(lum * 1.5 + ink * 0.9, 0.0, 1.0));
 		col = mix(col, leafed, held * 0.85);
 	}
+	col = mix(col, stain.rgb * (0.35 + broad.g), stain.a * (0.45 + 0.4 * ink));
+	col = mix(col, vec3(1.0, 0.93, 0.78), struck * (0.55 + 0.45 * hatch));
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
 	float spread = 1.0 + max(shift_radius, 0.0) * 0.06;
@@ -116,7 +121,8 @@ void fragment() {
 	ring *= step(0.0, shift_radius);
 	EMISSION = vec3(1.0, 0.42, 0.10) * ring * 1.1 + flat_add.rgb;
 	EMISSION += vec3(0.75, 0.42, 0.10) * held * (ink * 0.9 + 0.10);
-	FOG = vec4(fog_colour(fog, glow, world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD) * fog_scale);
+	EMISSION += vec3(1.0, 0.85, 0.6) * struck * 0.7 + stain.rgb * stain.a * 0.35;
+	FOG = vec4(fog_colour(fog, glow, top, world, CAMERA_POSITION_WORLD), fog_amount(world, CAMERA_POSITION_WORLD) * fog_scale);
 }
 
 void light() {

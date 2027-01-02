@@ -181,6 +181,47 @@ func _on_message(text: String, seconds: float) -> void:
 	create_tween().tween_property(words, "modulate:a", 1.0, 0.2)
 
 
+## One line of a conversation; empty puts it away.
+func speak(who: String, text: String) -> void:
+	if text.is_empty():
+		_say_until = 0.0
+		return
+	words.write(text, who)
+	_say_until = INF
+	create_tween().tween_property(words, "modulate:a", 1.0, 0.15)
+
+
+## A clock hand that is his now.
+func show_hand(what: HandDefinition) -> void:
+	if not what:
+		return
+	var big: Label = $Title/Name
+	var small: Label = $Title/Chapter
+	var was := [big.text, small.text]
+	big.text = what.title
+	small.text = what.about
+	big.modulate = what.colour
+	var t := create_tween()
+	t.tween_property(title, "modulate:a", 1.0, 0.5)
+	t.tween_interval(3.4)
+	t.tween_property(title, "modulate:a", 0.0, 0.8)
+	t.tween_callback(func() -> void:
+		big.text = was[0]
+		small.text = was[1]
+		big.modulate = Color.WHITE)
+	tell("1 TO 5, OR X  CHOOSE A HAND")
+
+
+## The name of a place or a chapter, once.
+func show_chapter(name: String, under: String) -> void:
+	$Title/Name.text = name
+	$Title/Chapter.text = under
+	var t := create_tween()
+	t.tween_property(title, "modulate:a", 1.0, 0.9)
+	t.tween_interval(2.6)
+	t.tween_property(title, "modulate:a", 0.0, 1.0)
+
+
 func _on_hint(text: String) -> void:
 	if text == _hint_text:
 		return
@@ -218,7 +259,7 @@ func _on_focus(target: Interactable) -> void:
 
 
 func _process(_delta: float) -> void:
-	if words.modulate.a >= 1.0 and Time.get_ticks_msec() / 1000.0 > _say_until:
+	if words.modulate.a >= 1.0 and _say_until != INF and Time.get_ticks_msec() / 1000.0 > _say_until:
 		create_tween().tween_property(words, "modulate:a", 0.0, 0.5)
 	if ending:
 		dial.visible = false
