@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TimelineProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/timeline/timeline_profile.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+title = "THE FRACTURE"
+fog = Color(0.03, 0.03, 0.05, 0)
+tint = Color(1, 0.94, 0.86, 1)
+glow = Color(1, 0.7, 0.26, 1)
+high = Color(0.01, 0.01, 0.02, 1)
+pen = Color(0.05, 0.05, 0.08, 0)
+light_energy = 0.9
+ambient_energy = 0.55
+ember = Color(1, 0.75, 0.3, 1)

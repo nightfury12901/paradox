@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TimelineProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/timeline/timeline_profile.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+title = "THE HOUR TO COME"
+fog = Color(0.3, 0.17, 0.4, 0)
+tint = Color(0.96, 0.88, 1.12, 1)
+glow = Color(1, 0.52, 0.8, 1)
+high = Color(0.06, 0.04, 0.14, 1)
+pen = Color(0.06, 0.03, 0.1, 0)
+light_energy = 1.1
+ambient_energy = 0.62
+ember = Color(1, 0.6, 0.9, 1)

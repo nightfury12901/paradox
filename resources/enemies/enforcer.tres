@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/enf_1.tres" id="m0"]
+[ext_resource type="Resource" path="res://resources/moves/enf_step.tres" id="m1"]
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="md"]
+
+[resource]
+script = ExtResource("s")
+id = &"enforcer"
+title = "THE ENFORCER"
+moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1")])
+health = 210.0
+poise = 120.0
+sight = 18.0
+leash = 30.0
+stalk = 2.6
+hurry = 5.0
+keep_distance = 3.0
+rest_min = 0.7
+rest_max = 1.4
+colour = Color(1, 0.5, 0.85, 1)

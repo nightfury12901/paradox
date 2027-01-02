@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/page_throw.tres" id="m0"]
+[ext_resource type="Resource" path="res://resources/moves/page_step.tres" id="m1"]
+[ext_resource type="Resource" path="res://resources/moves/page_jab.tres" id="m2"]
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="md"]
+
+[resource]
+script = ExtResource("s")
+id = &"archivist"
+title = "THE ARCHIVIST"
+moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2")])
+health = 150.0
+poise = 80.0
+sight = 18.0
+sight_angle = 170.0
+leash = 30.0
+stalk = 1.9
+hurry = 3.4
+keep_distance = 6.5
+rest_min = 0.9
+rest_max = 1.8
+colour = Color(0.86, 0.16, 0.2, 1)
+crowd = &"pages"
+at_once = 1

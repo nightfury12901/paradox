@@ -7,6 +7,11 @@ const PLACES := {
 	&"square": ["res://scenes/environments/clockwork_square.tscn", "THE CLOCKWORK SQUARE", "Square"],
 	&"workshop": ["res://scenes/environments/workshop.tscn", "THE CLOCKMAKER'S WORKSHOP", "Workshop"],
 	&"tower": ["res://scenes/environments/tower_interior.tscn", "THE CLOCK TOWER", "Tower"],
+	&"foundry": ["res://scenes/environments/foundry.tscn", "THE FOUNDRY", "Foundry"],
+	&"forgotten": ["res://scenes/environments/forgotten.tscn", "THE FORGOTTEN CITY", "Forgotten"],
+	&"drowned": ["res://scenes/environments/drowned.tscn", "THE DROWNED DISTRICT", "Drowned"],
+	&"morrow": ["res://scenes/environments/morrow.tscn", "THE HOUR TO COME", "Morrow"],
+	&"core": ["res://scenes/environments/core.tscn", "THE FRACTURED CORE", "Fracture"],
 }
 
 @export var player: Player

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"heart"
+title = "THE HEART"
+after_fact = &"walks_done"
+steps = Array[StringName]([&"never"])
+hints = PackedStringArray("THE CRADLE, THE ANVIL, THE WINCH, OR THE OTHER ONE OF YOU")
+completion_fact = &"heart_done"
+done_hint = ""
+help = PackedStringArray("FOUR THINGS STAND HERE. I MAY USE ONE.|USE THE CRADLE, THE ANVIL OR THE WINCH WITH E. THE WINCH WANTS A GEAR FROM THE PAST.")

@@ -1,0 +1,31 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/ward_1.tres" id="m0"]
+[ext_resource type="Resource" path="res://resources/moves/ward_slam.tres" id="m1"]
+[ext_resource type="Resource" path="res://resources/moves/ward_thrust.tres" id="m2"]
+[ext_resource type="Resource" path="res://resources/moves/ward_rain.tres" id="m3"]
+[ext_resource type="Resource" path="res://resources/moves/ward_spin.tres" id="m4"]
+[ext_resource type="Resource" path="res://resources/moves/ward_shot.tres" id="m5"]
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="md"]
+
+[resource]
+script = ExtResource("s")
+id = &"warden"
+title = "THE DEEPWATER WARDEN"
+moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5")])
+health = 1080.0
+poise = 300.0
+small = false
+steady = true
+girth = 0.65
+sight = 40.0
+leash = 99.0
+stalk = 2.0
+hurry = 4.0
+keep_distance = 3.9
+rest_min = 0.7
+rest_max = 1.5
+open_seconds = 4.5
+colour = Color(0.3, 0.95, 0.85, 1)
+crowd = &"boss"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"basin"
+title = "THE BASIN"
+after_fact = &"drowned_entered"
+steps = Array[StringName]([&"sluice_open", &"far_quay"])
+hints = PackedStringArray("THE STREET IS UNDER THE SEA. IT HAD A SLUICE", "THE FAR WALL IS TOO HIGH. SOMETHING DOWN HERE HAD WHEELS")
+completion_fact = &"basin_done"
+done_hint = ""
+help = PackedStringArray("THE WHEEL WILL NOT TURN NOW. IT TURNED EVERY DAY, THEN.|PRESS Q, AND IN THE PAST OPEN THE SLUICE WITH THE WHEEL ON THE QUAY.", "I NEED SOMETHING TO STAND ON, AT THE FAR WALL.|IN THE PAST, GO DOWN THE STEPS AND TAKE HOLD OF THE DIVING BELL WITH E.|PUSH THE BELL AGAINST THE FAR WALL, IN THE PAST. CLIMB IT IN THE PRESENT.")

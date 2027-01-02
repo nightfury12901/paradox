@@ -58,6 +58,19 @@ ball = q.subres('SphereShape3D', radius=.5)
 def use(name, parent, tr, **kv):
     n = q.node(name, parent, 'Area3D', transform=tr, script=SC(q, 'interaction/interactable'), **{k: (v if k in ('acts_at', 'uses_up_item', 'echo_can_use', 'enabled') else ('&"%s"' if k in ('needs_item', 'needs_fact', 'unless_fact', 'gives_item', 'sets_fact', 'animation') else '"%s"') % v) for k, v in kv.items()})
     q.node('Shape', n, 'CollisionShape3D', shape=ball)
+def person(name, parent, glb, rig, tr, lines, again=(), clip='post', talk='talk', other=(), other_after='', light_only=False, turns=True, reach=1.0, head=1.68, **kv):
+    h = q.node(name, parent, 'Node3D', paths=('talk',), transform=tr, script=SC(q, 'core/person'), clip='&"%s"' % clip, talking='&"%s"' % talk, talk='NodePath("Talk")', light_only='true' if light_only else 'false', turns='true' if turns else 'false')
+    q.node('Body', h, 'Node3D', transform=T(0, 0, 0, 180)); q.node('Model', h + '/Body', inst=glb)
+    q.node('Face', h, 'Marker3D', transform=T(0, head, 0))
+    arr = lambda ls: 'PackedStringArray(%s)' % ', '.join('"%s"' % l for l in ls)
+    kw = {k: '&"%s"' % v if k in ('needs_fact', 'unless_fact', 'sets_fact') else '"%s"' % v for k, v in kv.items()}
+    kw.setdefault('prompt', '"TALK"')
+    t = q.node('Talk', h, 'Area3D', paths=('face',), transform=T(0, 1.0, -reach), script=SC(q, 'interaction/talk'), lines=arr(lines), again=arr(again), other_lines=arr(other), other_after='&"%s"' % other_after, face='NodePath("../Face")', animation='&"idle"', acts_at=.05, **kw)
+    q.node('Shape', t, 'CollisionShape3D', shape=ball)
+    if light_only:
+        light('Shine', h, T(0, 1.3, -.3), '1, 0.74, 0.4', 1.0, 4)
+    else:
+        b = q.node('Stop', h, 'StaticBody3D'); q.node('Shape', b, 'CollisionShape3D', transform=T(0, .9, 0), shape=q.subres('CapsuleShape3D', radius=.28, height=1.8))
 def pair(name, mod, tr, lit=None):
     for nm, f in (('past', PAST), ('present', PRESENT)):
         n = era(name + nm.capitalize(), f, tr=tr)
@@ -382,7 +395,24 @@ use('GoOut', era('WayOut', PRESENT), T(-.7, 1.1, 4.3), prompt='GO OUT')
 use('Listen', era('WayOutPast', PAST), T(-.7, 1.1, 4.3), prompt='GO OUT', says="THE HANDLE IS WARM. SOMEONE HAS ONLY JUST LET GO OF IT. NOT THIS WAY.")
 puzzle('lit_window', 'THE LIT WINDOW', ['workshop_entered'], ['A WINDOW HAS COME ON, EAST OF THE SQUARE. GO AND SEE'], 'window_done', after='ambush_done')
 puzzle('cupboard', 'THE CUPBOARD', ['cupboard_moved', 'drawing_read'], ['THE LOFT IS TOO HIGH. SOMETHING TALL STANDS IN THIS ROOM', 'COME BACK TO THE PRESENT, AND CLIMB'], 'cupboard_done', after='workshop_entered')
-puzzles('cupboard')
+# ---- Quill, or the light he left on, and the way down he tells of
+person('Quill', era('QuillNow', PRESENT, needs='drawing_read'), 'res://assets/characters/quill.glb', 'Quill', T(1.1, 0, .55, 180), [
+    'QUILL|HOLD THE LAMP, WOULD YOU.',
+    'ELIAS|SOMEBODY TOOK A GEAR FROM YOUR WINCH.',
+    'QUILL|THE MAN WHO TOOK THE GEAR WAS SORRY.',
+    'ELIAS|YOU KNEW HIM?',
+    'QUILL|IT\'S NEVER THE BIG WHEEL, BOY. IT\'S THE ONE YOU THOUGHT YOU\'D BORROW.',
+    'QUILL|YOU\'VE HIS HANDS.',
+    'ELIAS|WHOSE?',
+    'QUILL|THE FOUNDRY IS UNDER THE SHOP. SOMETHING DOWN THERE KEEPS THE OLD HOURS.',
+    'QUILL|GOOD HOUR. HOLD THE LAMP, WOULD YOU.'], again=['QUILL|HOLD THE LAMP, WOULD YOU.', 'QUILL|KEEP IT WELL, BOY.'],
+    clip='work', light_only=True, sets_fact='quill_met')
+n = era('HatchNow', PRESENT, tr=T(4.6, 0, -3.1)); q.node('Model', n, inst=P_ % 'hatch')
+h_ = q.node('GoDown', n, 'Area3D', transform=T(0, .8, .5), script=SC(q, 'interaction/door'), to='&"foundry"', prompt='"GO DOWN TO THE FOUNDRY"', needs_fact='&"quill_met"', refusal='"A HATCH, AND A LONG WARM DARK. I WOULD WANT TO KNOW WHAT IS DOWN THERE."')
+q.node('Shape', h_, 'CollisionShape3D', shape=ball)
+puzzle('quill', 'HOLD THE LAMP', ['quill_met'], ['SOMEBODY IS AT THE BENCH DOWNSTAIRS'], 'quill_done', after='cupboard_done')
+puzzle('to_foundry', 'UNDER THE SHOP', ['foundry_entered'], ['THERE IS A HATCH IN THE FLOOR'], 'to_foundry_done', after='quill_done')
+puzzles('cupboard', 'quill', 'to_foundry')
 q.save('scenes/environments/workshop.tscn')
 
 # ------------------------------------------------------------------ the mite
@@ -499,8 +529,11 @@ m.node('HUD', '.', inst='res://scenes/ui/hud.tscn')
 m.save('scenes/main/main.tscn')
 
 # ------------------------------------------------------ help for the stuck, written into every puzzle
-for name, steps in HELP.items():
-    f = 'resources/puzzles/%s.tres' % name
-    t = [l for l in open(f, encoding='utf8').read().rstrip().split('\n') if not l.startswith('help = ')]
-    t.append('help = PackedStringArray(%s)' % ', '.join('"%s"' % h for h, _ in steps))
-    open(f, 'w', encoding='utf8', newline='\n').write('\n'.join(t) + '\n')
+def write_help():
+    for name, steps in HELP.items():
+        f = 'resources/puzzles/%s.tres' % name
+        if not os.path.exists(f): continue
+        t = [l for l in open(f, encoding='utf8').read().rstrip().split('\n') if not l.startswith('help = ')]
+        t.append('help = PackedStringArray(%s)' % ', '.join('"%s"' % h for h, _ in steps))
+        open(f, 'w', encoding='utf8', newline='\n').write('\n'.join(t) + '\n')
+if __name__ == '__main__': write_help()

@@ -9,8 +9,15 @@
 [ext_resource type="PackedScene" path="res://assets/props/cupboard_past.glb" id="7"]
 [ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="8"]
 [ext_resource type="PackedScene" path="res://assets/props/cupboard_present.glb" id="9"]
-[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="10"]
-[ext_resource type="Resource" path="res://resources/puzzles/cupboard.tres" id="11"]
+[ext_resource type="Script" path="res://scripts/core/person.gd" id="10"]
+[ext_resource type="PackedScene" path="res://assets/characters/quill.glb" id="11"]
+[ext_resource type="Script" path="res://scripts/interaction/talk.gd" id="12"]
+[ext_resource type="PackedScene" path="res://assets/props/hatch.glb" id="13"]
+[ext_resource type="Script" path="res://scripts/interaction/door.gd" id="14"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="15"]
+[ext_resource type="Resource" path="res://resources/puzzles/cupboard.tres" id="16"]
+[ext_resource type="Resource" path="res://resources/puzzles/quill.tres" id="17"]
+[ext_resource type="Resource" path="res://resources/puzzles/to_foundry.tres" id="18"]
 
 [sub_resource type="SphereShape3D" id="s1"]
 radius = 0.5
@@ -299,7 +306,81 @@ says = "THE HANDLE IS WARM. SOMEONE HAS ONLY JUST LET GO OF IT. NOT THIS WAY."
 [node name="Shape" type="CollisionShape3D" parent="WayOutPast/Listen"]
 shape = SubResource("s1")
 
-[node name="Puzzle_cupboard" type="Node" parent="." node_paths=PackedStringArray("marks")]
+[node name="QuillNow" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+needs_fact = &"drawing_read"
+
+[node name="Quill" type="Node3D" parent="QuillNow" node_paths=PackedStringArray("talk")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 1.1, 0, 0.55)
 script = ExtResource("10")
-definition = ExtResource("11")
+clip = &"work"
+talking = &"talk"
+talk = NodePath("Talk")
+light_only = true
+turns = true
+
+[node name="Body" type="Node3D" parent="QuillNow/Quill"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, 0)
+
+[node name="Model" parent="QuillNow/Quill/Body" instance=ExtResource("11")]
+
+[node name="Face" type="Marker3D" parent="QuillNow/Quill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.68, 0)
+
+[node name="Talk" type="Area3D" parent="QuillNow/Quill" node_paths=PackedStringArray("face")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, -1)
+script = ExtResource("12")
+lines = PackedStringArray("QUILL|HOLD THE LAMP, WOULD YOU.", "ELIAS|SOMEBODY TOOK A GEAR FROM YOUR WINCH.", "QUILL|THE MAN WHO TOOK THE GEAR WAS SORRY.", "ELIAS|YOU KNEW HIM?", "QUILL|IT'S NEVER THE BIG WHEEL, BOY. IT'S THE ONE YOU THOUGHT YOU'D BORROW.", "QUILL|YOU'VE HIS HANDS.", "ELIAS|WHOSE?", "QUILL|THE FOUNDRY IS UNDER THE SHOP. SOMETHING DOWN THERE KEEPS THE OLD HOURS.", "QUILL|GOOD HOUR. HOLD THE LAMP, WOULD YOU.")
+again = PackedStringArray("QUILL|HOLD THE LAMP, WOULD YOU.", "QUILL|KEEP IT WELL, BOY.")
+other_lines = PackedStringArray()
+other_after = &""
+face = NodePath("../Face")
+animation = &"idle"
+acts_at = 0.05
+sets_fact = &"quill_met"
+prompt = "TALK"
+
+[node name="Shape" type="CollisionShape3D" parent="QuillNow/Quill/Talk"]
+shape = SubResource("s1")
+
+[node name="Shine" type="OmniLight3D" parent="QuillNow/Quill"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.3, -0.3)
+light_color = Color(1, 0.74, 0.4, 1)
+light_energy = 1.0
+omni_range = 4
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="HatchNow" type="Node3D" parent="."]
+script = ExtResource("2")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 0, -3.1)
+
+[node name="Model" parent="HatchNow" instance=ExtResource("13")]
+
+[node name="GoDown" type="Area3D" parent="HatchNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0.5)
+script = ExtResource("14")
+to = &"foundry"
+prompt = "GO DOWN TO THE FOUNDRY"
+needs_fact = &"quill_met"
+refusal = "A HATCH, AND A LONG WARM DARK. I WOULD WANT TO KNOW WHAT IS DOWN THERE."
+
+[node name="Shape" type="CollisionShape3D" parent="HatchNow/GoDown"]
+shape = SubResource("s1")
+
+[node name="Puzzle_cupboard" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("15")
+definition = ExtResource("16")
 marks = [NodePath("../Cupboard/Past/Body"), NodePath("../LoftPresent/Read")]
+
+[node name="Puzzle_quill" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("15")
+definition = ExtResource("17")
+marks = [NodePath("../QuillNow/Quill")]
+
+[node name="Puzzle_to_foundry" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("15")
+definition = ExtResource("18")
+marks = [NodePath("../HatchNow/GoDown")]

@@ -9,6 +9,8 @@ enum Kind { MELEE, DARTS, SWEEP, DROP, FLASH, CALL, SLASH, RING, VOLLEY, RAIN, S
 @export var id: StringName
 @export var clip: StringName
 @export var kind := Kind.MELEE
+## How fast the clip is played.
+@export var speed := 1.0
 @export_group("Timing, in seconds")
 @export var startup := 0.13
 @export var active := 0.09

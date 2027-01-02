@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"architect"
+title = "THE ARCHITECT"
+after_fact = &"coats_done"
+steps = Array[StringName]([&"architect_fallen", &"core_entered"])
+hints = PackedStringArray("HE HAS BEEN EXPECTING YOU. AGAIN", "THE FRACTURE IS OPEN")
+completion_fact = &"architect_done"
+done_hint = ""
+help = PackedStringArray("HE KNOWS EVERYTHING I AM GOING TO DO. SO DO SOMETHING ELSE.|CHANGE HANDS WITH X. STRIKE AS HE GLINTS.", "THE WAY IS OPEN BEHIND HIM.|GO THROUGH THE FAR ARCH, AND STEP IN.")

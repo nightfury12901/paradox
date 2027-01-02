@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="MoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/keep_1.tres" id="n"]
+
+[resource]
+script = ExtResource("s")
+id = &"keep_step"
+clip = &"step"
+kind = 10
+startup = 0.33
+active = 0.06
+recovery = 0.2
+damage = 0.0
+poise = 0.0
+reach = 2.8
+near = 4.0
+far = 20.0
+weight = 2.2
+wait = 6.0
+phase = 1
+next = ExtResource("n")

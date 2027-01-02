@@ -1,0 +1,521 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/core/region.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/timeline/timeline_profile.gd" id="2"]
+[ext_resource type="Resource" path="res://resources/timelines/morrow_past.tres" id="3"]
+[ext_resource type="Resource" path="res://resources/timelines/morrow_present.tres" id="4"]
+[ext_resource type="Script" path="res://scripts/timeline/temporal_object.gd" id="5"]
+[ext_resource type="PackedScene" path="res://assets/environments/morrow_past.glb" id="6"]
+[ext_resource type="PackedScene" path="res://assets/environments/morrow_present.glb" id="7"]
+[ext_resource type="Script" path="res://scripts/puzzles/turntable.gd" id="8"]
+[ext_resource type="PackedScene" path="res://assets/props/glass_bridge.glb" id="9"]
+[ext_resource type="PackedScene" path="res://assets/props/lectern.glb" id="10"]
+[ext_resource type="Script" path="res://scripts/interaction/interactable.gd" id="11"]
+[ext_resource type="PackedScene" path="res://assets/props/drawn_wall.glb" id="12"]
+[ext_resource type="Script" path="res://scripts/core/hollow_man.gd" id="13"]
+[ext_resource type="PackedScene" path="res://assets/characters/hollow.glb" id="14"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/enforcer.tscn" id="15"]
+[ext_resource type="PackedScene" path="res://assets/props/clock_post.glb" id="16"]
+[ext_resource type="Script" path="res://scripts/interaction/clock_post.gd" id="17"]
+[ext_resource type="Script" path="res://scripts/interaction/memory.gd" id="18"]
+[ext_resource type="PackedScene" path="res://assets/props/memory.glb" id="19"]
+[ext_resource type="Script" path="res://scripts/combat/arena.gd" id="20"]
+[ext_resource type="PackedScene" path="res://scenes/enemies/architect.tscn" id="21"]
+[ext_resource type="PackedScene" path="res://assets/props/grille.glb" id="22"]
+[ext_resource type="Script" path="res://scripts/interaction/door.gd" id="23"]
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle.gd" id="24"]
+[ext_resource type="Resource" path="res://resources/puzzles/true_line.tres" id="25"]
+[ext_resource type="Resource" path="res://resources/puzzles/coats.tres" id="26"]
+[ext_resource type="Resource" path="res://resources/puzzles/architect.tres" id="27"]
+
+[sub_resource type="SphereShape3D" id="s1"]
+radius = 0.6
+
+[sub_resource type="BoxShape3D" id="s2"]
+size = Vector3(14.9, 0.36, 2.6)
+
+[sub_resource type="BoxShape3D" id="s3"]
+size = Vector3(14.9, 0.36, 2.6)
+
+[sub_resource type="BoxShape3D" id="s4"]
+size = Vector3(9, 3, 2)
+
+[sub_resource type="BoxShape3D" id="s5"]
+size = Vector3(4, 5, 0.4)
+
+[sub_resource type="BoxShape3D" id="s6"]
+size = Vector3(4, 5, 0.4)
+
+[node name="Morrow" type="Node3D"]
+script = ExtResource("1")
+id = &"morrow"
+title = "THE HOUR TO COME"
+looks = Array[ExtResource("2")]([ExtResource("3"), ExtResource("4")])
+sky = 3
+fall_limit = -9.0
+ambient = 1.15
+music = &"morrow"
+chapter = "THE LAST TOMORROW"
+chapter_under = "A CITY THAT HAS NOT BEEN"
+entered_fact = &"morrow_entered"
+abilities = Array[StringName]([&"rewind", &"timeline_shift", &"freeze", &"temporal_echo"])
+arrival_line = "IT IS VERY CLEAN. NOBODY HAS EVER LIVED HERE. NOBODY WILL."
+arrival_look = Vector3(0, 9, -59)
+lines = {&"wall_gone": "RUBBED OUT. IT TURNS OUT NOBODY HAD BUILT IT YET.", &"bridge_true": "THERE. STRAIGHT ACROSS. THEY WILL HAVE ALWAYS MEANT IT THAT WAY.", &"hollow_seen": "THERE WAS SOMEBODY THERE. TALL. HE WENT OUT LIKE A MATCH."}
+
+[node name="Spawns" type="Node3D" parent="."]
+
+[node name="start" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 43.5)
+
+[node name="hub" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 13)
+
+[node name="archive" type="Marker3D" parent="Spawns"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, -24)
+
+[node name="CityPast" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="CityPast" instance=ExtResource("6")]
+
+[node name="CityPresent" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="Model" parent="CityPresent" instance=ExtResource("7")]
+
+[node name="Glow0" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4, 37)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Glow1" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 4, 8)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Glow2" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 4, 8)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Glow3" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -28)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Glow4" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9, 5, -52)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Glow5" type="OmniLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 5, -66)
+light_color = Color(0.95, 0.55, 1, 1)
+light_energy = 2.4
+omni_range = 13
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Turning" type="Node3D" parent="." node_paths=PackedStringArray("then", "now", "wheel")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -8.9)
+script = ExtResource("8")
+then = NodePath("Plan/Bridge")
+now = NodePath("Built/Bridge")
+wheel = NodePath("../TableThen/Turn")
+facts = Array[StringName]([&"", &"bridge_askew", &"bridge_true"])
+words = PackedStringArray("ALONG THE EDGE AGAIN, LEADING NOWHERE AT EITHER END.", "HALF ROUND. IT WOULD MISS BOTH SIDES.", "")
+look = Vector3(0, 0, -9)
+
+[node name="Plan" type="Node3D" parent="Turning"]
+script = ExtResource("5")
+exists_in = 1
+
+[node name="Bridge" type="AnimatableBody3D" parent="Turning/Plan"]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Model" parent="Turning/Plan/Bridge" instance=ExtResource("9")]
+
+[node name="Shape" type="CollisionShape3D" parent="Turning/Plan/Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+shape = SubResource("s2")
+
+[node name="Built" type="Node3D" parent="Turning"]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Bridge" type="AnimatableBody3D" parent="Turning/Built"]
+collision_layer = 1
+collision_mask = 0
+sync_to_physics = false
+
+[node name="Model" parent="Turning/Built/Bridge" instance=ExtResource("9")]
+
+[node name="Shape" type="CollisionShape3D" parent="Turning/Built/Bridge"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.18, 0)
+shape = SubResource("s3")
+
+[node name="Table" parent="." instance=ExtResource("10")]
+transform = Transform3D(0.99593, 0, -0.575, 0, 1.15, 0, 0.575, 0, 0.99593, 4.6, 0, 3.2)
+
+[node name="TableThen" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 1
+
+[node name="Turn" type="Area3D" parent="TableThen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.1, 3.7)
+script = ExtResource("11")
+prompt = "TURN THE LINE ON THE PLAN"
+animation = &"interact"
+acts_at = 0.5
+
+[node name="Shape" type="CollisionShape3D" parent="TableThen/Turn"]
+shape = SubResource("s1")
+
+[node name="TableNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Look" type="Area3D" parent="TableNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.6, 1.1, 3.7)
+script = ExtResource("11")
+prompt = "LOOK AT THE PLAN"
+says = "A DRAWING OF THIS PLACE, UNDER GLASS. IT IS FINISHED. THERE IS NO PEN. THERE WAS ONE."
+
+[node name="Shape" type="CollisionShape3D" parent="TableNow/Look"]
+shape = SubResource("s1")
+
+[node name="WallThen" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 1
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.2)
+unless_fact = &"wall_gone"
+
+[node name="Model" parent="WallThen" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="WallNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -20.2)
+unless_fact = &"wall_gone"
+
+[node name="Model" parent="WallNow" instance=ExtResource("12")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+
+[node name="RubThen" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 1
+unless_fact = &"wall_gone"
+
+[node name="Rub" type="Area3D" parent="RubThen"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -19.3)
+script = ExtResource("11")
+prompt = "RUB OUT THE WALL"
+sets_fact = &"wall_gone"
+unless_fact = &"wall_gone"
+animation = &"interact"
+
+[node name="Shape" type="CollisionShape3D" parent="RubThen/Rub"]
+shape = SubResource("s1")
+
+[node name="SolidNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+unless_fact = &"wall_gone"
+
+[node name="Solid" type="Area3D" parent="SolidNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -19.3)
+script = ExtResource("11")
+prompt = "LOOK AT THE WALL"
+says = "SOLID. ONE PIECE, NO JOINTS. IT LOOKS DRAWN WITH A RULER. IT WAS."
+
+[node name="Shape" type="CollisionShape3D" parent="SolidNow/Solid"]
+shape = SubResource("s1")
+
+[node name="CoatsNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Coats" type="Area3D" parent="CoatsNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.1, -30)
+script = ExtResource("11")
+prompt = "READ THE LABELS"
+says = "'CYCLE 12. CYCLE 13. CYCLE 14.' FORTY COATS, ALL CUT FOR ME. ALL WORN AT THE SAME ELBOW."
+sets_fact = &"coats_read"
+
+[node name="Shape" type="CollisionShape3D" parent="CoatsNow/Coats"]
+shape = SubResource("s1")
+
+[node name="WhiteNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="White" type="Area3D" parent="WhiteNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 1.1, -40)
+script = ExtResource("11")
+prompt = "READ THE LAST LABEL"
+says = "'CYCLE 9.' THIS STAND IS EMPTY. HE IS WEARING THAT ONE."
+
+[node name="Shape" type="CollisionShape3D" parent="WhiteNow/White"]
+shape = SubResource("s1")
+
+[node name="Watching" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Hollow" type="Node3D" parent="Watching"]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -39.5)
+script = ExtResource("13")
+only_watches = true
+wakes_at = 11.0
+fact = &"hollow_seen"
+
+[node name="Body" type="Node3D" parent="Watching/Hollow"]
+transform = Transform3D(-1.32, 0, 1.6165e-16, 0, 1.32, 0, -1.6165e-16, 0, -1.32, 0, 0, 0)
+
+[node name="Model" parent="Watching/Hollow/Body" instance=ExtResource("14")]
+
+[node name="Enforcers" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Enforcer0" parent="Enforcers" instance=ExtResource("15")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -4, 0.02, 10)
+fact = &"enforcer_0"
+
+[node name="Enforcer1" parent="Enforcers" instance=ExtResource("15")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 4, 0.02, 7)
+fact = &"enforcer_1"
+
+[node name="Enforcer2" parent="Enforcers" instance=ExtResource("15")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, -3, 0.02, -30)
+fact = &"enforcer_2"
+
+[node name="Enforcer3" parent="Enforcers" instance=ExtResource("15")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 3, 0.02, -36)
+fact = &"enforcer_3"
+
+[node name="Clock0" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -4.6, 0, 41)
+
+[node name="Model" parent="Clock0" instance=ExtResource("16")]
+
+[node name="Set" type="Area3D" parent="Clock0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("17")
+prompt = "SET YOURSELF BY THE CLOCK"
+says = "IT IS RIGHT, AS FAR AS IT KNOWS. SO AM I."
+
+[node name="Shape" type="CollisionShape3D" parent="Clock0/Set"]
+shape = SubResource("s1")
+
+[node name="Light" type="OmniLight3D" parent="Clock0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.5)
+light_color = Color(1, 0.78, 0.44, 1)
+light_energy = 1.4
+omni_range = 5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Clock1" type="Node3D" parent="."]
+transform = Transform3D(0.5, 0, 0.86603, 0, 1, 0, -0.86603, 0, 0.5, -6.2, 0, -17.4)
+
+[node name="Model" parent="Clock1" instance=ExtResource("16")]
+
+[node name="Set" type="Area3D" parent="Clock1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
+script = ExtResource("17")
+prompt = "SET YOURSELF BY THE CLOCK"
+says = "IT IS RIGHT, AS FAR AS IT KNOWS. SO AM I."
+
+[node name="Shape" type="CollisionShape3D" parent="Clock1/Set"]
+shape = SubResource("s1")
+
+[node name="Light" type="OmniLight3D" parent="Clock1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0.5)
+light_color = Color(1, 0.78, 0.44, 1)
+light_energy = 1.4
+omni_range = 5
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Memory6" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.4, 0, 12.6)
+
+[node name="Watch" type="Area3D" parent="Memory6" node_paths=PackedStringArray("model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+script = ExtResource("18")
+model = NodePath("Model")
+prompt = "LISTEN TO THE WATCH"
+says = "A PARTY. EVERYONE SINGS A NAME, AND THE WATCH HAS BEEN SCRATCHED JUST THERE."
+sets_fact = &"mem_6"
+unless_fact = &"mem_6"
+
+[node name="Shape" type="CollisionShape3D" parent="Memory6/Watch"]
+shape = SubResource("s1")
+
+[node name="Model" parent="Memory6/Watch" instance=ExtResource("19")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Memory6/Watch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 0.9
+omni_range = 2.6
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Memory7" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.1, 0, -82)
+
+[node name="Watch" type="Area3D" parent="Memory7" node_paths=PackedStringArray("model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
+script = ExtResource("18")
+model = NodePath("Model")
+prompt = "LISTEN TO THE WATCH"
+says = "HIS VOICE. MY VOICE. 'I COULD NOT SAY HER NAME TO THEM. NOT ONCE.'"
+sets_fact = &"mem_7"
+unless_fact = &"mem_7"
+
+[node name="Shape" type="CollisionShape3D" parent="Memory7/Watch"]
+shape = SubResource("s1")
+
+[node name="Model" parent="Memory7/Watch" instance=ExtResource("19")]
+transform = Transform3D(1.3, 0, 0, 0, 1.3, 0, 0, 0, 1.3, 0, 0, 0)
+
+[node name="Light" type="OmniLight3D" parent="Memory7/Watch"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+light_color = Color(1, 0.8, 0.45, 1)
+light_energy = 0.9
+omni_range = 2.6
+omni_attenuation = 1.4
+shadow_enabled = false
+
+[node name="Court" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -59)
+
+[node name="Arena" type="Node3D" parent="Court" node_paths=PackedStringArray("boss", "trigger", "bars", "back_at")]
+script = ExtResource("20")
+boss = NodePath("Boss")
+trigger = NodePath("Trigger")
+bars = [NodePath("Bar0"), NodePath("Bar1")]
+back_at = NodePath("Return")
+opening = "TURN ROUND, ELIAS. THIRTY-TWO OF YOU HAVE."
+closing = "HIS MASK HAS BROKEN ALONG MY CRACK. HE IS ME. HE IS THE NINTH OF ME."
+gives = &"hand_storm"
+needs_fact = &""
+
+[node name="Boss" parent="Court/Arena" instance=ExtResource("21")]
+transform = Transform3D(-1, 0, 1.2246e-16, 0, 1, 0, -1.2246e-16, 0, -1, 0, 0, -7)
+fact = &"architect_fallen"
+dozes = true
+
+[node name="Trigger" type="Area3D" parent="Court/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 11)
+collision_layer = 0
+collision_mask = 4
+
+[node name="Shape" type="CollisionShape3D" parent="Court/Arena/Trigger"]
+shape = SubResource("s4")
+
+[node name="Bar0" type="StaticBody3D" parent="Court/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 16.2)
+
+[node name="Shape" type="CollisionShape3D" parent="Court/Arena/Bar0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("s5")
+
+[node name="Model0" parent="Court/Arena/Bar0" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+
+[node name="Model1" parent="Court/Arena/Bar0" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+
+[node name="Bar1" type="StaticBody3D" parent="Court/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -16.4)
+
+[node name="Shape" type="CollisionShape3D" parent="Court/Arena/Bar1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.5, 0)
+shape = SubResource("s6")
+
+[node name="Model0" parent="Court/Arena/Bar1" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1, 0, 0)
+
+[node name="Model1" parent="Court/Arena/Bar1" instance=ExtResource("22")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1, 0, 0)
+
+[node name="Return" type="Marker3D" parent="Court/Arena"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.05, 14.4)
+
+[node name="Out" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="ToCore" type="Area3D" parent="Out"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, -82.9)
+script = ExtResource("23")
+to = &"core"
+spawn = &"start"
+prompt = "STEP INTO THE FRACTURE"
+needs_fact = &"architect_fallen"
+refusal = "HE WOULD ONLY FOLLOW."
+
+[node name="Shape" type="CollisionShape3D" parent="Out/ToCore"]
+shape = SubResource("s1")
+
+[node name="BackNow" type="Node3D" parent="."]
+script = ExtResource("5")
+exists_in = 2
+
+[node name="Back" type="Area3D" parent="BackNow"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 44.8)
+script = ExtResource("23")
+to = &"drowned"
+spawn = &"far"
+prompt = "GO BACK DOWN THE LIGHTHOUSE"
+
+[node name="Shape" type="CollisionShape3D" parent="BackNow/Back"]
+shape = SubResource("s1")
+
+[node name="Puzzle_true_line" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("24")
+definition = ExtResource("25")
+marks = [NodePath("../TableThen/Turn"), NodePath("../RubThen/Rub")]
+
+[node name="Puzzle_coats" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("24")
+definition = ExtResource("26")
+marks = [NodePath("../CoatsNow/Coats")]
+
+[node name="Puzzle_architect" type="Node" parent="." node_paths=PackedStringArray("marks")]
+script = ExtResource("24")
+definition = ExtResource("27")
+marks = [NodePath("../Court"), NodePath("../Out/ToCore")]

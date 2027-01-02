@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/dive_thrust.tres" id="m0"]
+[ext_resource type="Resource" path="res://resources/moves/dive_1.tres" id="m1"]
+[ext_resource type="Resource" path="res://resources/moves/dive_slam.tres" id="m2"]
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="md"]
+
+[resource]
+script = ExtResource("s")
+id = &"diver"
+title = "THE BRONZE DIVER"
+moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2")])
+health = 300.0
+poise = 170.0
+sight = 14.0
+stalk = 1.6
+hurry = 3.0
+keep_distance = 2.8
+rest_min = 0.9
+rest_max = 1.7
+colour = Color(0.3, 0.95, 0.85, 1)

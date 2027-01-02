@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"hammer"
+title = "THE HAMMER"
+after_fact = &"cold_iron_done"
+steps = Array[StringName]([&"hammer_passed"])
+hints = PackedStringArray("THE HAMMER STANDS OVER THE ONLY WAY. HOLD IT UP")
+completion_fact = &"hammer_done"
+done_hint = ""
+help = PackedStringArray("IT GOES UP SLOWLY, AND DOWN ALL AT ONCE.|WHEN THE HAMMER IS UP, PRESS C TO HOLD IT THERE. THEN WALK UNDER.")

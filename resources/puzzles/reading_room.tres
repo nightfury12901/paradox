@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"reading_room"
+title = "THE READING ROOM"
+after_fact = &"paperbark_done"
+steps = Array[StringName]([&"reading_gate"])
+hints = PackedStringArray("TWO PLATES, AND ONE OF YOU")
+completion_fact = &"reading_done"
+done_hint = ""
+help = PackedStringArray("I HAVE BEEN TWO PEOPLE BEFORE.|PRESS F, STAND ON ONE PLATE A FEW SECONDS, PRESS F AGAIN.|THEN STAND ON THE OTHER PLATE WHILE YOUR ECHO STANDS ON THE FIRST.")

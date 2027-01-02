@@ -167,6 +167,23 @@ func show_end() -> void:
 	$End/Box/Again.grab_focus()
 
 
+## Names over a black page, one at a time. "A|B" puts B large under A.
+func roll(names: Array) -> void:
+	words.modulate.a = 0.0
+	controls.modulate.a = 0.0
+	remove_child(title)
+	add_child(title)		# above the veil
+	for entry: String in names:
+		var two := entry.split("|")
+		$Title/Name.text = two[0] if two.size() == 1 else ""
+		$Title/Chapter.text = "" if two.size() == 1 else two[0] + "\n\n" + two[1]
+		var t := create_tween()
+		t.tween_property(title, "modulate:a", 1.0, 0.7)
+		t.tween_interval(2.2)
+		t.tween_property(title, "modulate:a", 0.0, 0.7)
+		await t.finished
+
+
 func fade(to: float, seconds: float) -> void:
 	var t := create_tween()
 	t.tween_property(veil, "color:a", to, seconds)

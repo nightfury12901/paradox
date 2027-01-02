@@ -76,7 +76,7 @@ func begin(what: MoveDefinition) -> void:
 	time = 0.0
 	_hit_already.clear()
 	anim.stop(true)
-	anim.play(what.clip, 0.07)
+	anim.play(what.clip, 0.07, what.speed)
 	began.emit(what)
 
 

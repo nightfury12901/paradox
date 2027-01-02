@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"keeper"
+title = "THE MEMORY KEEPER"
+after_fact = &"reading_done"
+steps = Array[StringName]([&"keeper_fallen", &"order_read", &"drowned_entered"])
+hints = PackedStringArray("SHE IS WAITING TO READ TO YOU", "READ WHAT SHE WAS KEEPING", "THE BOATS ARE BEYOND THE READING ROOM")
+completion_fact = &"keeper_done"
+done_hint = ""
+help = PackedStringArray("SHE IS ONLY TRYING TO KEEP THEM.|PAGES CAN BE CUT OUT OF THE AIR. DODGE THE RED MARKS.", "ONE DRAWER IS STILL OPEN.|READ THE ORDER ON THE STAND IN THE READING ROOM.", "THE BOATS GO FROM THE FAR DOOR.|GO THROUGH THE ARCH BEHIND THE READING ROOM.")

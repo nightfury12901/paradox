@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"her_evening"
+title = "HER EVENING"
+after_fact = &"basin_done"
+steps = Array[StringName]([&"seraphine_heard"])
+hints = PackedStringArray("A LIGHT, IN A GLASS HOUSE ON THE QUAY")
+completion_fact = &"evening_done"
+done_hint = ""
+help = PackedStringArray("SHE LEFT A LIGHT ON.|THE GLASS HOUSE IS ON THE LEFT OF THE FAR QUAY. LISTEN TO HER WITH E.")

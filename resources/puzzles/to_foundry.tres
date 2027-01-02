@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"to_foundry"
+title = "UNDER THE SHOP"
+after_fact = &"quill_done"
+steps = Array[StringName]([&"foundry_entered"])
+hints = PackedStringArray("THERE IS A HATCH IN THE FLOOR")
+completion_fact = &"to_foundry_done"
+done_hint = ""
+help = PackedStringArray("THE FOUNDRY IS UNDER THE SHOP.|THE HATCH IS IN THE FLOOR. STAND BY IT AND PRESS E.")

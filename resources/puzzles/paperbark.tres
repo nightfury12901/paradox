@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"paperbark"
+title = "THE PAPERBARK"
+after_fact = &"forgotten_entered"
+steps = Array[StringName]([&"archivist_met", &"seed_planted", &"gallery_reached"])
+hints = PackedStringArray("SOMEBODY IS STANDING IN THE COURT", "AN EMPTY PLANTER, UNDER A WALL TOO HIGH TO CLIMB", "GIVE IT TIME. YOU HAVE PLENTY")
+completion_fact = &"paperbark_done"
+done_hint = ""
+help = PackedStringArray("SOMEONE WITH A TALL HAT KEEPS THE COURT.|TALK TO THE ARCHIVIST, JUST INSIDE THE COURT.", "A TREE WOULD REACH. TREES TAKE TIME.|TAKE THE SEEDLING FROM THE DESK, IN THE PRESENT. THEN PRESS Q.|IN THE PAST, PLANT THE SEEDLING IN THE PLANTER WITH E.", "IT HAS HAD THREE HUNDRED YEARS.|GO BACK TO THE PRESENT, AND CLIMB THE ROOTS, THEN THE BRANCH.")

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"sentinel"
+title = "THE SENTINEL"
+after_fact = &"hammer_done"
+steps = Array[StringName]([&"sentinel_fallen", &"forgotten_entered"])
+hints = PackedStringArray("SOMETHING IS STANDING IN THE COURT", "TAKE THE STAIR, BEYOND THE COURT")
+completion_fact = &"sentinel_done"
+done_hint = ""
+help = PackedStringArray("IT HOLDS STILL JUST BEFORE IT STRIKES.|STRIKE AS IT GLINTS, AND DODGE THE RINGS WITH SPACE.", "THE WAY UP IS BEHIND WHERE IT STOOD.|GO THROUGH THE FAR ARCH AND TAKE THE STAIR WITH E.")

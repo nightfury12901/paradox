@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"cold_iron"
+title = "COLD IRON"
+after_fact = &"foundry_entered"
+steps = Array[StringName]([&"runner_set", &"iron_poured", &"iron_crossed"])
+hints = PackedStringArray("THE BRIDGE WAS NEVER POURED. IT COULD HAVE BEEN", "THE RUNNER IS SET. NOW THE LADLE", "COME BACK WHEN IT HAS COOLED")
+completion_fact = &"cold_iron_done"
+done_hint = ""
+help = PackedStringArray("THERE WAS A MOULD FOR A BRIDGE. IT ONLY NEEDED FILLING.|PRESS Q TO GO TO THE PAST. TWO WHEELS STAND BY THE CHANNEL.|IN THE PAST, TURN THE WHEEL ON THE RIGHT FIRST, WITH E.", "THE IRON HAS SOMEWHERE TO GO NOW.|STILL IN THE PAST, TIP THE LADLE WITH THE WHEEL ON THE LEFT.", "HOT IRON IS NO GOOD TO WALK ON. OLD IRON IS.|GO BACK TO THE PRESENT WITH Q, AND WALK ACROSS THE BRIDGE.")

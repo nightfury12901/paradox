@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"hall"
+title = "THE HALL OF MEMORIES"
+after_fact = &"core_entered"
+steps = Array[StringName]([&"boots_found", &"name_known"])
+hints = PackedStringArray("EVERY DOOR IS A DAY. ONE OF THEM HAS SOMETHING LEFT BESIDE IT", "SHE IS HERE. SPEAK TO HER")
+completion_fact = &"hall_done"
+done_hint = ""
+help = PackedStringArray("SOMETHING SMALL HAS BEEN LEFT ON THE RIGHT.|KNEEL BY THE RED BOOTS, ON THE RIGHT SIDE OF THE HALL.", "SHE IS AT THE END OF THE HALL.|TALK TO SERAPHINE.")

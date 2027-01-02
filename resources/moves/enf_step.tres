@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="MoveDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/enf_1.tres" id="n"]
+
+[resource]
+script = ExtResource("s")
+id = &"enf_step"
+clip = &"step"
+kind = 10
+startup = 0.33
+active = 0.06
+recovery = 0.26
+damage = 0.0
+poise = 0.0
+reach = 1.9
+near = 2.8
+far = 14.0
+weight = 2.2
+wait = 5.0
+next = ExtResource("n")

@@ -66,12 +66,13 @@ def paving(p, x0, x1, y0, y1, size=1.0, hole=None, broken=0.0, tone=.25, under=T
                 z = rng.uniform(-.018, .018)
                 tx, ty = rng.uniform(-.012, .012), rng.uniform(-.012, .012)
                 top = [(a, b, z + (a - cx) * tx + (b - cy) * ty) for a, b in q]
-                v = tone * rng.uniform(.78, 1.16)
+                k = rng.uniform(.78, 1.16)
+                v, dark = (tuple(c * k for c in tone), tuple(c * k * .5 for c in tone)) if isinstance(tone, tuple) else (tone * k, tone * k * .5)
                 p.poly(top, v)
                 n = len(q)
                 for i in range(n):
                     a, b = top[i], top[(i + 1) % n]
-                    p.poly([(a[0], a[1], -.14), (b[0], b[1], -.14), b, a], v * .5, sharp=[False, False, True, False])
+                    p.poly([(a[0], a[1], -.14), (b[0], b[1], -.14), b, a], dark, sharp=[False, False, True, False])
             x += w
         y += h
     if under:

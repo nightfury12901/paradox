@@ -477,7 +477,7 @@ func _attack(d: float) -> Vector3:
 		if fighter.time < m.startup - maxf(m.glint, 0.1):
 			_turn_to(who.global_position, d, 8.0)
 		var near := Vector2(who.global_position.x - global_position.x, who.global_position.z - global_position.z).length()
-		if near > 1.3 and m.step > 0.0 and fighter.time > m.startup * 0.45:
+		if near > 1.3 + definition.girth * 1.6 and m.step > 0.0 and fighter.time > m.startup * 0.45:
 			return -global_basis.z * m.step / (m.startup * 0.55)
 	elif fighter.in_active() and m.kind == MoveDefinition.Kind.MELEE:
 		if _ribbon:

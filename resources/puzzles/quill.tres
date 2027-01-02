@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"quill"
+title = "HOLD THE LAMP"
+after_fact = &"cupboard_done"
+steps = Array[StringName]([&"quill_met"])
+hints = PackedStringArray("SOMEBODY IS AT THE BENCH DOWNSTAIRS")
+completion_fact = &"quill_done"
+done_hint = ""
+help = PackedStringArray("HE HAS BEEN MENDING THE SAME THING ALL THIS TIME.|WALK UP TO THE LIGHT AT THE BENCH, AND PRESS E TO TALK.")

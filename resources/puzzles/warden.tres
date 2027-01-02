@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"warden"
+title = "THE DEEPWATER WARDEN"
+after_fact = &"evening_done"
+steps = Array[StringName]([&"warden_fallen", &"morrow_entered"])
+hints = PackedStringArray("HE IS STANDING WHERE THE BELLS ARE", "THE LIGHTHOUSE. CLIMB")
+completion_fact = &"warden_done"
+done_hint = ""
+help = PackedStringArray("HE IS SLOW. THE WATER IS NOT.|JUMP OR DODGE THROUGH THE RINGS, AND STRIKE WHEN HE IS SPENT.", "THE LIGHTHOUSE DOOR IS OPEN.|GO THROUGH THE ARCH BEHIND THE BELLS.")

@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="EnemyDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_definition.gd" id="s"]
+[ext_resource type="Resource" path="res://resources/moves/arch_1.tres" id="m0"]
+[ext_resource type="Resource" path="res://resources/moves/arch_step.tres" id="m1"]
+[ext_resource type="Resource" path="res://resources/moves/arch_away.tres" id="m2"]
+[ext_resource type="Resource" path="res://resources/moves/arch_darts.tres" id="m3"]
+[ext_resource type="Resource" path="res://resources/moves/arch_ring.tres" id="m4"]
+[ext_resource type="Resource" path="res://resources/moves/arch_sweep.tres" id="m5"]
+[ext_resource type="Resource" path="res://resources/moves/arch_rain.tres" id="m6"]
+[ext_resource type="Resource" path="res://resources/moves/arch_fan.tres" id="m7"]
+[ext_resource type="Script" path="res://scripts/combat/move_definition.gd" id="md"]
+
+[resource]
+script = ExtResource("s")
+id = &"architect"
+title = "THE ARCHITECT"
+moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2"), ExtResource("m3"), ExtResource("m4"), ExtResource("m5"), ExtResource("m6"), ExtResource("m7")])
+health = 1150.0
+poise = 280.0
+small = false
+steady = true
+girth = 0.1
+sight = 40.0
+leash = 99.0
+stalk = 2.8
+hurry = 5.0
+keep_distance = 3.6
+rest_min = 0.45
+rest_max = 1.1
+open_seconds = 4.0
+colour = Color(0.95, 0.8, 1, 1)
+crowd = &"boss"

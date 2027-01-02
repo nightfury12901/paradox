@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"he_walks"
+title = "WHAT FOLLOWS"
+after_fact = &"hall_done"
+steps = Array[StringName]([&"heart_reached"])
+hints = PackedStringArray("HE IS COMING. RUN PAST HIM, OR DO NOT RUN")
+completion_fact = &"walks_done"
+done_hint = ""
+help = PackedStringArray("NOTHING I THROW AT HIM ARRIVES.|RUN ROUND HIM TO REACH THE HEART. OR STAND STILL WHEN HE COMES.")

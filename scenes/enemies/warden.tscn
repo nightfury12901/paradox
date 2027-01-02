@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Resource" path="res://resources/enemies/warden.tres" id="1"]
+[ext_resource type="Resource" path="res://resources/moves/roar.tres" id="2"]
+[ext_resource type="Script" path="res://scripts/enemies/boss.gd" id="3"]
+[ext_resource type="Script" path="res://scripts/combat/fighter.gd" id="4"]
+[ext_resource type="Script" path="res://scripts/combat/hurtbox.gd" id="5"]
+[ext_resource type="Script" path="res://scripts/temporal/temporal_recorder.gd" id="6"]
+[ext_resource type="PackedScene" path="res://assets/enemies/warden.glb" id="7"]
+[ext_resource type="PackedScene" path="res://assets/weapons/anchor.glb" id="8"]
+
+[sub_resource type="CapsuleShape3D" id="s1"]
+radius = 0.6290000000000001
+height = 3.515
+
+[node name="Warden" type="CharacterBody3D" node_paths=PackedStringArray("fighter", "hurtbox", "recorder", "model", "weapon_tip", "light")]
+floor_max_angle = 0.9
+floor_snap_length = 0.35
+script = ExtResource("3")
+definition = ExtResource("1")
+fighter = NodePath("Fighter")
+hurtbox = NodePath("Hurtbox")
+recorder = NodePath("Recorder")
+model = NodePath("Model")
+weapon_tip = NodePath("Model/Hand/Tip")
+light = NodePath("Model/Chest/Lamp")
+roar = ExtResource("2")
+turn_lines = PackedStringArray("THE WATER REMEMBERS HIM BETTER THAN I DO.", "HE IS STILL TRYING TO BRING THEM UP.")
+
+[node name="Fighter" type="Node" parent="."]
+script = ExtResource("4")
+
+[node name="Hurtbox" type="Node3D" parent="." node_paths=PackedStringArray("fighter")]
+script = ExtResource("5")
+fighter = NodePath("../Fighter")
+radius = 0.777
+height = 3.515
+
+[node name="Recorder" type="Node3D" parent="."]
+script = ExtResource("6")
+buffer_seconds = 3.0
+rewind_speed = 3.5
+reach = 12.0
+replays = false
+
+[node name="Shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7575, 0)
+shape = SubResource("s1")
+
+[node name="Model" type="Node3D" parent="."]
+transform = Transform3D(-1.85, 0, 2.2656e-16, 0, 1.85, 0, -2.2656e-16, 0, -1.85, 0, 0, 0)
+
+[node name="Body" parent="Model" instance=ExtResource("7")]
+
+[node name="Hand" type="BoneAttachment3D" parent="Model"]
+bone_name = "blade"
+use_external_skeleton = true
+external_skeleton = NodePath("../Body/Warden/Skeleton3D")
+
+[node name="Weapon" parent="Model/Hand" instance=ExtResource("8")]
+
+[node name="Tip" type="Node3D" parent="Model/Hand"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0)
+
+[node name="Chest" type="BoneAttachment3D" parent="Model"]
+bone_name = "chest"
+use_external_skeleton = true
+external_skeleton = NodePath("../Body/Warden/Skeleton3D")
+
+[node name="Lamp" type="OmniLight3D" parent="Model/Chest"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0.5)
+light_color = Color(0.5, 1, 0.8, 1)
+light_energy = 3.0
+omni_range = 9.0

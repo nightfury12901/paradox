@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="TimelineProfile" format=3]
+
+[ext_resource type="Script" path="res://scripts/timeline/timeline_profile.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+title = "THEN"
+fog = Color(0.93, 0.88, 0.76, 1)
+tint = Color(1.1, 1.02, 0.9, 1)
+glow = Color(1, 0.8, 0.44, 1)
+high = Color(0.98, 0.94, 0.84, 1)
+pen = Color(0.3, 0.22, 0.14, 0.25)
+light_energy = 2.1
+ambient_energy = 1.15
+ember = Color(1, 0.8, 0.4, 1)

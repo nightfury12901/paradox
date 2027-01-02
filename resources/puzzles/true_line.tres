@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="PuzzleDefinition" format=3]
+
+[ext_resource type="Script" path="res://scripts/puzzles/puzzle_definition.gd" id="s"]
+
+[resource]
+script = ExtResource("s")
+id = &"true_line"
+title = "THE TRUE LINE"
+after_fact = &"morrow_entered"
+steps = Array[StringName]([&"bridge_true", &"wall_gone"])
+hints = PackedStringArray("THE BRIDGE WAS DRAWN WRONG. FIND THE DRAWING", "SOMEBODY RULED A WALL ACROSS THE WAY")
+completion_fact = &"true_line_done"
+done_hint = ""
+help = PackedStringArray("THIS PLACE WAS DRAWN BEFORE IT WAS BUILT.|PRESS Q TO STAND IN THE DRAWING. THE PLAN IS ON A STAND, ON THE ROUND COURT.|IN THE DRAWING, TURN THE LINE TWICE, UNTIL THE BRIDGE REACHES BOTH SIDES.", "A WALL IS ONLY A LINE, UNTIL SOMEBODY BUILDS IT.|CROSS THE BRIDGE. PRESS Q, AND RUB OUT THE WALL IN THE DRAWING WITH E.")

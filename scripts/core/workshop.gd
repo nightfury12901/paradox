@@ -58,12 +58,5 @@ func _on_shifted(era: int) -> void:
 		GameManager.say("IT HAS LOST ITS DOORS. IT HAS KEPT ITS PLACE.", 4.5)
 
 
-## As far as the game goes for now.
 func _on_drawing(_by: Player) -> void:
 	SaveManager.reached(id, GameManager.player.global_transform)
-	await get_tree().create_timer(8.0, false).timeout
-	if is_inside_tree():
-		GameManager.scene_held = true
-		GameManager.player.busy = true
-		GameManager.world.hud.ending = true
-		GameManager.world.hud.show_end()
