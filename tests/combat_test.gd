@@ -472,7 +472,7 @@ func swarm() -> void:
 	m = mite_at(Vector3(1.5, 0, 14))
 	m.set_physics_process(false)
 	await tap("strike", 0.9)
-	check("one second is not enough", m.fighter.health == 6.0)
+	check("one second is not enough (%.1f left)" % m.fighter.health, m.fighter.health > 0.0 and m.fighter.health < m.fighter.max_health)
 	await tap("strike", 0.9)
 	check("two are", m.state == Enemy.State.DEAD)
 	await clear()

@@ -473,7 +473,7 @@ func workshop() -> void:
 	check("it says who took the gear", said.contains("SHORT THE SAME GEAR"))
 	await shot("58_drawing")
 	await wait(8.5)
-	check("end page appears", main.get_node("HUD/End").visible)
+	check("and the story goes on from there", not main.get_node("HUD/End").visible and not player.busy)
 	await shot("59_end")
 
 

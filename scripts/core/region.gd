@@ -38,6 +38,8 @@ func _on_fact(fact: StringName) -> void:
 
 
 func arrive(_player: Player, first: bool) -> void:
+	if GameManager.world.hud.ending:		# only a picture in an ending
+		return
 	for a in abilities:
 		ChronosManager.abilities[a] = true
 	var new := not TimelineManager.has_fact(entered_fact)

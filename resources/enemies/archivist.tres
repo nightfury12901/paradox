@@ -9,7 +9,7 @@
 [resource]
 script = ExtResource("s")
 id = &"archivist"
-title = "THE ARCHIVIST"
+title = "THE REDACTOR"
 moves = Array[ExtResource("md")]([ExtResource("m0"), ExtResource("m1"), ExtResource("m2")])
 health = 150.0
 poise = 80.0
