@@ -11,3 +11,4 @@ steps = Array[StringName]([&"ambush_won"])
 hints = PackedStringArray("THE CLOCK HAS BEEN HEARD. CROSS THE SQUARE")
 completion_fact = &"ambush_done"
 done_hint = ""
+help = PackedStringArray("SOMEBODY IS WAITING BY THE LAMPS.|CROSS THE BRIDGE BACK INTO THE SQUARE. LAMPS CAN BE DROPPED ON THEM WITH E.")

@@ -11,3 +11,4 @@ steps = Array[StringName]([&"ambush_won"])
 hints = PackedStringArray("RIDE THE WEIGHT DOWN TO THE SQUARE")
 completion_fact = &"way_down_done"
 done_hint = ""
+help = PackedStringArray("THE WEIGHT GOES DOWN AS THE CLOCK GOES ROUND.|STAND BY THE CABLE AT THE WEST SIDE, AND PRESS E.")

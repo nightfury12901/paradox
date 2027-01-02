@@ -10,3 +10,4 @@ steps = Array[StringName]([&"gear_lost", &"gear_taken"])
 hints = PackedStringArray("FIND A WAY TO THE TOWER", "THE GEAR WAS HERE A MOMENT AGO")
 completion_fact = &"lost_gear_solved"
 done_hint = ""
+help = PackedStringArray("THE BRIDGE IS DOWN. SOMETHING USED TO LOWER IT.|THE WINCH IS TO THE RIGHT OF THE BRIDGE. TAKE ITS GEAR.", "IT FELL. THE CORE REMEMBERS WHERE IT WAS.|STAND WHERE THE GEAR WAS AND PRESS R TO REWIND IT.|WHILE IT HANGS THERE, TAKE IT WITH E.")

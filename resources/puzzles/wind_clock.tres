@@ -11,3 +11,4 @@ steps = Array[StringName]([&"clock_restored"])
 hints = PackedStringArray("WIND THE CLOCK")
 completion_fact = &"clock_done"
 done_hint = ""
+help = PackedStringArray("ONE MORE STAIR, BEHIND THE GREAT DIAL.|THE WHEEL STANDS AT THE BACK OF THE DIAL. TURN IT WITH E.")

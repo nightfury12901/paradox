@@ -11,3 +11,4 @@ steps = Array[StringName]([&"core_taken", &"chamber_unlocked", &"chamber_left"])
 hints = PackedStringArray("LOOK AROUND", "THE DOOR WAS NOT ALWAYS RUSTED SHUT", "GO OUT")
 completion_fact = &"first_hour_solved"
 done_hint = ""
+help = PackedStringArray("THERE IS SOMETHING GLOWING IN THE WALL.|WALK UP TO THE GLOWING CORE, AND PRESS E.", "IT IS RUSTED NOW. IT WAS NOT RUSTED THEN.|PRESS Q TO GO TO THE PAST.|IN THE PAST, TURN THE KEY IN THE DOOR WITH E.", "UNLOCKED THEN IS UNLOCKED NOW.|GO BACK TO THE PRESENT WITH Q, AND OPEN THE DOOR.")

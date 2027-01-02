@@ -11,3 +11,4 @@ steps = Array[StringName]([&"gear_fitted", &"lever_pulled", &"bridge_lowered"])
 hints = PackedStringArray("THE WINCH HAD AN EMPTY AXLE, ONCE", "THE WINCH IS WHOLE. PULL THE LEVER", "")
 completion_fact = &"bridge_solved"
 done_hint = ""
+help = PackedStringArray("THIS WINCH WILL NEVER TURN AGAIN. THE OLD ONE WOULD.|CARRY THE GEAR TO THE PAST WITH Q.|IN THE PAST, FIT THE GEAR TO THE WINCH WITH E.", "IT HAS A LEVER.|STILL IN THE PAST, PULL THE LEVER BESIDE THE WINCH.")

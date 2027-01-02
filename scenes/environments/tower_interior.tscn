@@ -609,7 +609,7 @@ shape = SubResource("s1")
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0.5)
 script = ExtResource("7")
 prompt = "PULL THE LIFT LEVER"
-says = "RUSTED WHERE IT STOOD. SO IS THE LIFT."
+says = "RUSTED WHERE IT STOOD, AND SO IS THE LIFT. IN THE PAST THEY BOTH STILL MOVE."
 
 [node name="Shape" type="CollisionShape3D" parent="WinchPresent/Stuck"]
 shape = SubResource("s1")
@@ -726,22 +726,27 @@ says = "IT GOES DOWN AS THE CLOCK GOES ROUND. ONE OF US WAS ALWAYS GOING TO."
 [node name="Shape" type="CollisionShape3D" parent="WayDown/Ride"]
 shape = SubResource("s1")
 
-[node name="Puzzle_watchman_stair" type="Node" parent="."]
+[node name="Puzzle_watchman_stair" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("26")
 definition = ExtResource("27")
+marks = [NodePath("../Fallen/Take"), NodePath("../StairGate")]
 
-[node name="Puzzle_frozen_pendulum" type="Node" parent="."]
+[node name="Puzzle_frozen_pendulum" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("26")
 definition = ExtResource("28")
+marks = [NodePath("../BrakePast/Release"), NodePath("../Pendulum")]
 
-[node name="Puzzle_suspended_lift" type="Node" parent="."]
+[node name="Puzzle_suspended_lift" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("26")
 definition = ExtResource("29")
+marks = [NodePath("../WinchPast/Pull"), NodePath("../LiftWorks/Present/Wreck")]
 
-[node name="Puzzle_wind_clock" type="Node" parent="."]
+[node name="Puzzle_wind_clock" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("26")
 definition = ExtResource("30")
+marks = [NodePath("../Drive/Wind")]
 
-[node name="Puzzle_way_down" type="Node" parent="."]
+[node name="Puzzle_way_down" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("26")
 definition = ExtResource("31")
+marks = [NodePath("../WayDown/Ride")]

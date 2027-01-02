@@ -1283,25 +1283,30 @@ omni_range = 7
 omni_attenuation = 1.4
 shadow_enabled = false
 
-[node name="LostGear" type="Node" parent="."]
+[node name="LostGear" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("59")
 definition = ExtResource("60")
+marks = [NodePath("../Bridge/RustedGear/PullGear"), NodePath("../Bridge/WinchPresent/LookWinch")]
 
-[node name="Puzzle" type="Node" parent="."]
+[node name="Puzzle" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("59")
 definition = ExtResource("61")
+marks = [NodePath("../Bridge/WinchPast/FitGear"), NodePath("../Bridge/WinchPast/PullLever")]
 
-[node name="TwoOfYou" type="Node" parent="."]
+[node name="TwoOfYou" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("59")
 definition = ExtResource("62")
+marks = [NodePath("../GatePresent"), NodePath("../PlateWest")]
 
-[node name="TheAmbush" type="Node" parent="."]
+[node name="TheAmbush" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("59")
 definition = ExtResource("63")
+marks = [NodePath("../Lamp1Present")]
 
-[node name="LitWindow" type="Node" parent="."]
+[node name="LitWindow" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("59")
 definition = ExtResource("64")
+marks = [NodePath("../ShopPresent/GoIn")]
 
 [node name="PlateWest" type="Area3D" parent="." node_paths=PackedStringArray("top", "lamp")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.2, 0, -17.2)

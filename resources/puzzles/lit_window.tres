@@ -11,3 +11,4 @@ steps = Array[StringName]([&"workshop_entered"])
 hints = PackedStringArray("A WINDOW HAS COME ON, EAST OF THE SQUARE. GO AND SEE")
 completion_fact = &"window_done"
 done_hint = ""
+help = PackedStringArray("A LIGHT, IN A SHOP THAT HAS BEEN SHUT SINCE THE STOP.|THE SHOP IS AT THE EAST SIDE OF THE SQUARE. GO IN WITH E.")

@@ -225,6 +225,7 @@ says = "A SUN, IN CHALK. WHOEVER DREW IT CAME UP TO MY BELT."
 [node name="Shape" type="CollisionShape3D" parent="SunBoth/Sun"]
 shape = SubResource("s1")
 
-[node name="Puzzle_first_hour" type="Node" parent="."]
+[node name="Puzzle_first_hour" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("10")
 definition = ExtResource("11")
+marks = [NodePath("../Core/TakeCore"), NodePath("../DoorPast/TurnKey"), NodePath("../DoorPresent/OpenDoor")]

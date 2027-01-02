@@ -299,6 +299,7 @@ says = "THE HANDLE IS WARM. SOMEONE HAS ONLY JUST LET GO OF IT. NOT THIS WAY."
 [node name="Shape" type="CollisionShape3D" parent="WayOutPast/Listen"]
 shape = SubResource("s1")
 
-[node name="Puzzle_cupboard" type="Node" parent="."]
+[node name="Puzzle_cupboard" type="Node" parent="." node_paths=PackedStringArray("marks")]
 script = ExtResource("10")
 definition = ExtResource("11")
+marks = [NodePath("../Cupboard/Past/Body"), NodePath("../LoftPresent/Read")]

@@ -32,6 +32,10 @@ E_, P_ = 'res://assets/environments/%s.glb', 'res://assets/props/%s.glb'
 SC = lambda s, p: s.res('res://scripts/' + p + '.gd', 'Script')
 PAST, PRESENT = 1, 2
 
+from helps import HELP
+def puzzle_node(s, name, res):
+    marks = ', '.join('NodePath("../%s")' % p for _, p in HELP.get(res, []))
+    s.node(name, '.', 'Node', paths=('marks',), script=SC(s, 'puzzles/puzzle'), definition=s.res('res://resources/puzzles/%s.tres' % res, 'Resource'), marks='[%s]' % marks)
 # ---------------------------------------------------------------- the square
 q = Scene()
 q.node('ClockworkSquare', None, 'Node3D', paths=('puzzle', 'mechanism', 'clock', 'exit', 'gate', 'shop_door', 'shop_window'), script=SC(q, 'core/square'), id='&"square"', title='"THE CLOCKWORK SQUARE"',
@@ -153,7 +157,7 @@ n = era('ShopPresent', PRESENT, tr=SHOP); q.node('Model', n, inst=P_ % 'shop_pre
 use('GoIn', n, T(-1.15, 1.2, .2), prompt='GO IN', needs_fact='ambush_won', refusal="LOCKED, AND NO LIGHT INSIDE. 'A. QUILL, CLOCKS MENDED.'")
 n = era('ShopLit', PRESENT, needs='ambush_won', tr=SHOP); q.node('Pane', n, inst=P_ % 'shop_pane'); light('Light', n, T(1.2, 1.9, 1.3), WARM, 2.6, 7)
 for nm, res in (('LostGear', 'lost_gear'), ('Puzzle', 'broken_bridge'), ('TwoOfYou', 'two_of_you'), ('TheAmbush', 'ambush'), ('LitWindow', 'lit_window')):
-    q.node(nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % res, 'Resource'))
+    puzzle_node(q, nm, res)
 # ------------------------------------------------------------- two of you
 plate_box = q.subres('BoxShape3D', size='Vector3(1.3, 1.2, 1.3)')
 for nm, sx in (('PlateWest', -1), ('PlateEast', 1)):
@@ -223,7 +227,7 @@ def puzzle(name, title, steps, hints, done, after='', done_hint=''):
     resource('resources/puzzles/%s.tres' % name, 'PuzzleDefinition', 'puzzles/puzzle_definition', id='&"%s"' % name, title='"%s"' % title, after_fact='&"%s"' % after,
              steps='Array[StringName]([%s])' % ', '.join('&"%s"' % v for v in steps), hints='PackedStringArray(%s)' % ', '.join('"%s"' % v for v in hints), completion_fact='&"%s"' % done, done_hint='"%s"' % done_hint)
 def puzzles(*names):
-    for nm in names: q.node('Puzzle_' + nm, '.', 'Node', script=SC(q, 'puzzles/puzzle'), definition=q.res('res://resources/puzzles/%s.tres' % nm, 'Resource'))
+    for nm in names: puzzle_node(q, 'Puzzle_' + nm, nm)
 def wall_text(name, parent, tr, text, size, colour):
     q.node(name, parent, 'Label3D', transform=tr, text='"%s"' % text, font=q.res('res://assets/fonts/paradox_scratch.ttf', 'FontFile'), font_size=size, pixel_size=.005, outline_size=5, modulate='Color(%s, 1)' % colour, outline_modulate='Color(%s, 1)' % colour, shaded='false')
 WEAPON = 'res://assets/weapons/escapement.glb'
@@ -322,7 +326,7 @@ n = era('Present', PRESENT, 'LiftWorks')
 q.node('Wreck', n, 'Node3D', transform=T(0, F2, -8)); q.node('Model', n + '/Wreck', inst=P_ % 'lift_wreck'); q.node('Cable', n + '/Wreck', inst=P_ % 'cable', transform=T(.2, .1, .1, 0, 0, 2))
 console('Winch', 3.0, F2, -4.6, 180)
 use('Pull', 'WinchPast', T(0, 1.0, .5), prompt='PULL THE LIFT LEVER', animation='pull', acts_at=1.0)
-use('Stuck', 'WinchPresent', T(0, 1.0, .5), prompt='PULL THE LIFT LEVER', says="RUSTED WHERE IT STOOD. SO IS THE LIFT.")
+use('Stuck', 'WinchPresent', T(0, 1.0, .5), prompt='PULL THE LIFT LEVER', says="RUSTED WHERE IT STOOD, AND SO IS THE LIFT. IN THE PAST THEY BOTH STILL MOVE.")
 # ---- the drive of the great clock
 dv = q.node('Drive', '.', 'Node3D', transform=T(0, F4, 6.6, 180)); q.node('Model', dv, inst=P_ % 'drive')
 q.node('Wheel', dv, 'Node3D', transform=T(0, 1.35, 1.0)); q.node('Model', dv + '/Wheel', inst=P_ % 'winding_wheel')
@@ -337,7 +341,7 @@ puzzle('way_down', 'THE WAY DOWN', ['ambush_won'], ['RIDE THE WEIGHT DOWN TO THE
 puzzle('ambush', 'THE AMBUSH AT THE LAMPS', ['ambush_won'], ['THE CLOCK HAS BEEN HEARD. CROSS THE SQUARE'], 'ambush_done', after='clock_done')
 puzzle('watchman_stair', 'THE STAIR', ['escapement_taken', 'watchman_1_fallen'], ['SOMETHING IS STANDING IN THE FLOOR', 'THERE WAS A STAIR HERE ONCE'], 'stair_solved')
 puzzle('frozen_pendulum', 'THE FROZEN PENDULUM', ['pendulum_started', 'pendulum_crossed'], ['GO UP. FIND WHAT HOLDS THE PENDULUM', 'HOLD THE PENDULUM STILL, AND CROSS'], 'pendulum_solved', after='stair_solved')
-puzzle('suspended_lift', 'THE SUSPENDED LIFT', ['lift_solved'], ['THE LIFT HANGS WHERE IT WAS LEFT'], 'lift_done', after='pendulum_solved')
+puzzle('suspended_lift', 'THE SUSPENDED LIFT', ['lift_mid', 'lift_solved'], ['THE LIFT HANGS TOO LOW. WHO LEFT IT THERE?', 'HALFWAY. NOW CLIMB IT, IN THE PRESENT'], 'lift_done', after='pendulum_solved')
 puzzle('wind_clock', 'THE GREAT CLOCK', ['clock_restored'], ['WIND THE CLOCK'], 'clock_done', after='lift_done')
 puzzles('watchman_stair', 'frozen_pendulum', 'suspended_lift', 'wind_clock', 'way_down')
 q.save('scenes/environments/tower_interior.tscn')
@@ -493,3 +497,10 @@ m.node('Player', '.', inst='res://scenes/player/player.tscn', paths=('camera',),
 m.node('Paper', '.', 'CanvasLayer', layer=1); m.node('Page', 'Paper', 'ColorRect', **full, material=MAT('paper'))
 m.node('HUD', '.', inst='res://scenes/ui/hud.tscn')
 m.save('scenes/main/main.tscn')
+
+# ------------------------------------------------------ help for the stuck, written into every puzzle
+for name, steps in HELP.items():
+    f = 'resources/puzzles/%s.tres' % name
+    t = [l for l in open(f, encoding='utf8').read().rstrip().split('\n') if not l.startswith('help = ')]
+    t.append('help = PackedStringArray(%s)' % ', '.join('"%s"' % h for h, _ in steps))
+    open(f, 'w', encoding='utf8', newline='\n').write('\n'.join(t) + '\n')

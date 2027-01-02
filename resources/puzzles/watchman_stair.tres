@@ -11,3 +11,4 @@ steps = Array[StringName]([&"escapement_taken", &"watchman_1_fallen"])
 hints = PackedStringArray("SOMETHING IS STANDING IN THE FLOOR", "THERE WAS A STAIR HERE ONCE")
 completion_fact = &"stair_solved"
 done_hint = ""
+help = PackedStringArray("IT FELL FROM THE CLOCK. IT IS STILL WARM.|WALK TO THE CLOCK HAND STANDING IN THE FLOOR, AND PRESS E.", "THE STAIR IS GONE. IT WAS HERE ONCE, AND SOMEBODY GUARDED IT.|GO TO THE PAST WITH Q AND BEAT THE WATCHMAN BY THE STAIR.")
