@@ -65,6 +65,7 @@ func _physics_process(delta: float) -> void:
 		_struck = true
 		if GameManager.player and global_position.distance_to(GameManager.player.global_position) < 14.0 and is_visible_in_tree():
 			GameManager.camera().kick(0.35)
+			Sound.at("slam", global_position, 2.0)
 			Burst.at(get_tree().current_scene, global_position + Vector3.UP * 0.3, 10, 4.0)
 	elif _phase < 0.5:
 		_struck = false

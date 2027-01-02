@@ -503,7 +503,7 @@ def page(nm, head, sub, buttons):
     centred(nm, 'Head', -210.0, 62, head); centred(nm, 'Sub', -112.0, 21, sub)
     u.node('Box', nm, 'VBoxContainer', anchors_preset=8, anchor_left=.5, anchor_top=.5, anchor_right=.5, anchor_bottom=.5, offset_left=-250.0, offset_top=-40.0, offset_right=250.0, offset_bottom=200.0, theme=theme, theme_override_constants__separation=14)
     for k, t in buttons: u.node(k, nm + '/Box', 'Button', text='"%s"' % t)
-page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'BACK TO THE LAST CLOCK'), ('Difficulty', 'FIGHTS: BALANCED'), ('Title', 'TITLE PAGE'), ('Quit', 'QUIT')])
+page('Pause', 'PAUSED', 'TIME, FOR ONCE, IS WAITING', [('Resume', 'RESUME'), ('Restart', 'BACK TO THE LAST CLOCK'), ('Difficulty', 'FIGHTS: BALANCED'), ('Music', 'MUSIC: 7'), ('Effects', 'SOUND: 9'), ('Title', 'TITLE PAGE'), ('Quit', 'QUIT')])
 page('End', 'PARADOX', 'SOMEBODY TOOK THE GEAR. THIS IS AS FAR AS THE PAGE IS DRAWN.', [('Again', 'TITLE PAGE'), ('Quit', 'QUIT')])
 page('Menu', 'PARADOX', 'THE CLOCKWORK BEGINNING', [('Continue', 'CONTINUE'), ('New', 'NEW GAME'), ('Load', 'CHOOSE A PAGE'), ('Quit', 'QUIT')])
 page('Slots', 'THREE PAGES', 'WHERE WERE YOU?', [('Slot1', '1'), ('Slot2', '2'), ('Slot3', '3'), ('Back', 'BACK')])

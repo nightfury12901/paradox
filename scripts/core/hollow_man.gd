@@ -19,6 +19,7 @@ var _ending := false
 
 
 func _ready() -> void:
+	add_to_group(&"hollow")
 	if not anim:
 		anim = find_child("AnimationPlayer", true, false)
 	for clip: StringName in [&"post", &"walk"]:

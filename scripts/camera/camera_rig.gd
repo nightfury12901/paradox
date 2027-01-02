@@ -151,3 +151,23 @@ func _process(delta: float) -> void:
 		var two := Transform3D(Basis.IDENTITY, eye).looking_at(at.lerp(mine, 0.18) + Vector3.DOWN * 0.12)
 		free = free.interpolate_with(two, smoothstep(0.0, 1.0, _close))
 	camera.global_transform = free
+	_see_past()
+
+
+## Whoever gets between the lens and him in a fight is left out of the picture, all but the shadow.
+func _see_past() -> void:
+	var eye := camera.global_position
+	var him := target.global_position + Vector3.UP * 1.3
+	for enemy in CombatManager.everyone():
+		if not is_instance_valid(enemy) or enemy.definition.small:
+			continue
+		var line := him - eye
+		var to := enemy.global_position + Vector3.UP * 1.3 - eye
+		var along := clampf(to.dot(line) / line.length_squared(), 0.0, 1.0)
+		var off := to - line * along
+		off.y *= 0.3
+		var blocks := along < 0.72 and off.length() < enemy.definition.girth + 0.75
+		if enemy.get_meta(&"blocks", false) != blocks:
+			enemy.set_meta(&"blocks", blocks)
+			for m: GeometryInstance3D in enemy.find_children("*", "MeshInstance3D", true, false):
+				m.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY if blocks else GeometryInstance3D.SHADOW_CASTING_SETTING_ON

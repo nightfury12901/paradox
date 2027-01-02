@@ -15,6 +15,8 @@ var enabled := false
 var place: StringName = &""
 var checkpoint := Transform3D.IDENTITY
 var played := 0.0
+var music_level := 0.7
+var effects_level := 0.9
 
 
 func _ready() -> void:
@@ -166,9 +168,13 @@ func load_settings() -> void:
 	var config := ConfigFile.new()
 	if config.load(settings_path) == OK:
 		CombatManager.difficulty = clampi(int(config.get_value("play", "difficulty", CombatManager.Difficulty.BALANCED)), 0, 2) as CombatManager.Difficulty
+		music_level = clampf(float(config.get_value("sound", "music", 0.7)), 0.0, 1.0)
+		effects_level = clampf(float(config.get_value("sound", "effects", 0.9)), 0.0, 1.0)
 
 
 func save_settings() -> void:
 	var config := ConfigFile.new()
 	config.set_value("play", "difficulty", CombatManager.difficulty)
+	config.set_value("sound", "music", music_level)
+	config.set_value("sound", "effects", effects_level)
 	config.save(settings_path)

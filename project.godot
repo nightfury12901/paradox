@@ -15,6 +15,7 @@ ChronosManager="*res://scripts/core/chronos_manager.gd"
 CombatManager="*res://scripts/combat/combat_manager.gd"
 SaveManager="*res://scripts/core/save_manager.gd"
 GameManager="*res://scripts/core/game_manager.gd"
+Sound="*res://scripts/audio/sound.gd"
 
 [display]
 

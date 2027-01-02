@@ -41,6 +41,9 @@ func _ready() -> void:
 	$Pause/Box/Resume.pressed.connect(toggle_pause)
 	$Pause/Box/Restart.pressed.connect(func() -> void: GameManager.restart())
 	$Pause/Box/Difficulty.pressed.connect(_next_difficulty)
+	$Pause/Box/Music.pressed.connect(_next_level.bind(&"music_level"))
+	$Pause/Box/Effects.pressed.connect(_next_level.bind(&"effects_level"))
+	_name_levels()
 	$Pause/Box/Title.pressed.connect(func() -> void: GameManager.restart(true))
 	_name_difficulty()
 	$Pause/Box/Quit.pressed.connect(get_tree().quit)
@@ -80,6 +83,19 @@ func _next_difficulty() -> void:
 
 func _name_difficulty() -> void:
 	$Pause/Box/Difficulty.text = "FIGHTS: " + ["STORY", "BALANCED", "HARD"][CombatManager.difficulty]
+
+
+## Ten steps and round again to none.
+func _next_level(which: StringName) -> void:
+	SaveManager.set(which, fmod(roundf(SaveManager.get(which) * 10.0) + 1.0, 11.0) / 10.0)
+	SaveManager.save_settings()
+	Sound.apply_levels()
+	_name_levels()
+
+
+func _name_levels() -> void:
+	$Pause/Box/Music.text = "MUSIC: %d" % roundi(SaveManager.music_level * 10.0)
+	$Pause/Box/Effects.text = "SOUND: %d" % roundi(SaveManager.effects_level * 10.0)
 
 
 func show_menu() -> void:
@@ -278,6 +294,8 @@ func _on_focus(target: Interactable) -> void:
 func _process(_delta: float) -> void:
 	if words.modulate.a >= 1.0 and _say_until != INF and Time.get_ticks_msec() / 1000.0 > _say_until:
 		create_tween().tween_property(words, "modulate:a", 0.0, 0.5)
+	# What to do next can wait until the fight is over.
+	hint.self_modulate.a = move_toward(hint.self_modulate.a, 0.0 if CombatManager.in_fight else 1.0, _delta * 2.0)
 	if ending:
 		dial.visible = false
 		hint.visible = false

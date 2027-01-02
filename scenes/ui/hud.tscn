@@ -223,6 +223,12 @@ text = "BACK TO THE LAST CLOCK"
 [node name="Difficulty" type="Button" parent="Pause/Box"]
 text = "FIGHTS: BALANCED"
 
+[node name="Music" type="Button" parent="Pause/Box"]
+text = "MUSIC: 7"
+
+[node name="Effects" type="Button" parent="Pause/Box"]
+text = "SOUND: 9"
+
 [node name="Title" type="Button" parent="Pause/Box"]
 text = "TITLE PAGE"
 
